@@ -341,10 +341,10 @@ OBN は決定的な変更を加えた累積器/リワード負債方式を使用
 - **`removePool(pid)`** — `totalStaked == 0` の場合のみ。レガシーの charity の蓄積を送り出し、`poolFullyRemoved` を設定し(将来の投票用紙から非営利団体を削除)、残余のミントが address(0) に滞留しないようプールの慈善ウォレットを `treasury` アドレス(TheOffering)へ向け直します。
 - **プールの閉鎖** — 非営利団体が離脱すると、そのプールはシャットダウンされます。新規のステークはブロックされますが、既存のステーカーは引き続きステーク解除と受け取りができ、残っているステークは通常の 88/10/1/1 の分配でリワードを生み続けます。プールを削除する前に、残っているすべてのステーカーを強制退出させます。`forceExitUserToSelf` は各ステークを保留リワードとともにそのステーカー本人のウォレットに返却し、それ以外の宛先には送れません。非営利団体のロックされたシードステークは非営利シード準備金に返却されます。その後、ステークが何も残っていない状態になって初めて、プールは削除されます。
 - **`updateCharityWallet(pid, newWallet)`** — 侵害または移行された非営利ウォレットをローテーションします。
-- **`migrateBootstrap(pid, old, new)`** — ブートストラップポジション全体(残高、リワード負債、ロック)を非営利アドレス間でアトミックに移動し、双方の投票権チェックポイントを引き継ぎ、保留リワードが 1 wei 以内で保持されることをオンチェーンで証明します(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。
+- **`migrateBootstrap(pid, old, new)`** — ブートストラップポジション全体(残高、リワード負債、ロック)を非営利アドレス間でアトミックに移動し、双方の投票権チェックポイントを引き継ぎ、保留リワードが 1 wei 以内で保持されることをオンチェーンで証明します(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。コントラクトは、`old` がプールの現在の慈善ウォレットであり、ポジションを保有していることを検証します。そのポジションが非営利団体のシードステークであることは検証しません。したがって、`updateCharityWallet` と組み合わせれば、オーナーはそのプール内の任意のステーカーのポジションを移動できることになります。両関数は、侵害された非営利ウォレットを置き換え、そのシードステークを一緒に移動できるようにするために存在し、いずれもオーナー専用です。24 時間の Timelock を通じて動作する OperatorSafe(2-of-3)のみが呼び出せるため、そのような操作はすべて、実行可能になる前に少なくとも 1 日間オンチェーンで公開されます。
 - **`addPhase(start, end, bps)`** — 発行フェーズを追加します。最後のフェーズと連続している必要があります。これは 3% のフォールバック率に対するガバナンスのレバーでもあります。
-- **`forceExitUserToSelf(pid, user, claimRewards)`** — 緊急:ユーザーの元本全額を*ユーザー本人へ*返します(管理者へは決して返しません)。任意でリワードを実現し、ロックを無視します。管理者は没収できず、強制返還のみが可能です。
-- **`sweep(token, amount)`** — 誤って届いた ERC-20 を `treasury` アドレスへ回収します。**ステーキングトークンを明示的に除外**("Cannot sweep staking token")し、管理者が K に決して触れられないようにします。
+- **`forceExitUserToSelf(pid, user, claimRewards)`** — 緊急:ユーザーの元本全額を*ユーザー本人へ*返します(管理者へは決して返しません)。任意でリワードを実現し、ロックを無視します。この関数は没収できず、強制返還のみが可能です。
+- **`sweep(token, amount)`** — 誤って届いた ERC-20 を `treasury` アドレスへ回収します。**ステーキングトークンを明示的に除外**("Cannot sweep staking token")し、この関数が K に決して触れられないようにします。
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — timelock を通じた `upgradeToAndCall` により実装のデプロイとアトミックに実行された 1 回限りの接続関数です。`treasury` → TheOffering、`charityFund` → ExtendOliveBranch、`charityFundOperator` → 運営 Safe を設定し、投票権チェックポイントのジェネシスの基準として `upgradeBlock` を記録し、自身を恒久的に無効化しました(`_migrationExecuted`)。 V9.3.1 アップグレードでは、別個の 1 回限りの reinitializer である `initializeV931(executor)` が追加され、`version` を "9.3.1" に設定し、自動請求の executor を指定しました。その後は `setAutoClaimExecutor(executor)` でこの executor を変更でき、ゼロアドレスで自動化を一時停止します。
 - **`upgradeTo(newImpl, data)` / `setVersion`** — timelock のスケジューリングと互換性のある UUPS アップグレード経路。
 

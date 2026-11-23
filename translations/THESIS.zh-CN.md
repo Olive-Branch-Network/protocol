@@ -341,10 +341,10 @@ OBN 使用累积器/奖励债务方案,并有一个决定性的变化:**累积�
 - **`removePool(pid)`** — 仅当 `totalStaked == 0` 时;转出遗留 charity 累积,设置 `poolFullyRemoved`(将公益组织从未来选票中除名),并将资金池的慈善钱包重新指向 `treasury` 地址(TheOffering),使任何残余铸造都不会滞留在 address(0)。
 - **关闭资金池** — 当某个公益组织退出时,其资金池将被关闭:新的质押被阻止,现有质押者仍可解除质押并领取奖励,留在池中的质押继续按通常的 88/10/1/1 比例获得奖励。在移除资金池之前,会对每一位剩余的质押者执行强制退出:`forceExitUserToSelf` 将每笔质押连同待领奖励退还到该质押者自己的钱包,且不能发送到任何其他地址。该公益组织被锁定的种子质押将退回公益种子储备。只有在池中不再有任何质押之后,资金池才会被移除。
 - **`updateCharityWallet(pid, newWallet)`** — 轮换遭泄露或已迁移的公益钱包。
-- **`migrateBootstrap(pid, old, new)`** — 在公益地址之间原子移动整个引导头寸(余额、奖励债务、锁定),贯通双方的投票权检查点,并在链上证明待领奖励保留在 1 wei 以内(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。
+- **`migrateBootstrap(pid, old, new)`** — 在公益地址之间原子移动整个引导头寸(余额、奖励债务、锁定),贯通双方的投票权检查点,并在链上证明待领奖励保留在 1 wei 以内(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。合约会验证 `old` 是该资金池当前的慈善钱包且持有头寸;它不会验证该头寸是公益组织的种子质押。因此,结合 `updateCharityWallet`,所有者将能够移动该资金池中任何质押者的头寸。这两个函数的存在,是为了让遭泄露的公益钱包能够被替换,并将其种子质押随之一并迁移;二者均仅限所有者调用:只能由通过 24 小时 Timelock 行事的 OperatorSafe(2-of-3)调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
 - **`addPhase(start, end, bps)`** — 追加释放阶段;必须与最后阶段连续。这也是治理影响 3% 兜底比率的杠杆。
-- **`forceExitUserToSelf(pid, user, claimRewards)`** — 紧急:将用户的全部本金退还给*用户本人*(绝不给管理员),可选择实现奖励,无视锁定。管理员不能没收;只能强制退还。
-- **`sweep(token, amount)`** — 将误入的 ERC-20 取回到 `treasury` 地址,**明确排除质押代币**("Cannot sweep staking token"),使管理员永远无法触及 K。
+- **`forceExitUserToSelf(pid, user, claimRewards)`** — 紧急:将用户的全部本金退还给*用户本人*(绝不给管理员),可选择实现奖励,无视锁定。此函数不能没收;只能强制退还。
+- **`sweep(token, amount)`** — 将误入的 ERC-20 取回到 `treasury` 地址,**明确排除质押代币**("Cannot sweep staking token"),使此函数永远无法触及 K。
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — 一次性连接函数,通过 timelock 的 `upgradeToAndCall` 与实现部署原子执行。它设置 `treasury` → TheOffering、`charityFund` → ExtendOliveBranch、`charityFundOperator` → 运营 Safe;记录 `upgradeBlock` 作为投票权检查点的创世锚点;并永久禁用自身(`_migrationExecuted`)。V9.3.1 升级新增了 `initializeV931(executor)`,这是一个独立的一次性 reinitializer,它将 `version` 设为 "9.3.1" 并设置自动领取 executor;此后可通过 `setAutoClaimExecutor(executor)` 更改该 executor,零地址则暂停自动化。
 - **`upgradeTo(newImpl, data)` / `setVersion`** — 与 timelock 调度兼容的 UUPS 升级路径。
 

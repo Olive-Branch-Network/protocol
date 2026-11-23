@@ -341,10 +341,10 @@ OBN은 결정적 변형이 있는 누산기/보상 부채 방식을 사용합니
 - **`removePool(pid)`** — `totalStaked == 0`일 때만 가능합니다. 레거시 charity 적립을 내보내고, `poolFullyRemoved`를 설정하며(향후 투표지에서 비영리단체 삭제), 잔여 민팅이 address(0)에 고착되지 않도록 풀의 자선 지갑을 `treasury` 주소(TheOffering)로 다시 지정합니다.
 - **풀 종료** — 비영리단체가 떠나면 해당 풀은 종료됩니다. 새로운 스테이크는 차단되지만 기존 스테이커는 계속 언스테이킹과 수령을 할 수 있으며, 남아 있는 스테이크는 통상적인 88/10/1/1 분배에 따라 계속 보상을 얻습니다. 풀을 제거하기 전에 남아 있는 모든 스테이커를 강제 퇴장시킵니다. `forceExitUserToSelf`는 각 스테이크를 대기 보상과 함께 해당 스테이커 본인의 지갑으로 반환하며, 다른 어디로도 보낼 수 없습니다. 비영리단체의 잠긴 시드 스테이크는 비영리 시드 준비금으로 반환됩니다. 그런 다음 스테이크가 전혀 남지 않았을 때에만 풀이 제거됩니다.
 - **`updateCharityWallet(pid, newWallet)`** — 침해되었거나 이전된 비영리 지갑을 교체합니다.
-- **`migrateBootstrap(pid, old, new)`** — 비영리 주소 간에 부트스트랩 포지션 전체(잔액, 보상 부채, 잠금)를 원자적으로 이동하며, 양쪽 투표권 체크포인트를 연결하고, 대기 보상이 1 wei 이내로 보존된다는 온체인 증명을 제공합니다(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`).
+- **`migrateBootstrap(pid, old, new)`** — 비영리 주소 간에 부트스트랩 포지션 전체(잔액, 보상 부채, 잠금)를 원자적으로 이동하며, 양쪽 투표권 체크포인트를 연결하고, 대기 보상이 1 wei 이내로 보존된다는 온체인 증명을 제공합니다(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). 컨트랙트는 `old`가 풀의 현재 자선 지갑이며 포지션을 보유하고 있음을 검증합니다. 그 포지션이 비영리단체의 시드 스테이크인지는 검증하지 않습니다. 따라서 `updateCharityWallet`과 결합하면 소유자는 해당 풀에 있는 어떤 스테이커의 포지션이든 이동할 수 있게 됩니다. 두 함수는 침해된 비영리 지갑을 교체하고 그 시드 스테이크를 함께 이동할 수 있도록 하기 위해 존재하며, 둘 다 소유자 전용입니다. 즉, 24시간 Timelock을 통해 작동하는 OperatorSafe(2-of-3)만 호출할 수 있으므로, 그러한 작업은 모두 실행될 수 있기 전에 최소 하루 동안 온체인에 공개됩니다.
 - **`addPhase(start, end, bps)`** — 발행 단계를 추가하며 마지막 단계와 연속이어야 합니다. 이는 3% 폴백 비율에 대한 거버넌스의 지렛대이기도 합니다.
-- **`forceExitUserToSelf(pid, user, claimRewards)`** — 긴급: 사용자의 원금 전체를 *사용자 본인에게* 반환하며(관리자에게는 결코 아님), 선택적으로 보상을 실현하고 잠금을 무시합니다. 관리자는 몰수할 수 없고 강제 반환만 할 수 있습니다.
-- **`sweep(token, amount)`** — 잘못 들어온 ERC-20을 `treasury` 주소로 회수하며, **스테이킹 토큰을 명시적으로 제외**("Cannot sweep staking token")하여 관리자가 K를 결코 건드릴 수 없게 합니다.
+- **`forceExitUserToSelf(pid, user, claimRewards)`** — 긴급: 사용자의 원금 전체를 *사용자 본인에게* 반환하며(관리자에게는 결코 아님), 선택적으로 보상을 실현하고 잠금을 무시합니다. 이 함수는 몰수할 수 없고 강제 반환만 할 수 있습니다.
+- **`sweep(token, amount)`** — 잘못 들어온 ERC-20을 `treasury` 주소로 회수하며, **스테이킹 토큰을 명시적으로 제외**("Cannot sweep staking token")하여 이 함수가 K를 결코 건드릴 수 없게 합니다.
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — timelock을 통한 `upgradeToAndCall`로 구현 배포와 원자적으로 실행된 1회성 연결 함수입니다. `treasury` → TheOffering, `charityFund` → ExtendOliveBranch, `charityFundOperator` → 운영 Safe로 설정하고, 투표권 체크포인트의 제네시스 기준점으로 `upgradeBlock`을 기록했으며, 스스로를 영구 비활성화했습니다(`_migrationExecuted`). V9.3.1 업그레이드는 별도의 1회성 reinitializer인 `initializeV931(executor)`를 추가했으며, 이 함수는 `version`을 "9.3.1"로 설정하고 자동 청구 executor를 지정했습니다. 이후 `setAutoClaimExecutor(executor)`로 이 executor를 변경할 수 있으며, 영 주소는 자동화를 일시 중지합니다.
 - **`upgradeTo(newImpl, data)` / `setVersion`** — timelock 예약과 호환되는 UUPS 업그레이드 경로.
 
