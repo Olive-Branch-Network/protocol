@@ -36,7 +36,7 @@ Chain ID 8453; delay 86400 seconds. Verify staking owner is Timelock and charity
 11. **App released:** only now release the tested PR. Verify production pool page, Oliver names and filing reads in twelve languages, plus the existing pools. Owner records production release URL/commit and confirmation in the portal. No hidden or chain-derived pool state is introduced.
 12. **Database linked, profile copied, applicant activated:** portal rechecks live state, publishes the sanitized application logo and atomically links the actual PID to the matching unlinked organization, copies only public profile fields and creates applicant membership. Existing linked nonprofits are ineligible.
 
-The portal holds no signing key or new secret, reads chain data only, and never dispatches GitHub workflows. Every workflow is started by the owner's click. Owner acknowledgements are distinguished from chain observations.
+The portal holds no blockchain signing key and reads chain data only. Its separately authorized server-only GitHub App creates client draft PRs and dispatches generation and checks when an administrator requests them. Filings workflows are started by the owner. Owner acknowledgements are distinguished from chain observations.
 
 ## Transaction files and evidence
 
