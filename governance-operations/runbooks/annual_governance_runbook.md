@@ -67,6 +67,11 @@ sooner than the next poll).
 
 `startAnnualCycle` is called directly by OPERATOR_SAFE (as voteAdmin). No Timelock delay.
 
+**Check before every `startAnnualCycle` (again immediately before signing):**
+- No wallet-migration operation is pending or ready on the Timelock. The portal's migration list shows the operation ids; `Timelock.getTimestamp(opId)` must be 0 (none or cancelled) or 1 (executed) for each. A ballot prepared while a migration waits keeps the old wallet as the payee. Complete or cancel the migration first.
+- No pool onboarding, pool shutdown or removal, or staking upgrade is scheduled and not yet executed or cancelled.
+- Every pool on-chain that is not fully removed (`poolFullyRemoved(pid) == false` for `pid < poolLength()`) is either listed in the app or deliberately accepted on the ballot. Its charity wallet must be approved in ExtendOliveBranch.
+
 ```bash
 node scripts/governance/gen_safe_startAnnualCycle.js \
   --phase1 <seconds> --phase2 <seconds>

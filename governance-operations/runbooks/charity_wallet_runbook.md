@@ -74,29 +74,36 @@ node scripts/governance/gen_safe_updateCharityWallet.js \
 
 Full wallet migration: moves the locked genesis stake (balance + lock + reward debt) from old to new wallet, and updates the pool's charity wallet. The new wallet receives the bootstrap stake AND future 10% emissions.
 
+A nonprofit wallet migration is one Timelock batch of exactly four calls, in this order:
+
+1. `StakingPools.forceExitUserToSelf(pid, newWallet, true)`
+2. `StakingPools.migrateBootstrap(pid, oldWallet, newWallet)`
+3. `ExtendOliveBranch.setApprovedNonprofit(newWallet, true)`
+4. `ExtendOliveBranch.setApprovedNonprofit(oldWallet, false)`
+
+The nonprofit portal generates the schedule and execute files. Never hand-build a batch, never drop call 1, and do not use `gen_safe_migrateBootstrap.js` for a nonprofit migration (it produces call 2 only). Call 1 does nothing when the new wallet has no stake in the pool; otherwise it returns that stake and its rewards to the new wallet at execution time (the 10% charity slice of those rewards goes to the old wallet, which is still the pool charity at that moment). The sequence is covered by `obn-project/test/WalletMigrationBatch.test.js`.
+
 ### Prerequisites
+
+Check before scheduling and again immediately before executing. A downloaded file does not freeze chain state.
 
 | Check | Function | Expected |
 |---|---|---|
 | Pool charity wallet | `getPoolInfo(pid)` | charityWallet == oldWallet |
 | Bootstrap stake exists | `userAmount(pid, oldWallet)` | > 0 |
-| New wallet is clean in this pool | `userAmount(pid, newWallet)` | == 0 |
+| No lock at the new wallet in this pool | `lockedAmount(pid, newWallet)` | == 0 |
+| Stake at the new wallet in this pool | `userAmount(pid, newWallet)` | any; if > 0 it is returned to the new wallet by call 1. Find out why before going on |
+| Pool not removed | `poolFullyRemoved(pid)` | false |
+| No governance cycle | AnnualGovernance `currentCycleId`, `getCycleState`, `getCyclePreparation` | no cycle yet, or the latest is COMPLETED or CANCELLED |
 
-Get written confirmation from the nonprofit that they control the new wallet.
-**This operation is not reversible without running migrateBootstrap again.**
+- No annual governance cycle may be active or started, and no ballot may be prepared, from scheduling until the migration has executed or been cancelled. A ballot prepared meanwhile keeps the old wallet as the payee.
+- No staking upgrade and no shutdown or removal of this pool may be scheduled in the same window.
+- Both Safe signers independently confirm the destination address with the nonprofit through a second channel (not the channel the request came in on). Get written confirmation that they control the new wallet.
+- **This operation is not reversible without running another migration.**
 
 ### Step 1 — Schedule
 
-```bash
-node scripts/governance/gen_safe_migrateBootstrap.js \
-  --action schedule --pid <N> --new 0xNEW_WALLET
-```
-
-The `--old` address is looked up automatically from `nonprofits.js`. Pass `--old 0x...` to override.
-
-**Output:** `governance-operations/YYYY-MM-DD-migrateBootstrap-pidN-schedule.json`
-
-Save the printed `SALT` and `OP_ID`.
+Generate the schedule file in the portal. Verify targets [staking, staking, Extend, Extend], values all 0, the four calls above with the expected pid and addresses, zero predecessor, the persisted salt and delay 86400. Import into Safe Transaction Builder, collect 2-of-3 signatures and execute. Record the transaction hash and the operation id in the portal.
 
 ### Step 2 — Wait 24 hours
 
@@ -104,24 +111,29 @@ Save the printed `SALT` and `OP_ID`.
 OP_ID=0x... node scripts/governance/timelock_countdown.js
 ```
 
+Repeat the prerequisite checks before executing. A ready operation can be executed by any account. To stop a migration, cancel the operation on the Timelock at once (Safe proposal `Timelock.cancel(opId)`) and confirm `getTimestamp(opId) == 0`; marking it stopped in the portal does not stop it on-chain.
+
 ### Step 3 — Execute
 
-```bash
-SALT=0x... OP_ID=0x... \
-node scripts/governance/gen_safe_migrateBootstrap.js \
-  --action execute --pid <N> --new 0xNEW_WALLET
-```
+Generate the execute file in the portal, check it carries the same four calls, predecessor and salt as the schedule, and execute `Timelock.executeBatch`.
 
 ### Step 4 — Verify and update registry
 
 | Check | Function | Expected |
 |---|---|---|
 | Pool charity updated | `getPoolInfo(pid)` | charityWallet == newWallet |
-| New wallet has stake | `userAmount(pid, newWallet)` | > 0 |
-| Old wallet zeroed | `userAmount(pid, oldWallet)` | 0 |
-| Lock transferred | `lockedAmount(pid, newWallet)` | > 0 |
+| One wallet event | receipt | exactly one `CharityWalletUpdated(pid, oldWallet, newWallet)`, four `CallExecuted` |
+| New wallet has the old position | `userAmount`, `lockedAmount`, `userRewardDebt` (pid, newWallet) | equal to the old wallet's values before execution |
+| Old wallet zeroed | `userAmount(pid, oldWallet)`, `lockedAmount(pid, oldWallet)` | 0, 0 |
+| Extend approvals | `approvedNonprofit(newWallet)`, `approvedNonprofit(oldWallet)` | true, false |
 
-Update `nonprofits.js` with the new wallet for PID N.
+Record the execution in the portal and update `nonprofits.js` with the new wallet for PID N.
+
+### After a cancelled request
+
+- If a Safe proposal for the schedule or execute file was created but not executed, reject it on-chain in the Safe so its nonce is consumed.
+- Tell every signer to delete downloaded files for the request.
+- A cancelled operation's file can be scheduled again by a Safe quorum, so treat leftover files as live.
 
 ---
 

@@ -1,6 +1,6 @@
 # Add and bootstrap one nonprofit pool
 
-Use the portal administrator onboarding checklist, one nonprofit at a time. Wallet migration is out of scope. Approval alone creates no pool or membership.
+Use the portal administrator onboarding checklist, one nonprofit at a time. Wallet migration is out of scope (see charity_wallet_runbook.md). Approval alone creates no pool or membership.
 
 There are two human Safe transactions, each requiring 2-of-3 signatures:
 1. Timelock.scheduleBatch of StakingPools.addPool(wallet) and ExtendOliveBranch.setApprovedNonprofit(wallet,true).
@@ -26,9 +26,9 @@ Chain ID 8453; delay 86400 seconds. Verify staking owner is Timelock and charity
 1. **Approved:** start onboarding in the portal. Verify application registration and wallet. A unique database guard refuses another unfinished onboarding.
 2. **Filings imported:** owner starts database add-org, preview first then apply. Run backfill-history with the imported database key, include_unlinked=true, years=10 and max_fetches=60, preview then apply. Repeat bounded runs as needed. No pool id is assigned to the database row yet.
 3. **Coverage accepted:** owner reviews the report of stored years, missing years and reasons in the portal and explicitly accepts it with a note. A green workflow is not proof of ten filings. Unsupported countries require a written waiver; a matching independently prepared database row is still required before activation.
-4. **Schedule file prepared:** portal generates and persists the Safe file, salt and operation id. Verify targets [staking, Extend], values [0,0], data [addPool(wallet), setApprovedNonprofit(wallet,true)], zero predecessor, persisted salt and delay 86400. The estimated PID is not reserved.
+4. **Schedule file prepared:** first save the reviewed app content in the portal and run the client generation for it; the portal requires a successful generation run for the saved content before any chain step. Then the portal generates and persists the Safe file, salt and operation id. Verify targets [staking, Extend], values [0,0], data [addPool(wallet), setApprovedNonprofit(wallet,true)], zero predecessor, persisted salt and delay 86400. The estimated PID is not reserved.
 5. **Scheduled on-chain:** import schedule JSON, collect 2-of-3 signatures and execute Safe transaction 1. Enter its transaction hash. Portal requires the exact finalized successful CallScheduled events.
-6. **Ready after 24 hours:** portal checks the operation timestamp against finalized chain time and checks the ballot. Prepare the client PR during the delay; do not release it.
+6. **Ready after 24 hours:** portal checks the operation timestamp against finalized chain time and checks the ballot. Open the client PR from the already generated content during the delay; do not release it.
 7. **Executed, real PID recorded:** owner manually executes Timelock.executeBatch with the saved arrays, predecessor and salt, in the same sitting as bootstrap. Public executor access permits a funded EOA; this is not a third required Safe transaction. Portal validates the finalized matching execution and reads the actual PID from that receipt's PoolAdded event, then verifies wallet and Extend approval.
 8. **App PR ready:** correct the PR to the actual PID and recheck it. Include ordinary live:true metadata, Oliver names in twelve languages, fallback logo, translations and tests. Follow client/docs/nonprofit-onboarding.md. Owner records the PR URL and confirmation. Do not merge/release yet.
 9. **Stake file prepared:** portal requires BOTH userAmount(pid,wallet)==0 and lockedAmount(pid,wallet)==0, matching charity wallet, no shutdown, sufficient Safe balance and no ballot preparation. Any existing position requires reconciliation, not another bootstrap. File has token approve followed by charityFundBootstrap for exactly 1000000000000000000000000 wei.
@@ -48,7 +48,8 @@ Retain both files, salt, operation id, transaction hashes, finalized block hashe
 
 - Before scheduling: withdraw application, discard unused files. Imported public filings remain.
 - After scheduling: portal cancellation cannot revoke an operation. An authorized human must cancel it on-chain and wait for finality first. Anyone may execute a ready operation; reconcile if it already executed.
-- After execution: a pool exists and may receive ordinary deposits before bootstrap. It cannot simply be hidden or undone by portal cancellation. Record separately approved shutdown/remediation.
+- After execution: a pool exists and may receive ordinary deposits before bootstrap. It cannot simply be hidden or undone by portal cancellation. The onboarding can be cancelled only after `shutdownPool` (and `removePool` where intended) has executed through the Timelock; record that separately approved shutdown/remediation.
+- After any cancelled request: reject every pending Safe proposal for its files on-chain so the nonce is consumed, and tell signers to delete downloaded files. A cancelled operation's file can be scheduled again by a Safe quorum.
 - After bootstrap: principal remains locked. removePool requires zero total stake; app rollback does not undo the stake. Preserve claims, withdrawals and history.
 - Bootstrap protection is current-balance based, not a permanent one-shot marker, and the contract does not fix the amount to 1M. Never rotate a wallet or repeat bootstrap to work around a failed check.
 - Insufficient reserve funds stop this workflow. Community seed funding and upgrades require separate runbooks and approvals.
