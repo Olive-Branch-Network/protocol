@@ -1,0 +1,75 @@
+{
+  "chainId": 8453,
+  "status": "EXECUTED_AND_VERIFIED",
+  "what": "Timelock executor role moved from address(0) (any wallet) to the Operator Safe only",
+  "file": "2026-12-10-timelock-executor-safe-only.json",
+  "fileCommit": "509ee309eaa7674e789ca3b33343c5cf9df638ed",
+  "runbook": "runbooks/timelock_executor_runbook.md",
+  "timelock": "0x86396526286769ace21982E798Df5eef2389f51c",
+  "safe": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+  "executorRole": "0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63",
+  "transaction": {
+    "transactionHash": "0x0409c0663fd18877c05667962b7118c8dcebb61afafca3b2205f540b600925c7",
+    "blockNumber": 68654276,
+    "blockTime": "2026-12-10T16:47:10.000Z",
+    "receiptStatus": 1,
+    "gasUsed": "118236",
+    "safeNonce": 33,
+    "safeTxHash": "0x6643c135db6898af71f66b9d3603b073dd5807a907741af8b4744727d8b512c4",
+    "threshold": 2,
+    "ownerCount": 3,
+    "multiSend": "0x9641d764fc13c8B624c04430C7356C1C7C8102e2",
+    "sender": "0x5C5BAf14D3f210E2Cd1fF159cE74CE58D714Fa01",
+    "sentThrough": "0x781388759EacB9892f60D77D9A99c9BE2F7F4ada",
+    "senderNote": "Sponsored execution from the Safe app. The sender and the contract it sent through hold no role; the Safe's two signatures authorized the transaction."
+  },
+  "timelockEvents": [
+    {
+      "event": "RoleGranted",
+      "role": "EXECUTOR_ROLE",
+      "account": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+      "sender": "0x066e2FABb036deab7DC58bAde428F819AC3542DD"
+    },
+    {
+      "event": "RoleRevoked",
+      "role": "EXECUTOR_ROLE",
+      "account": "0x0000000000000000000000000000000000000000",
+      "sender": "0x066e2FABb036deab7DC58bAde428F819AC3542DD"
+    }
+  ],
+  "before": {
+    "blockNumber": 68654275,
+    "executorHeldByZeroAddress": true,
+    "executorHeldBySafe": false,
+    "safeNonce": 33
+  },
+  "after": {
+    "blockNumber": 68654276,
+    "executorHeldByZeroAddress": false,
+    "executorHeldBySafe": true,
+    "safeNonce": 34
+  },
+  "finalizedCheck": {
+    "command": "node scripts/governance/check_timelock_executor.cjs --require",
+    "exitCode": 0,
+    "state": "only the Safe executes Timelock operations.",
+    "blockNumber": 68667967,
+    "blockTime": "2026-12-10T17:32:49.000Z",
+    "admin": ["the Safe", "the Timelock itself"],
+    "proposer": ["the Safe"],
+    "executor": ["the Safe"],
+    "canceller": ["the Safe"],
+    "minimumDelaySeconds": 86400
+  },
+  "roleHistoryBeforeSigning": {
+    "method": "All 33 Safe transactions executed before this one were read from their receipts on Base; the content of every scheduled Timelock operation was decoded and its operation id matched on chain.",
+    "roleEventsAfterCreation": [
+      "Safe nonce 0, block 35470868: RoleGranted of the old-style TIMELOCK_ADMIN_ROLE to the Timelock itself. The role has no power in this Timelock version."
+    ],
+    "scheduledOperationsCallingTheTimelockItself": 0,
+    "operationsWaitingOrReadyAtSigning": 0,
+    "safeModuleTransactions": "0, as listed by the Safe transaction service (indexer data, not read from chain)"
+  },
+  "notCovered": "Role holders are proven by the argument above (every role change needs the Safe or an operation the Safe scheduled), not by a full scan of the Timelock's event log: the public endpoints refused log queries over the full block range.",
+  "checkedAt": "2026-12-10T17:52:33.000Z"
+}
