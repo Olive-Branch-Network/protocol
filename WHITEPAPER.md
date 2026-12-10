@@ -30,10 +30,10 @@ This paper defines the protocol architecture, token economics, nonprofit pool mo
 - One charityWallet per pool; no "retire/active" flags on pools
 - Admin locks are increase-only and auto-shrink if balance falls; intended only for bootstrap
 - Single minter: Only the staking contract can mint OBN after setMinterOnce
-- Timestamp-based emission phases with a 10-year declining schedule
+- Timestamp-based emission phases with a 10-year declining schedule, then a 3% fallback rate
 - Nonprofit self-stake protection, pool lifecycle management, atomic bootstrap migration, emergency force-exit controls
 
-**Governance & Upgradability:** Timelock-owned UUPS proxies for Token, Staking, AnnualGovernance, Lens, and OliveAssembly. AnnualGovernanceV2 has been live since October 7, 2026: NFT registration and snapshot stake determine square-root voting power for annual allocations. Broader DAO control remains a future governance step.
+**Governance & Upgradability:** Timelock-owned UUPS proxies for Token, Staking, AnnualGovernance, Lens, and OliveAssembly. AnnualGovernanceV2 has been live since October 7, 2026: NFT registration and snapshot stake determine square-root voting power for annual allocations. No annual cycle has run yet; the first is planned for September 9, 2027. Broader DAO control remains a future governance step.
 
 ---
 
@@ -131,13 +131,14 @@ The `charityFund` address routes to **ExtendOliveBranch** and the `treasury` add
 
 **Emission phases (initialized at deploy):**
 
-- Years 0–2: 10.00% APY
-- Years 2–4: 7.50% APY
-- Years 4–6: 5.00% APY
-- Years 6–8: 2.50% APY
-- Years 8–10: 1.25% APY
+- Years 0–2: 10.00% reward rate (8.80% to stakers)
+- Years 2–4: 7.50% reward rate (6.60% to stakers)
+- Years 4–6: 5.00% reward rate (4.40% to stakers)
+- Years 6–8: 2.50% reward rate (2.20% to stakers)
+- Years 8–10: 1.25% reward rate (1.10% to stakers)
+- After year 10: 3.00% fallback reward rate (2.64% to stakers), until a new phase is added
 
-Governance may append future phases contiguously; prior phases remain immutable.
+The reward rate is a yearly percentage of the staked amount, before the split, and does not include compounding. The Timelock owner may append future phases contiguously; prior phases remain immutable.
 
 **Equal APR per pool:** By construction, per-token APR depends only on the active phase, not on which pool you choose.
 
@@ -489,14 +490,14 @@ OBN is a routing & staking protocol, not a registered nonprofit or certifier. Us
 
 Token, Staking, AnnualGovernance, Lens, and OliveAssembly upgrades require Timelock owner authorization. The OperatorSafe schedules administrative changes through the 24-hour Timelock. AnnualGovernance and OliveAssembly additionally reject upgrades during active cycles.
 
-Annual allocation votes are live under the NFT-registered, square-root voting model. The voteAdmin Safe starts cycles; permissionless callers prepare ballots and execute outcomes. This does not transfer protocol upgrade authority to annual voters. Broader DAO control remains a future step.
+The annual allocation contracts are live under the NFT-registered, square-root voting model, but no cycle has run yet; the first is planned for September 9, 2027. The voteAdmin Safe starts cycles; permissionless callers prepare ballots and execute outcomes. This does not transfer protocol upgrade authority to annual voters. Broader DAO control remains a future step.
 
 ### 7.2 Hard-coded vs Governed
 
 **Hard-coded or contract-level constraints (requires upgrade to change where applicable):**
 
 - Four-way split: 88% / 10% / 1% / 1%
-- 10-year emission schedule (changing every 2 years): 10% APY → 7.5% APY → 5% APY → 2.5% APY → 1.25% APY
+- 10-year emission schedule (changing every 2 years): 10% → 7.5% → 5% → 2.5% → 1.25% a year, then a 3% fallback rate
 - Admin lock semantics (increase-only, auto-shrink)
 - Single-minter in OBNToken
 - Nonprofit self-stake policy
@@ -968,12 +969,13 @@ Use the staking proxy for deposits, claims, withdrawals, and consent changes. `M
 - OBNToken and OBNStakingPools use UUPS proxy pattern for governance-controlled upgrades
 - TeamVesting and OBNTimeLock are non-upgradeable by design
 - TheOffering and ExtendOliveBranch are non-upgradeable by design
-- All admin functions on UUPS proxies route through OBNTimeLock (24-hour delay) via the 2-of-3 OPERATOR_SAFE
+- Upgrades and owner functions route through OBNTimeLock (24-hour delay), scheduled and executed by the 2-of-3 OPERATOR_SAFE; only the Safe can execute a ready operation
+- The OPERATOR_SAFE also acts directly, without the delay, in three roles: it makes nonprofit starter stakes (`charityFundOperator`), starts annual voting cycles (`voteAdmin`), and administers the Timelock's roles
 
 ---
 
 **Version:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2 governance revision
 
-**Date:** October 13, 2026
+**Date:** October 13, 2026 (wording corrections December 10, 2026)
 
 **Canonical Repository:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)

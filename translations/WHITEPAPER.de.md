@@ -34,10 +34,10 @@ Dieses Dokument definiert die Protokollarchitektur, die Token-Ökonomie, das Mod
 - Eine charityWallet pro Pool; keine "retire/active"-Flags auf Pools
 - Admin-Sperren können nur erhöht werden und schrumpfen automatisch, wenn das Guthaben sinkt; nur für den Bootstrap vorgesehen
 - Einziger Minter: Nach setMinterOnce kann nur der Staking-Vertrag OBN minten
-- Zeitstempelbasierte Emissionsphasen mit einem über 10 Jahre abnehmenden Zeitplan
+- Zeitstempelbasierte Emissionsphasen mit einem über 10 Jahre abnehmenden Zeitplan, danach eine Auffangrate von 3%
 - Schutz vor Selbst-Staking gemeinnütziger Organisationen, Pool-Lebenszyklusverwaltung, atomare Bootstrap-Migration, Kontrollen für erzwungenen Notausstieg
 
-**Governance und Upgrade-Fähigkeit:** Timelock-eigene UUPS-Proxys für Token, Staking, AnnualGovernance, Lens und OliveAssembly. AnnualGovernanceV2 ist seit dem 7. Oktober 2026 live: NFT-Registrierung und Snapshot-Stake bestimmen die Quadratwurzel-Stimmkraft für jährliche Zuteilungen. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Governance-Schritt.
+**Governance und Upgrade-Fähigkeit:** Timelock-eigene UUPS-Proxys für Token, Staking, AnnualGovernance, Lens und OliveAssembly. AnnualGovernanceV2 ist seit dem 7. Oktober 2026 live: NFT-Registrierung und Snapshot-Stake bestimmen die Quadratwurzel-Stimmkraft für jährliche Zuteilungen. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Governance-Schritt. Bisher ist noch kein jährlicher Zyklus gelaufen; der erste ist für den 9. September 2027 geplant.
 
 ---
 
@@ -135,13 +135,14 @@ Die Adresse `charityFund` leitet an **ExtendOliveBranch** und die Adresse `treas
 
 **Emissionsphasen (bei der Bereitstellung initialisiert):**
 
-- Jahre 0–2: 10.00% APY
-- Jahre 2–4: 7.50% APY
-- Jahre 4–6: 5.00% APY
-- Jahre 6–8: 2.50% APY
-- Jahre 8–10: 1.25% APY
+- Jahre 0–2: 10.00% Belohnungsrate (8.80% für Staker)
+- Jahre 2–4: 7.50% Belohnungsrate (6.60% für Staker)
+- Jahre 4–6: 5.00% Belohnungsrate (4.40% für Staker)
+- Jahre 6–8: 2.50% Belohnungsrate (2.20% für Staker)
+- Jahre 8–10: 1.25% Belohnungsrate (1.10% für Staker)
+- Nach Jahr 10: 3.00% Auffang-Belohnungsrate (2.64% für Staker), bis eine neue Phase hinzugefügt wird
 
-Die Governance kann künftige Phasen lückenlos anfügen; frühere Phasen bleiben unveränderlich.
+Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der Aufteilung und enthält keinen Zinseszins. Der Timelock als Eigentümer kann künftige Phasen lückenlos anfügen; frühere Phasen bleiben unveränderlich.
 
 **Gleicher APR pro Pool:** Konstruktionsbedingt hängt der APR pro Token nur von der aktiven Phase ab, nicht davon, welchen Pool Sie wählen.
 
@@ -493,14 +494,14 @@ OBN ist ein Routing- und Staking-Protokoll, keine eingetragene gemeinnützige Or
 
 Upgrades von Token, Staking, AnnualGovernance, Lens und OliveAssembly erfordern die Autorisierung des Timelock-Eigentümers. Der OperatorSafe plant administrative Änderungen über das 24-Stunden-Timelock. AnnualGovernance und OliveAssembly lehnen Upgrades während aktiver Zyklen zusätzlich ab.
 
-Jährliche Zuteilungsabstimmungen laufen nach dem NFT-registrierten Quadratwurzel-Modell. Der voteAdmin-Safe startet Zyklen; erlaubnisfreie Aufrufer bereiten Stimmzettel vor und führen Ergebnisse aus. Dies überträgt den jährlichen Wählern keine Upgrade-Befugnis über das Protokoll. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Schritt.
+Die Verträge für die jährliche Zuteilung sind nach dem NFT-registrierten Quadratwurzel-Modell live, aber bisher ist noch kein Zyklus gelaufen; der erste ist für den 9. September 2027 geplant. Der voteAdmin-Safe startet Zyklen; erlaubnisfreie Aufrufer bereiten Stimmzettel vor und führen Ergebnisse aus. Dies überträgt den jährlichen Wählern keine Upgrade-Befugnis über das Protokoll. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Schritt.
 
 ### 7.2 Fest codiert und gesteuert
 
 **Fest codierte oder vertragsseitige Einschränkungen (Änderung erfordert gegebenenfalls ein Upgrade):**
 
 - Vierfach-Aufteilung: 88% / 10% / 1% / 1%
-- 10-jähriger Emissionsplan (Änderung alle 2 Jahre): 10% APY → 7.5% APY → 5% APY → 2.5% APY → 1.25% APY
+- 10-jähriger Emissionsplan (Änderung alle 2 Jahre): 10% → 7.5% → 5% → 2.5% → 1.25% pro Jahr, danach eine Auffangrate von 3%
 - Semantik der Admin-Sperren (nur erhöhbar, automatisches Schrumpfen)
 - Einziger Minter in OBNToken
 - Richtlinie zum Selbst-Staking gemeinnütziger Organisationen
@@ -972,7 +973,8 @@ Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen u
 - OBNToken und OBNStakingPools verwenden das UUPS-Proxy-Muster für von der Governance kontrollierte Upgrades
 - TeamVesting und OBNTimeLock sind konstruktionsbedingt nicht upgradefähig
 - TheOffering und ExtendOliveBranch sind konstruktionsbedingt nicht upgradefähig
-- Alle Admin-Funktionen auf UUPS-Proxys laufen über OBNTimeLock (24 Stunden Verzögerung) mittels des 2-of-3 OPERATOR_SAFE
+- Upgrades und Eigentümerfunktionen laufen über OBNTimeLock (24 Stunden Verzögerung), geplant und ausgeführt vom 2-of-3 OPERATOR_SAFE; nur der Safe kann eine bereite Operation ausführen
+- Der OPERATOR_SAFE handelt außerdem direkt, ohne die Verzögerung, in drei Rollen: Er tätigt die Start-Stakes gemeinnütziger Organisationen (`charityFundOperator`), startet die jährlichen Abstimmungszyklen (`voteAdmin`) und verwaltet die Rollen des Timelock
 
 ---
 

@@ -34,10 +34,10 @@ Tài liệu này xác định kiến trúc giao thức, kinh tế token, mô hì
 - Mỗi pool có một charityWallet; pool không có cờ "retire/active"
 - Khóa do quản trị viên đặt chỉ có thể tăng và tự động giảm nếu số dư giảm; chỉ dành cho giai đoạn bootstrap
 - Minter duy nhất: sau setMinterOnce, chỉ hợp đồng staking mới có thể mint OBN
-- Các giai đoạn phát thải dựa trên timestamp, với lịch trình giảm dần trong 10 năm
+- Các giai đoạn phát thải dựa trên timestamp, với lịch trình giảm dần trong 10 năm, sau đó là mức dự phòng 3%
 - Bảo vệ chống tổ chức phi lợi nhuận tự stake, quản lý vòng đời pool, di chuyển bootstrap nguyên tử, các biện pháp buộc rút khẩn cấp
 
-**Quản trị và khả năng nâng cấp:** Các proxy UUPS do Timelock sở hữu cho Token, Staking, AnnualGovernance, Lens và OliveAssembly. AnnualGovernanceV2 đã hoạt động từ ngày 7 tháng 10 năm 2026: việc đăng ký NFT và lượng stake tại thời điểm snapshot xác định quyền biểu quyết theo căn bậc hai đối với các khoản phân bổ hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước quản trị trong tương lai.
+**Quản trị và khả năng nâng cấp:** Các proxy UUPS do Timelock sở hữu cho Token, Staking, AnnualGovernance, Lens và OliveAssembly. AnnualGovernanceV2 đã hoạt động từ ngày 7 tháng 10 năm 2026: việc đăng ký NFT và lượng stake tại thời điểm snapshot xác định quyền biểu quyết theo căn bậc hai đối với các khoản phân bổ hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước quản trị trong tương lai. Chưa có chu kỳ hằng năm nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027.
 
 ---
 
@@ -135,13 +135,14 @@ Việc phân phối một lần duy nhất loại bỏ sự mơ hồ về nguồ
 
 **Các giai đoạn phát thải (khởi tạo khi triển khai):**
 
-- Năm 0–2: 10.00% APY
-- Năm 2–4: 7.50% APY
-- Năm 4–6: 5.00% APY
-- Năm 6–8: 2.50% APY
-- Năm 8–10: 1.25% APY
+- Năm 0–2: tỷ lệ phần thưởng 10.00% (8.80% cho người stake)
+- Năm 2–4: tỷ lệ phần thưởng 7.50% (6.60% cho người stake)
+- Năm 4–6: tỷ lệ phần thưởng 5.00% (4.40% cho người stake)
+- Năm 6–8: tỷ lệ phần thưởng 2.50% (2.20% cho người stake)
+- Năm 8–10: tỷ lệ phần thưởng 1.25% (1.10% cho người stake)
+- Sau năm thứ 10: tỷ lệ phần thưởng dự phòng 3.00% (2.64% cho người stake), cho đến khi một giai đoạn mới được bổ sung
 
-Quản trị có thể bổ sung các giai đoạn tương lai một cách liên tiếp; các giai đoạn trước đó vẫn bất biến.
+Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lượng đang stake, trước khi chia, và không bao gồm lãi kép. Chủ sở hữu Timelock có thể bổ sung các giai đoạn tương lai một cách liên tiếp; các giai đoạn trước đó vẫn bất biến.
 
 **APR bằng nhau giữa các pool:** Theo cấu trúc, APR trên mỗi token chỉ phụ thuộc vào giai đoạn đang hoạt động, không phụ thuộc vào pool bạn chọn.
 
@@ -493,14 +494,14 @@ OBN là một giao thức định tuyến và staking, không phải là một t
 
 Việc nâng cấp Token, Staking, AnnualGovernance, Lens và OliveAssembly cần có sự cho phép của chủ sở hữu Timelock. OperatorSafe lên lịch các thay đổi quản trị thông qua Timelock 24 giờ. AnnualGovernance và OliveAssembly còn từ chối nâng cấp trong các chu kỳ đang hoạt động.
 
-Các cuộc bỏ phiếu phân bổ hằng năm đang hoạt động theo mô hình biểu quyết căn bậc hai với NFT đã đăng ký. Safe voteAdmin khởi động các chu kỳ; các bên gọi không cần cấp phép chuẩn bị lá phiếu và thực thi kết quả. Điều này không chuyển thẩm quyền nâng cấp giao thức cho các cử tri hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước trong tương lai.
+Các hợp đồng phân bổ hằng năm đang hoạt động theo mô hình biểu quyết căn bậc hai với NFT đã đăng ký, nhưng chưa có chu kỳ nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027. Safe voteAdmin khởi động các chu kỳ; các bên gọi không cần cấp phép chuẩn bị lá phiếu và thực thi kết quả. Điều này không chuyển thẩm quyền nâng cấp giao thức cho các cử tri hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước trong tương lai.
 
 ### 7.2 Mã hóa cứng so với do quản trị kiểm soát
 
 **Các ràng buộc mã hóa cứng hoặc ở cấp hợp đồng (cần nâng cấp để thay đổi khi áp dụng):**
 
 - Tỷ lệ chia bốn phần: 88% / 10% / 1% / 1%
-- Lịch trình phát thải 10 năm (thay đổi mỗi 2 năm): 10% APY → 7.5% APY → 5% APY → 2.5% APY → 1.25% APY
+- Lịch trình phát thải 10 năm (thay đổi mỗi 2 năm): 10% → 7.5% → 5% → 2.5% → 1.25% mỗi năm, sau đó là mức dự phòng 3%
 - Ngữ nghĩa khóa của quản trị viên (chỉ tăng, tự động giảm)
 - Một minter duy nhất trong OBNToken
 - Chính sách tổ chức phi lợi nhuận tự stake
@@ -972,7 +973,8 @@ Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi s�
 - OBNToken và OBNStakingPools dùng mô hình proxy UUPS để nâng cấp do quản trị kiểm soát
 - TeamVesting và OBNTimeLock theo thiết kế không thể nâng cấp
 - TheOffering và ExtendOliveBranch theo thiết kế không thể nâng cấp
-- Mọi hàm quản trị trên các proxy UUPS đều đi qua OBNTimeLock (độ trễ 24 giờ) thông qua OPERATOR_SAFE 2-of-3
+- Các nâng cấp và hàm của chủ sở hữu đều đi qua OBNTimeLock (độ trễ 24 giờ), được lên lịch và thực thi bởi OPERATOR_SAFE 2-of-3; chỉ Safe mới có thể thực thi một thao tác đã sẵn sàng
+- OPERATOR_SAFE cũng hành động trực tiếp, không qua độ trễ, trong ba vai trò: thực hiện các khoản stake khởi đầu của tổ chức phi lợi nhuận (`charityFundOperator`), khởi động các chu kỳ bỏ phiếu hằng năm (`voteAdmin`) và quản lý các vai trò của Timelock
 
 ---
 
