@@ -3,6 +3,16 @@
 Rule from 2026-12-10, set by the owner: only the Operator Safe executes Timelock operations.
 It applies to every later contract change, deployment and rehearsal.
 
+## Status
+
+Done on 2026-12-10. Safe nonce 33, transaction
+`0x0409c0663fd18877c05667962b7118c8dcebb61afafca3b2205f540b600925c7`, block 68654276. The check with
+`--require` passed at the finalized block: the executor role is held by the Safe only. Record:
+`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`.
+
+The steps below are kept as the record of how it was done, and as the procedure for any new
+Timelock.
+
 ## Why
 
 The Timelock was deployed with its executor role granted to `address(0)`, which lets any wallet
