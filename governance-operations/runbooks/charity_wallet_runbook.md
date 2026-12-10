@@ -80,6 +80,13 @@ it does not establish that the position is a legitimate starter stake
 (`obn-project/test/WalletMigrationGovernance.test.js`, "what the contract does not check"). Find out how the
 position came to differ first. Any batch for it needs its own written review by both signers and is outside this runbook.
 
+**If the case changes after a step was confirmed** (the pool is shut down, or the old wallet's approval is removed or
+restored, after approval or after "ready"): the portal refuses to issue a new schedule or execute file and the request
+page shows "State changed". An administrator reads the case now shown and confirms it there; only then is a file
+issued again. The portal cannot recall a file downloaded earlier or a Safe proposal already made: both signers discard
+those and sign only a file downloaded after the new confirmation. If the new case must not be migrated, stop the
+request and cancel the operation on the Timelock.
+
 #### Governance: detection is not prevention
 
 - **Rule for signers (prevention).** OPERATOR_SAFE both starts annual cycles and schedules migrations. Do not sign
@@ -125,6 +132,10 @@ Generate the execute file in the portal, check it carries the same four calls, p
 | Extend approvals | `approvedNonprofit(newWallet)`, `approvedNonprofit(oldWallet)` | true, false |
 
 Record the execution in the portal and update `nonprofits.js` with the new wallet for PID N. If the portal shows the alert that a running governance ballot still lists the old wallet, act on "Governance: detection is not prevention" above before Phase 1 is executed.
+
+If the pool was fully removed after the batch executed and before the execution was recorded, `getPoolInfo(pid)` shows the treasury, not the new wallet. Record the execution all the same: the portal then relies on the receipt (the four `CallExecuted` events and the one `CharityWalletUpdated(pid, oldWallet, newWallet)`), notes the removal, and publishes only the wallet history.
+
+A pool may return to a wallet it used before (A → B → A). The app's list of former wallets then holds B only, because A is current again; the portal writes it that way and the app's release check expects exactly that.
 
 ### After a cancelled request
 
