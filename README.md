@@ -98,21 +98,26 @@ See [the governance design](docs/THESIS.md#55-annualgovernancev2--annual-governa
 
 Both voting phases and their allocations are recorded on-chain.
 
+No annual cycle has run yet. The first is planned for 9 September 2027. The contract sets no date: the Operator Safe starts each cycle.
+
 ---
 
-## Deflationary Sustainability
+## Emission Schedule
 
-OBN uses a 10-year emission schedule that rewards early participation while reducing issuance over time:
+OBN uses a 10-year emission schedule that rewards early participation while lowering the reward rate over time:
 
-| Years | APY |
-|-------|-----|
-| 1-2 | 10% |
-| 3-4 | 7.5% |
-| 5-6 | 5% |
-| 7-8 | 2.5% |
-| 9-10 | 1.25% |
+| Years | Reward rate | Staker share (88%) |
+|-------|-------------|--------------------|
+| 1-2 | 10% | 8.8% |
+| 3-4 | 7.5% | 6.6% |
+| 5-6 | 5% | 4.4% |
+| 7-8 | 2.5% | 2.2% |
+| 9-10 | 1.25% | 1.1% |
+| After year 10 | 3% | 2.64% |
 
-Controlled, predictable inflation is inspired by Bitcoin's halving logic. Emissions decline on a fixed curve, rewarding early participants while supporting long-term sustainability.
+The reward rate is a yearly percentage of the staked amount, before the 88% / 10% / 1% / 1% split. It does not include compounding: claimed rewards are not restaked automatically.
+
+The declining steps are inspired by Bitcoin's halving logic. After year 10 (4 September 2035) rewards continue at 3% a year unless a new phase is added through the Timelock. OBN has no maximum supply: new OBN is created only as staking rewards, and supply is reduced only when tokens are burned.
 
 Because rewards are split automatically, every emission phase supports three outcomes at once:
 
@@ -163,7 +168,7 @@ Always interact with the staking proxy; implementation addresses identify the de
 | **TeamVesting** | Vesting (non-upgradeable) | [0x9428Edd912224778d84D762ebCDA52e1c829aB8d](https://basescan.org/address/0x9428Edd912224778d84D762ebCDA52e1c829aB8d) | [Verified ✅](https://basescan.org/address/0x9428Edd912224778d84D762ebCDA52e1c829aB8d) |
 | **OliveNFT** | ERC-721 | [0xB66F67444b09f509D72d832567C2df84Edeb80F8](https://basescan.org/address/0xB66F67444b09f509D72d832567C2df84Edeb80F8) | [Verified ✅](https://basescan.org/address/0xB66F67444b09f509D72d832567C2df84Edeb80F8) |
 
-OBNToken and OBNStakingPools use the UUPS proxy pattern with governance-controlled upgrades. TeamVesting and OBNTimeLock are non-upgradeable by design. TheOffering and ExtendOliveBranch are non-upgradeable by design. All admin functions route through OBNTimeLock (24-hour delay) via the 2-of-3 OPERATOR_SAFE.
+OBNToken and OBNStakingPools use the UUPS proxy pattern with governance-controlled upgrades. TeamVesting and OBNTimeLock are non-upgradeable by design. TheOffering and ExtendOliveBranch are non-upgradeable by design. Upgrades and owner functions route through OBNTimeLock (24-hour delay), scheduled and executed by the 2-of-3 OPERATOR_SAFE; only the Safe can execute a ready operation. The OPERATOR_SAFE also acts directly, without the delay, in three roles: it makes nonprofit starter stakes (`charityFundOperator`), starts annual voting cycles (`voteAdmin`), and administers the Timelock's roles.
 
 ---
 

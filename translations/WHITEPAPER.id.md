@@ -34,10 +34,10 @@ Dokumen ini mendefinisikan arsitektur protokol, ekonomi token, model pool nirlab
 - Satu charityWallet per pool; tidak ada penanda "retire/active" pada pool
 - Kunci admin hanya dapat bertambah dan menyusut otomatis jika saldo turun; hanya ditujukan untuk bootstrap
 - Minter tunggal: setelah setMinterOnce, hanya kontrak staking yang dapat mencetak OBN
-- Fase emisi berbasis timestamp dengan jadwal menurun selama 10 tahun
+- Fase emisi berbasis timestamp dengan jadwal menurun selama 10 tahun, lalu tingkat cadangan 3%
 - Perlindungan self-stake organisasi nirlaba, pengelolaan siklus hidup pool, migrasi bootstrap atomik, kontrol keluar paksa darurat
 
-**Tata kelola dan kemampuan peningkatan:** Proxy UUPS milik Timelock untuk Token, Staking, AnnualGovernance, Lens, dan OliveAssembly. AnnualGovernanceV2 telah aktif sejak 7 Oktober 2026: pendaftaran NFT dan stake pada snapshot menentukan kekuatan suara akar kuadrat untuk alokasi tahunan. Kendali DAO yang lebih luas tetap menjadi langkah tata kelola di masa depan.
+**Tata kelola dan kemampuan peningkatan:** Proxy UUPS milik Timelock untuk Token, Staking, AnnualGovernance, Lens, dan OliveAssembly. AnnualGovernanceV2 telah aktif sejak 7 Oktober 2026: pendaftaran NFT dan stake pada snapshot menentukan kekuatan suara akar kuadrat untuk alokasi tahunan. Kendali DAO yang lebih luas tetap menjadi langkah tata kelola di masa depan. Belum ada siklus tahunan yang berjalan; siklus pertama direncanakan pada 9 September 2027.
 
 ---
 
@@ -135,13 +135,14 @@ Alamat `charityFund` mengarah ke **ExtendOliveBranch** dan alamat `treasury` men
 
 **Fase emisi (diinisialisasi saat deployment):**
 
-- Tahun 0–2: 10.00% APY
-- Tahun 2–4: 7.50% APY
-- Tahun 4–6: 5.00% APY
-- Tahun 6–8: 2.50% APY
-- Tahun 8–10: 1.25% APY
+- Tahun 0–2: tingkat imbalan 10.00% (8.80% untuk staker)
+- Tahun 2–4: tingkat imbalan 7.50% (6.60% untuk staker)
+- Tahun 4–6: tingkat imbalan 5.00% (4.40% untuk staker)
+- Tahun 6–8: tingkat imbalan 2.50% (2.20% untuk staker)
+- Tahun 8–10: tingkat imbalan 1.25% (1.10% untuk staker)
+- Setelah tahun ke-10: tingkat imbalan cadangan 3.00% (2.64% untuk staker), sampai fase baru ditambahkan
 
-Tata kelola dapat menambahkan fase masa depan secara bersambung; fase sebelumnya tetap tidak dapat diubah.
+Tingkat imbalan adalah persentase tahunan dari jumlah yang di-stake, sebelum pembagian, dan tidak mencakup bunga majemuk. Pemilik Timelock dapat menambahkan fase masa depan secara bersambung; fase sebelumnya tetap tidak dapat diubah.
 
 **APR sama per pool:** Secara konstruksi, APR per token hanya bergantung pada fase aktif, bukan pada pool yang Anda pilih.
 
@@ -493,14 +494,14 @@ OBN adalah protokol perutean dan staking, bukan organisasi nirlaba terdaftar ata
 
 Peningkatan Token, Staking, AnnualGovernance, Lens, dan OliveAssembly memerlukan otorisasi pemilik Timelock. OperatorSafe menjadwalkan perubahan administratif melalui Timelock 24 jam. AnnualGovernance dan OliveAssembly juga menolak peningkatan selama siklus aktif.
 
-Pemungutan suara alokasi tahunan aktif di bawah model pemungutan suara akar kuadrat dengan pendaftaran NFT. Safe voteAdmin memulai siklus; pemanggil tanpa izin menyiapkan surat suara dan mengeksekusi hasil. Ini tidak mengalihkan kewenangan peningkatan protokol kepada pemilih tahunan. Kendali DAO yang lebih luas tetap menjadi langkah masa depan.
+Kontrak alokasi tahunan aktif di bawah model pemungutan suara akar kuadrat dengan pendaftaran NFT, tetapi belum ada siklus yang berjalan; siklus pertama direncanakan pada 9 September 2027. Safe voteAdmin memulai siklus; pemanggil tanpa izin menyiapkan surat suara dan mengeksekusi hasil. Ini tidak mengalihkan kewenangan peningkatan protokol kepada pemilih tahunan. Kendali DAO yang lebih luas tetap menjadi langkah masa depan.
 
 ### 7.2 Ditetapkan dalam kode vs. diatur
 
 **Batasan dalam kode atau tingkat kontrak (memerlukan peningkatan untuk mengubah jika berlaku):**
 
 - Pembagian empat arah: 88% / 10% / 1% / 1%
-- Jadwal emisi 10 tahun (berubah setiap 2 tahun): 10% APY → 7.5% APY → 5% APY → 2.5% APY → 1.25% APY
+- Jadwal emisi 10 tahun (berubah setiap 2 tahun): 10% → 7.5% → 5% → 2.5% → 1.25% per tahun, lalu tingkat cadangan 3%
 - Semantik kunci admin (hanya bertambah, menyusut otomatis)
 - Minter tunggal di OBNToken
 - Kebijakan self-stake organisasi nirlaba
@@ -972,7 +973,8 @@ Gunakan proxy staking untuk deposit, klaim, penarikan, dan perubahan persetujuan
 - OBNToken dan OBNStakingPools menggunakan pola proxy UUPS untuk peningkatan yang dikendalikan tata kelola
 - TeamVesting dan OBNTimeLock secara desain tidak dapat ditingkatkan
 - TheOffering dan ExtendOliveBranch secara desain tidak dapat ditingkatkan
-- Semua fungsi admin pada proxy UUPS melewati OBNTimeLock (penundaan 24 jam) melalui OPERATOR_SAFE 2-of-3
+- Peningkatan dan fungsi pemilik melewati OBNTimeLock (penundaan 24 jam), dijadwalkan dan dieksekusi oleh OPERATOR_SAFE 2-of-3; hanya Safe yang dapat mengeksekusi operasi yang sudah siap
+- OPERATOR_SAFE juga bertindak langsung, tanpa penundaan, dalam tiga peran: melakukan stake awal organisasi nirlaba (`charityFundOperator`), memulai siklus pemungutan suara tahunan (`voteAdmin`), dan mengelola peran Timelock
 
 ---
 

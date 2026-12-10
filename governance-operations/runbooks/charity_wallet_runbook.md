@@ -95,8 +95,8 @@ request and cancel the operation on the Timelock.
 
 - **Rule for signers (prevention).** OPERATOR_SAFE both starts annual cycles and schedules migrations. Do not sign
   `startAnnualCycle` from the moment a migration is scheduled until it has executed or been cancelled on the
-  Timelock. Execute a ready migration without delay. Nothing on-chain enforces this: a ready operation can be
-  executed by any account, and a cycle can be started with no delay.
+  Timelock. Execute a ready migration without delay. Nothing on-chain enforces this rule: only the Safe can
+  execute a ready operation, but the same Safe can start a cycle with no delay.
 - **What the portal does.** It refuses approval, scheduling and "ready" while a cycle is active. After execution it
   only detects: if the running cycle's ballot still lists the old wallet it shows an alert and records it. It cannot
   stop the payout.
@@ -119,7 +119,7 @@ Generate the schedule file in the portal. Verify targets [staking, staking, Exte
 OP_ID=0x... node scripts/governance/timelock_countdown.js
 ```
 
-Repeat the prerequisite checks before executing. A ready operation can be executed by any account. To stop a migration, cancel the operation on the Timelock at once (Safe proposal `Timelock.cancel(opId)`) and confirm `getTimestamp(opId) == 0`; marking it stopped in the portal does not stop it on-chain.
+Repeat the prerequisite checks before executing. Only the Safe can execute a ready operation (2 of 3 signatures). To stop a migration, cancel the operation on the Timelock at once (Safe proposal `Timelock.cancel(opId)`) and confirm `getTimestamp(opId) == 0`; marking it stopped in the portal does not stop it on-chain.
 
 ### Step 3 — Execute
 

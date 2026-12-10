@@ -135,15 +135,15 @@ Copy the printed `SALT` and `OP_ID` — needed for Step 5.
 OP_ID=0x... node scripts/governance/timelock_countdown.js
 ```
 
-## Step 5 — Execute via Timelock (any EOA)
+## Step 5 — Execute via Timelock (the Safe only)
 
 ```bash
 SALT=0x... OP_ID=0x... npx hardhat run scripts/governance/gen_safe_upgradeV94.js --network base -- --action execute
 ```
 
-Import the generated execute JSON into Safe Transaction Builder (or use `cast send` directly
-against the Timelock, as in `add_pool_runbook.md` Step 3) — the `EXECUTOR_ROLE` is open, so any
-funded EOA can execute once ready.
+Import the generated execute JSON into Safe Transaction Builder, collect 2-of-3 signatures and
+execute. Since 2026-12-10 only the Operator Safe holds the Timelock's `EXECUTOR_ROLE`
+(`runbooks/timelock_executor_runbook.md`); a direct call from a single wallet no longer works.
 
 **After execution, verify on Basescan:**
 - `StakingPools.version()` returns `"9.4"`
