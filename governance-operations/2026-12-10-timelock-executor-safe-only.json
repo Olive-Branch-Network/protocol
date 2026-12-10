@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "chainId": "8453",
+  "createdAt": 1796904000000,
+  "meta": {
+    "name": "OBN Timelock — executor role to the Safe only",
+    "description": "1) Timelock.grantRole(EXECUTOR_ROLE, Operator Safe 0x066e2FABb036deab7DC58bAde428F819AC3542DD). 2) Timelock.revokeRole(EXECUTOR_ROLE, address(0)), which ends execution by any wallet. EXECUTOR_ROLE = 0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63. No Timelock operation, no delay: the Safe holds the Timelock admin role.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+    "createdFromOwnerAddress": "",
+    "checksum": ""
+  },
+  "transactions": [
+    {
+      "to": "0x86396526286769ace21982E798Df5eef2389f51c",
+      "value": "0",
+      "data": "0x2f2ff15dd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63000000000000000000000000066e2fabb036deab7dc58bade428f819ac3542dd",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0x86396526286769ace21982E798Df5eef2389f51c",
+      "value": "0",
+      "data": "0xd547741fd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e630000000000000000000000000000000000000000000000000000000000000000",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}

@@ -36,5 +36,5 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
         working-directory: obn-project
-      - run: node node_modules/hardhat/internal/cli/cli.js test --network hardhat --config hardhat.nft-voting.config.cjs test/AnnualGovernanceStartSnapshot.test.js test/OliveGovernanceReview.test.js test/OliveGovernanceUpgrade.test.js test/AnnualGovernance.test.js test/AnnualGovernanceAllocation.test.js test/AssemblyModelAudit.test.js test/AssemblyAdversarialAudit.test.js test/AssemblyReleaseTooling.test.cjs test/AssemblyUnbounded.test.cjs
+      - run: node node_modules/hardhat/internal/cli/cli.js test --network hardhat --config hardhat.nft-voting.config.cjs test/AnnualGovernanceStartSnapshot.test.js test/OliveGovernanceReview.test.js test/OliveGovernanceUpgrade.test.js test/AnnualGovernance.test.js test/AnnualGovernanceAllocation.test.js test/AssemblyModelAudit.test.js test/AssemblyAdversarialAudit.test.js test/AssemblyReleaseTooling.test.cjs test/AssemblyUnbounded.test.cjs test/TimelockExecutorSafeOnly.test.js
         working-directory: obn-project
