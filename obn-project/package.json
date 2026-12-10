@@ -26,6 +26,7 @@
     "cookie@<0.7.0": "0.7.2",
     "@fastify/busboy": "3.2.1",
     "minimatch": "11.0.10",
+    "glob": "14.0.6",
     "ws@>=8.0.0 <8.23.1": "8.23.1"
   },
   "dependencies": {
