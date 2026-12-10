@@ -9,6 +9,9 @@
 //   4. extend.setApprovedNonprofit(oldWallet, false)
 // Call 1 clears any stake held by the new wallet at execution time, so a deposit made
 // for the new wallet while the operation waits in the Timelock no longer blocks call 2.
+//
+// The Timelock is deployed under the rule of 2026-12-10: only the Safe executes. The batch is
+// scheduled and executed by the Safe; no other wallet can choose the moment of execution.
 
 const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
@@ -51,7 +54,7 @@ async function fixture() {
   expect(await staking.version()).to.equal("9.3.1");
 
   const Timelock = await ethers.getContractFactory("OBNTimeLock");
-  const timelock = await Timelock.deploy(DAY, [safe.address], [ethers.ZeroAddress], ethers.ZeroAddress);
+  const timelock = await Timelock.deploy(DAY, [safe.address], [safe.address], ethers.ZeroAddress);
   const Extend = await ethers.getContractFactory("ExtendOliveBranch");
   const extend = await Extend.deploy(token.target, timelock.target);
   await staking.transferOwnership(timelock.target);
@@ -79,7 +82,7 @@ async function schedule(ctx, calls, label) {
 }
 
 function execute(ctx, op, from) {
-  return ctx.timelock.connect(from || ctx.stranger)
+  return ctx.timelock.connect(from || ctx.safe)
     .executeBatch(op.targets, op.values, op.payloads, ethers.ZeroHash, op.salt);
 }
 
@@ -252,6 +255,24 @@ describe("Wallet migration: four-call Timelock batch on StakingPoolsV931", funct
     await runBatch(ctx, [[ctx.staking, "shutdownPool", [PID]]], "shutdown-op");
     const before = await snapshot(ctx);
     const receipt = await (await execute(ctx, op)).wait();
+    await expectMigrated(ctx, before, receipt);
+  });
+
+  it("only the Safe executes the migration: a stranger, the old wallet and the new wallet are refused", async function () {
+    const ctx = await loadFixture(fixture);
+    const op = await schedule(ctx, migrationCalls(ctx), "safe-only");
+    await time.increase(DAY);
+    const before = await snapshot(ctx);
+    const role = ethers.id("EXECUTOR_ROLE");
+    expect(await ctx.timelock.hasRole(role, ethers.ZeroAddress)).to.equal(false);
+    for (const caller of [ctx.stranger, ctx.oldWallet, ctx.newWallet, ctx.deployer]) {
+      await expect(execute(ctx, op, caller))
+        .to.be.revertedWithCustomError(ctx.timelock, "AccessControlUnauthorizedAccount")
+        .withArgs(caller.address, role);
+    }
+    expect((await ctx.staking.getPoolInfo(PID))[0]).to.equal(ctx.oldWallet.address);
+    expect(await ctx.timelock.isOperationReady(op.id)).to.equal(true);
+    const receipt = await (await execute(ctx, op, ctx.safe)).wait();
     await expectMigrated(ctx, before, receipt);
   });
 

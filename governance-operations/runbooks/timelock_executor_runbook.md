@@ -87,3 +87,7 @@ deployed Timelock source with the Safe at its real address: before, any wallet e
 a stranger and each single signer are refused and the Safe executes; scheduling, cancelling, the
 delay and the admin role are unchanged; the undo call works. The Safe's own signature check and
 MultiSend are not part of that test.
+
+`obn-project/test/WalletMigrationBatch.test.js` runs the wallet migration batch on a Timelock under
+this rule: the Safe schedules and executes it, and a stranger, the old wallet and the new wallet
+are each refused when they try to execute it.
