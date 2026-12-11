@@ -24,9 +24,9 @@ Dieses Dokument definiert die Protokollarchitektur, die Token-Ökonomie, das Mod
 
 **Kernidee:** OBN basiert auf **Proof-of-Contribution**: einem Modell, in dem Nutzer ihre Teilnahme nicht nur durch das Staken von Kapital nachweisen, sondern auch dadurch, dass sie fortlaufend helfen, Wert an reale gemeinnützige Anliegen zu leiten. Jeder Stake, jede Beanspruchung und jeder Belohnungsfluss an gemeinnützige Organisationen wird Teil einer On-Chain-Beitragsebene.
 
-**Mechanismus:** Nutzer staken OBN in Pools einzelner gemeinnütziger Organisationen. Die Emissionsaufteilung ist fest codiert: 88% Staker, 10% direkt an die gemeinnützige Organisation, 1% ExtendOliveBranch (jährliche gemeinnützige Ausschüttung), 1% TheOffering (jährliche Abstimmung über Verbrennen oder Geben).
+**Mechanismus:** Nutzer staken OBN in Pools einzelner gemeinnütziger Organisationen. Die Emissionsaufteilung ist im bereitgestellten Staking-Vertrag festgelegt: 88% Staker, 10% direkt an die gemeinnützige Organisation, 1% ExtendOliveBranch (jährliche gemeinnützige Ausschüttung), 1% TheOffering (jährliche Abstimmung über Verbrennen oder Geben).
 
-**Design-Garantien:**
+**Design-Eigenschaften der bereitgestellten Verträge:**
 
 - Feste Vierfach-Aufteilung (88/10/1/1) auf Vertragsebene
 - Gleicher APR pro Token in allen Pools zu jedem Zeitpunkt (Pool-APRs gleichen sich konstruktionsbedingt an)
@@ -36,6 +36,8 @@ Dieses Dokument definiert die Protokollarchitektur, die Token-Ökonomie, das Mod
 - Einziger Minter: Nach setMinterOnce kann nur der Staking-Vertrag OBN minten
 - Zeitstempelbasierte Emissionsphasen mit einem über 10 Jahre abnehmenden Zeitplan, danach eine Auffangrate von 3%
 - Schutz vor Selbst-Staking gemeinnütziger Organisationen, Pool-Lebenszyklusverwaltung, atomare Bootstrap-Migration, Kontrollen für erzwungenen Notausstieg
+
+Diese Eigenschaften beschreiben die Verträge in ihrer bereitgestellten Form. Token, Staking, AnnualGovernance, Lens und OliveAssembly sind upgradefähig, sodass ein autorisiertes Upgrade sie ändern könnte. Staking ist mit Risiken verbunden; Abschnitt 8.4 führt die Risiken und Vertrauensannahmen auf.
 
 **Governance und Upgrade-Fähigkeit:** Timelock-eigene UUPS-Proxys für Token, Staking, AnnualGovernance, Lens und OliveAssembly. AnnualGovernanceV2 ist seit dem 7. Oktober 2026 live: NFT-Registrierung und Snapshot-Stake bestimmen die Quadratwurzel-Stimmkraft für jährliche Zuteilungen. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Governance-Schritt. Bisher ist noch kein jährlicher Zyklus gelaufen; der erste ist für den 9. September 2027 geplant.
 
@@ -113,18 +115,18 @@ Die gesamte Verteilung ist in `initialize()` fest codiert und erfolgt atomar; w�
 - `setMinterOnce(address minterAddr)` legt genau einen Minter fest (den Staking-Vertrag) und kann nur einmal aufgerufen werden
 - Nach dem Aufruf von `setMinterOnce` kann der Minter nur durch ein Vertrags-Upgrade geändert werden
 - Nur der Minter kann `mint(to, amount)` aufrufen, um Staking-Belohnungen auszuschütten
-- Diese fest codierte Einschränkung beseitigt das Risiko willkürlicher Ausgabe und sorgt für ein vorhersehbares Token-Angebot
+- Unter dieser Einschränkung entsteht neues OBN nur als Staking-Belohnung. OBN hat kein maximales Angebot: Das Angebot wächst mit den Staking-Belohnungen und sinkt nur, wenn Token verbrannt werden
 
-**Upgrade-Schranke:** UUPS mit auf den Eigentümer beschränktem `_authorizeUpgrade` (nach dem Bootstrap unter DAO-Kontrolle).
+**Upgrade-Schranke:** UUPS mit `_authorizeUpgrade`, beschränkt auf den Eigentümer, nämlich das Timelock. DAO-Kontrolle ist ein künftiger Schritt.
 
-**Stimmdelegation:** Nutzer können mit `delegate(delegatee)` ihre Stimmkraft zuweisen (ERC20Votes-Muster).
+**Stimmdelegation:** Nutzer können mit `delegate(delegatee)` ihre Token-Stimmkraft zuweisen (ERC20Votes-Muster). Die jährlichen Abstimmungen nutzen diese Delegation nicht; ihre Stimmkraft ergibt sich aus gestaktem OBN und der NFT-Registrierung (Abschnitt 3.6).
 
 **Warum diese Struktur?**
-Die einmalige Verteilung beseitigt Unklarheiten über das Anfangsangebot. Ein einziger Minter beseitigt das Risiko willkürlicher Ausgabe. ERC20Votes richtet den Token auf DAO-Kontrolle aus und ermöglicht künftige Governance. Die Verbrennbarkeit bietet eine freiwillige Senke für künftige Integrationen. Die Permit-Unterstützung (EIP-2612) verbessert die UX, indem separate Genehmigungstransaktionen entfallen.
+Die einmalige Verteilung beseitigt Unklarheiten über das Anfangsangebot. Ein einziger Minter beschränkt die Ausgabe auf Staking-Belohnungen. ERC20Votes hält den Token für eine künftige tokenbasierte Governance bereit. Die Verbrennbarkeit bietet eine freiwillige Senke für künftige Integrationen. Die Permit-Unterstützung (EIP-2612) verbessert die UX, indem separate Genehmigungstransaktionen entfallen.
 
 ### 3.2 OBNStakingPools (Zeitstempelphasen, Buchführung pro Pool, UUPS)
 
-**Fest codierte Belohnungsaufteilung (BPS):**
+**Belohnungsaufteilung (Konstanten in der bereitgestellten Implementierung, BPS):**
 
 - STAKER_BPS = 8_800 → 88% an Nutzer
 - CHARITY_BPS = 1_000 → 10% an die Charity-Wallet (direkt, pro Aktion)
@@ -140,9 +142,9 @@ Die Adresse `charityFund` leitet an **ExtendOliveBranch** und die Adresse `treas
 - Jahre 4–6: 5.00% Belohnungsrate (4.40% für Staker)
 - Jahre 6–8: 2.50% Belohnungsrate (2.20% für Staker)
 - Jahre 8–10: 1.25% Belohnungsrate (1.10% für Staker)
-- Nach Jahr 10: 3.00% Auffang-Belohnungsrate (2.64% für Staker), bis eine neue Phase hinzugefügt wird
+- Nach Jahr 10 (ab dem 4. September 2035): 3.00% Auffang-Belohnungsrate (2.64% für Staker), bis eine neue Phase hinzugefügt wird
 
-Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der Aufteilung und enthält keinen Zinseszins. Der Timelock als Eigentümer kann künftige Phasen lückenlos anfügen; frühere Phasen bleiben unveränderlich.
+Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der Aufteilung und enthält keinen Zinseszins. Der Timelock als Eigentümer kann mit `addPhase` künftige Phasen anfügen. Eine neue Phase kann nicht vor dem Ende der letzten beginnen, sodass die ersten zehn Jahre auf diesem Weg nicht geändert werden können; der Vertrag setzt keine Obergrenze für die Rate einer neuen Phase, und beginnt eine neue Phase später, als die letzte endet, laufen in der Lücke keine Belohnungen auf. Bestehende Phasen können ohne ein Vertrags-Upgrade nicht bearbeitet werden.
 
 **Gleicher APR pro Pool:** Konstruktionsbedingt hängt der APR pro Token nur von der aktiven Phase ab, nicht davon, welchen Pool Sie wählen.
 
@@ -173,8 +175,8 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 **Gemeinnützige Mechanik:**
 
 - 10% der Belohnungen werden pro Nutzeraktion (Beanspruchung, Einzahlung, Abhebung) direkt an die charityWallet dieses Pools gemintet
-- 1% sammelt sich fortlaufend in ExtendOliveBranch an; die Community stimmt in jedem Zyklus ab, welche genehmigte gemeinnützige Organisation die feste Zuteilung des Zyklus erhält
-- 1% sammelt sich fortlaufend in TheOffering an; die Community stimmt in jedem Zyklus ab, ob die zu Zyklusbeginn festgehaltene Zuteilung verbrannt oder an ExtendOliveBranch gespendet wird
+- 1% wird in derselben Aktion an ExtendOliveBranch gemintet; die Community stimmt in jedem Zyklus ab, welche genehmigte gemeinnützige Organisation die feste Zuteilung des Zyklus erhält
+- 1% wird in derselben Aktion an TheOffering gemintet; die Community stimmt in jedem Zyklus ab, ob die zu Zyklusbeginn festgehaltene Zuteilung verbrannt oder an ExtendOliveBranch gespendet wird
 - Kein globaler TVL-Puffer; Aufteilungen erfolgen pro Aktion für atomare Ausführung
 
 #### 3.2.2 Pool-Lebenszyklusverwaltung
@@ -189,17 +191,17 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 - `removePool(pid)` — Weiches Löschen, nachdem der Pool vollständig leer ist (totalStaked == 0)
 - Keine Neuindizierung der PID; abwärtskompatibel
-- **Treasury-Sicherheit:** Wenn vor der Entfernung noch Alt-Charity aufgelaufen ist, wird sie an die charityWallet des Pools geleitet; ist die Wallet die Nulladresse, wird sie an treasury umgeleitet
-- Verhindert Belohnungsverlust, wenn Nutzer nach der Entfernung beanspruchen
+- **Treasury-Sicherheit:** Wenn vor der Entfernung noch Alt-Charity aufgelaufen ist, wird sie an die charityWallet des Pools geleitet; anschließend richtet die Entfernung die charityWallet des Pools auf die treasury-Adresse (TheOffering) aus
+- Verhindert, dass ein späterer Mint für den entfernten Pool festhängt
 
 #### 3.2.3 Schutz vor Selbst-Staking gemeinnütziger Organisationen
 
-**Richtlinie:** Gemeinnützige Organisationen können genau EINE dauerhaft gesperrte Bootstrap-Einzahlung erhalten. Jedes andere Selbst-Staking ist blockiert.
+**Richtlinie:** Gemeinnützige Organisationen können genau EINE gesperrte Bootstrap-Einzahlung erhalten. Jedes andere Selbst-Staking ist blockiert.
 
 **Durchsetzung:** Die Funktion `_enforceCharitySelfStakePolicy` prüft:
 
 - Ist der Begünstigte die Charity-Wallet des Pools?
-- Falls ja: Stammt dies von charityFund UND ist gesperrt UND ist das aktuelle Guthaben null?
+- Falls ja: Ist der Aufrufer `charityFund` oder `charityFundOperator` UND ist die Einzahlung gesperrt UND ist das aktuelle Guthaben null?
 - Wenn alles zutrifft, erlauben (erster Bootstrap). Andernfalls ablehnen.
 
 **Begründung:** Verhindert versehentliches oder böswilliges Selbst-Staking gemeinnütziger Organisationen, das die Belohnungsdynamik des Pools stören oder Angriffe ermöglichen könnte.
@@ -225,6 +227,8 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 **Zweck:** Ermöglicht nahtlose Übertragungen von Positionen gemeinnütziger Organisationen (z. B. bei Adresskompromittierung oder Wallet-Rotation) ohne Verlust oder Festhängen von Belohnungen.
 
+**Grenzen der Prüfung:** Der Vertrag prüft, dass `oldNonprofit` die aktuelle Charity-Wallet des Pools ist und eine Position hält. Er prüft nicht, ob die Position der Seed einer gemeinnützigen Organisation ist. In Kombination mit `updateCharityWallet` (Abschnitt 3.2.6) könnte der Eigentümer daher die Position jedes beliebigen Stakers in diesem Pool auf eine andere Adresse verschieben. Beide Funktionen sind dem Eigentümer vorbehalten: Sie können nur vom OperatorSafe (2-of-3) über das 24-Stunden-Timelock aufgerufen werden, sodass jede solche Operation mindestens einen Tag lang on-chain öffentlich ist, bevor sie ausgeführt werden kann.
+
 #### 3.2.5 Erzwungener Notausstieg
 
 **Funktion:** `forceExitUserToSelf(pid, user, claimRewards)` (nur Eigentümer, nonReentrant)
@@ -233,10 +237,10 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 - Erzwingt den Ausstieg eines Nutzers aus einem Pool unter Missachtung von Sperren
 - Gibt dem Nutzer das Kapital sofort zurück
-- Mintet dem Nutzer optional ausstehende Belohnungen
+- Mintet dem Nutzer optional ausstehende Belohnungen; ohne diese Option verfallen die ausstehenden Belohnungen des Nutzers
 - Löscht Sperre, Belohnungsschuld und Zähler aktiver Staker
 
-**Anwendungsfall:** Governance-Notfallkontrolle bei der Pool-Entfernung, wenn Nutzer ihre Mittel zurückerhalten müssen; wird nach der Stilllegung eines Pools eingesetzt.
+**Anwendungsfall:** Dem Eigentümer vorbehaltene Notfallkontrolle bei der Pool-Entfernung, wenn Nutzer ihre Mittel zurückerhalten müssen; wird nach der Stilllegung eines Pools eingesetzt.
 
 #### 3.2.6 Aktualisierung der Charity-Wallet
 
@@ -248,14 +252,15 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 #### 3.2.7 Sperrverwaltung
 
-**Funktion:** `setLockedAmount(pid, user, amount)` (nur charityFund)
+**Funktion:** `setLockedAmount(pid, user, amount)` (`charityFund` oder `charityFundOperator`; der Operator kann nur die eigene Charity-Wallet des Pools sperren)
 
 **Regeln:**
 
-- Kann nur ERHÖHT oder beibehalten werden; niemals verringert
+- Über diese Funktion kann eine Sperre nur ERHÖHT oder beibehalten werden; niemals verringert
 - Darf das Guthaben des Nutzers nicht übersteigen
 - Sperren schrumpfen automatisch, wenn das Guthaben unter den Sperrbetrag fällt
 - Nur für Bootstrap-Einzahlungen vorgesehen
+- Eine Sperre endet nur durch eine Aktion des Eigentümers: Ein erzwungener Ausstieg (Abschnitt 3.2.5) hebt sie auf, und eine Bootstrap-Migration (Abschnitt 3.2.4) überträgt sie auf die neue Adresse
 
 **Beobachtbarkeit:**
 
@@ -291,7 +296,7 @@ Am Ende jedes Zyklus führt AnnualGovernance das Ergebnis der Community-Abstimmu
 
 **Zugriffskontrolle:** `timelockOwner` (Timelock) kontrolliert Admin-Funktionen einschließlich `emergencySweep`. `governance` (AnnualGovernance) ist die einzige Adresse, die `burn()` oder `sendToExtend()` aufrufen darf. Die Adresse `governance` wird mit `address(0)` initialisiert und über `setGovernance()` durch das Timelock mit AnnualGovernance verbunden.
 
-**Nicht upgradefähig:** TheOffering ist als Standardvertrag ohne Proxy bereitgestellt. Die Konstruktorargumente (Token-Adresse `obn`, `timelockOwner`) sind unveränderlich. Falls ein Ersatz nötig ist, muss das Timelock einen neuen Vertrag bereitstellen und `setTreasury(newAddress)` am Staking-Proxy aufrufen, um die Emissionen umzuleiten.
+**Nicht upgradefähig:** TheOffering ist als Standardvertrag ohne Proxy bereitgestellt. Die Konstruktorargumente (Token-Adresse `obn`, `extendOliveBranch`, `timelockOwner`) sind unveränderlich. Falls ein Ersatz nötig ist, müssen ein neuer Tresor bereitgestellt und der Staking-Vertrag aktualisiert werden, um die Emissionen umzuleiten: Die bereitgestellte Staking-Implementierung hat keine Funktion, die ihre `treasury`-Adresse ändert.
 
 ### 3.5 ExtendOliveBranch (nicht upgradefähig)
 
@@ -303,7 +308,9 @@ Am Ende jedes Zyklus führt AnnualGovernance die Community-Abstimmung in Phase 2
 
 **Ausschüttung:** `distributeFromGovernance(to, amount)` kann nur von der Adresse `governance` aufgerufen werden. Der Tresor wiederholt die Whitelist-Prüfung auf diesem Pfad nicht: AnnualGovernanceV2 validiert jeden Empfänger bei der Vorbereitung seines Stimmzettel-Stapels und zahlt nur an das gewählte Stimmzettelmitglied.
 
-**Nicht upgradefähig:** Dieselbe Unveränderlichkeitsgarantie wie bei TheOffering. Die Konstruktorargumente (`obn`, `timelockOwner`) sind unveränderlich.
+**Befugnisse des Timelock:** Neben dem Governance-Pfad kann das Timelock eine genehmigte gemeinnützige Organisation mit `distribute` direkt bezahlen (mit Whitelist-Prüfung) und mit `emergencySweep` das gesamte Guthaben des Tresors verschieben. Beides sind geplante Timelock-Operationen, die mindestens 24 Stunden lang öffentlich sind, bevor sie ausgeführt werden können.
+
+**Nicht upgradefähig:** Wie TheOffering ohne Proxy bereitgestellt. Die Konstruktorargumente (`obn`, `timelockOwner`) sind unveränderlich, und eine Umleitung des Emissionsanteils von `charityFund` würde ebenfalls ein Staking-Upgrade erfordern.
 
 ### 3.6 AnnualGovernanceV2 (Live-Implementierung; bestehender UUPS-Proxy)
 
@@ -346,9 +353,9 @@ OBNStakingLens ist ein dedizierter schreibgeschützter Analysevertrag. Er ist di
 - `getPoolStats(pid)` — Statistiken pro Pool: Charity-Wallet, gestakter Betrag, Staker-Anzahl, Akkumulatorzustand
 - `getUserPoolView(pid, user)` — Nutzerspezifische Staking-Daten: Guthaben, Sperre, ausstehende Belohnungen, Aktivstatus
 - `getPoolAPR(pid)` — Aktueller APR für den Staker-Anteil eines Pools
-- `pendingCharityFor(pid, user)` — Geschätzter ausstehender gemeinnütziger Beitrag, der einem Nutzer zuzurechnen ist
+- `pendingCharityFor(pid)` — Aufgelaufener, aber noch nicht geminteter Alt-Charity-Betrag pro Pool
 
-**Zugriffskontrolle:** `owner` (Timelock) kontrolliert Upgrades. Lens liest als reiner Ansichtsaufrufer vom Staking-Proxy und hat keinen eigenen veränderlichen Zustand.
+**Zugriffskontrolle:** `owner` (Timelock) kontrolliert Upgrades. Lens liest als reiner Ansichtsaufrufer vom Staking-Proxy und hält keine Mittel; der einzige gespeicherte Wert ist die Adresse des Staking-Proxys.
 
 **Initialisierung:** `initialize(stakingPools, timelock)` — legt die Adresse des Staking-Proxys und den Timelock-Eigentümer fest.
 
@@ -368,7 +375,7 @@ Sei die APR-Basis der Phase B (in BPS), der globale TVL G und der Pool-TVL P.
 
 ### 4.2 Abnehmende Emissionen stützen die Nachhaltigkeit
 
-**Abnehmender Verkaufsdruck:** Geringere Ausgabe im Zeitverlauf senkt den strukturellen Verkaufsdruck.
+**Abnehmender Verkaufsdruck:** Die Belohnungsrate sinkt in den ersten zehn Jahren stufenweise, was den strukturellen Verkaufsdruck in diesem Zeitraum senkt. Ab Jahr 10 gilt die Auffangrate von 3%, sofern keine neue Phase hinzugefügt wird.
 
 **Anliegengetriebene Nachfrage:** Das Protokoll schafft eine fortlaufende Ausrichtung zwischen Nutzern, gemeinnützigen Organisationen und langfristiger Glaubwürdigkeit des Netzwerks.
 
@@ -382,15 +389,15 @@ Sei die APR-Basis der Phase B (in BPS), der globale TVL G und der Pool-TVL P.
 
 Nutzer erhalten 88%, direkte gemeinnützige Finanzierung macht 10% aus, und die verbleibenden 2% sammeln sich in ExtendOliveBranch und TheOffering an — jeweils jährlich durch Governance-Abstimmungen der Community entschieden.
 
-Dass die in der Governance angesammelten Ströme bei je 1% bleiben, hält das Protokoll schlank und auf Nutzer und Gemeinnützigkeit ausgerichtet. Keiner der Ströme kann still umgeleitet werden; beide werden transparent on-chain über AnnualGovernance gesteuert.
+Dass die in der Governance angesammelten Ströme bei je 1% bleiben, hält das Protokoll schlank und auf Nutzer und Gemeinnützigkeit ausgerichtet. Beide werden on-chain über AnnualGovernance entschieden. Das Timelock behält administrative Befugnisse über beide Tresore (Abschnitte 3.4, 3.5 und 8.4); jede Nutzung dieser Befugnisse ist mindestens 24 Stunden lang öffentlich, bevor sie ausgeführt werden kann.
 
 ### 4.4 Jährliche Governance-Ströme (1% + 1%)
 
 Beide 1%-Emissionsströme werden von AnnualGovernance gesteuert, jeder mit einem klar definierten Zweck. V2 hält beide Guthaben zu Zyklusbeginn fest; Phase 2 ergänzt nur den GIVE-Transfer dieses Zyklus. Spätere Eingänge bleiben für den nächsten Zyklus.
 
-**ExtendOliveBranch (1% der Emissionen):** Sammelt während jedes Jahreszyklus fortlaufend OBN an. Am Ende jedes Zyklus stimmen Staker in Phase 2 von AnnualGovernance ab, welcher genehmigte gemeinnützige Pool die feste Zykluszuteilung erhält. Das gibt der Community einen transparenten, wiederkehrenden Mechanismus, um Ressourcen auf Protokollebene an bestimmte Anliegen zu lenken.
+**ExtendOliveBranch (1% der Emissionen):** Sammelt während jedes Jahreszyklus fortlaufend OBN an. Am Ende jedes Zyklus stimmen berechtigte registrierte Staker in Phase 2 von AnnualGovernance ab, welcher genehmigte gemeinnützige Pool die feste Zykluszuteilung erhält. Das gibt der Community einen transparenten, wiederkehrenden Mechanismus, um Ressourcen auf Protokollebene an bestimmte Anliegen zu lenken.
 
-**TheOffering (1% der Emissionen):** Sammelt fortlaufend OBN an. Am Ende jedes Zyklus stimmen Staker in Phase 1 von AnnualGovernance ab und wählen zwischen zwei Ergebnissen: die Zuteilung zu Zyklusbeginn per BURN zu verbrennen (dauerhaft deflationär) oder sie per GIVE an ExtendOliveBranch zu geben (zusätzlich zur gemeinnützigen Ausschüttung dieses Zyklus). Diese Abstimmung gibt der Community fortlaufende Kontrolle über die Angebotspolitik — eine Entscheidung, die mit wachsendem Protokoll-TVL und jährlicher Ansammlung an Bedeutung gewinnt.
+**TheOffering (1% der Emissionen):** Sammelt fortlaufend OBN an. Am Ende jedes Zyklus stimmen berechtigte registrierte Staker in Phase 1 von AnnualGovernance ab und wählen zwischen zwei Ergebnissen: die Zuteilung zu Zyklusbeginn per BURN zu verbrennen (dauerhaft deflationär) oder sie per GIVE an ExtendOliveBranch zu geben (zusätzlich zur gemeinnützigen Ausschüttung dieses Zyklus). Diese Abstimmung gibt der Community ein wiederkehrendes Mitspracherecht über diese 1% der Emissionen — eine Entscheidung, die mit wachsendem Protokoll-TVL und jährlicher Ansammlung an Bedeutung gewinnt. Den Emissionsplan legt sie nicht fest.
 
 Die vollständige Belohnungsstruktur:
 
@@ -418,7 +425,7 @@ OBN ist durch Staking inflationär, doch freiwillige Verbrennungen (z. B. künft
 
 ### 5.2 Jährliche Governance-Ströme und gemeinnützige Seed-Reserve
 
-**Gemeinnützige Seed-Reserve:** Eine Zuteilung von 300M OBN finanziert dauerhaft gestakte gemeinnützige Seeds zu je 1M OBN. Sie ist von laufenden Staking-Emissionen und jährlichen Governance-Zuteilungen getrennt. Zur Reservebuchführung siehe Abschnitt 11.
+**Gemeinnützige Seed-Reserve:** Eine Zuteilung von 300M OBN finanziert gesperrte gemeinnützige Seed-Stakes zu je 1M OBN. Sie ist von laufenden Staking-Emissionen und jährlichen Governance-Zuteilungen getrennt. Zur Reservebuchführung siehe Abschnitt 11.
 
 **ExtendOliveBranch (1% der laufenden Emissionen):** Sammelt sich fortlaufend an. Abstimmungen in Phase 2 von AnnualGovernance wählen, welche genehmigte gemeinnützige Organisation die feste Zykluszuteilung erhält. Der jährliche Mechanismus für gezielte Beiträge des Protokolls.
 
@@ -430,17 +437,17 @@ Diese dreifache Unterscheidung ist wichtig:
 - Die **gemeinnützige Seed-Reserve** finanziert Bootstrap-Stakes aus zugeteilten Beständen.
 - Die **jährlichen Governance-Ströme 1% + 1%** sind laufende Emissionen, die jährlich durch Community-Abstimmungen entschieden werden.
 
-### 5.3 Dauerhafte Sperren (nur Bootstrap; nur erhöhbar)
+### 5.3 Bootstrap-Sperren (nur erhöhbar)
 
-**Richtlinie:** Der Admin kann lockedAmount nur erhöhen und niemals verringern; Sperren schrumpfen automatisch, wenn das Guthaben des Nutzers unter die gespeicherte Sperre fällt.
+**Richtlinie:** Über die Funktion zum Setzen von Sperren kann lockedAmount nur erhöht und niemals verringert werden; Sperren schrumpfen automatisch, wenn das Guthaben des Nutzers unter die gespeicherte Sperre fällt. Eine Sperre ist keine Verbrennung: Der Eigentümer kann eine gesperrte Position weiterhin durch einen erzwungenen Ausstieg oder eine Bootstrap-Migration beenden oder verschieben (Abschnitte 3.2.4 und 3.2.5).
 
-**Zweck:** Ausschließlich für den Bootstrap-Mechanismus. Sperren stellen sicher, dass das Seed-Kapital nicht abgehoben werden kann, während der Begünstigte vom ersten Tag an Rendite verdient. Das wahrt die TVL-Integrität und schützt vor sofortigem Abverkauf der Seed-Token.
+**Zweck:** Ausschließlich für den Bootstrap-Mechanismus. Sperren stellen sicher, dass die gemeinnützige Organisation das Seed-Kapital nicht abheben kann, während der Begünstigte vom ersten Tag an Rendite verdient. Das wahrt die TVL-Integrität und schützt vor sofortigem Abverkauf der Seed-Token.
 
-**Nutzer-Stakes sind standardmäßig nicht gesperrt;** Nutzer können ihr nicht gesperrtes Guthaben jederzeit abheben.
+**Nutzer-Stakes sind standardmäßig nicht gesperrt;** nach dem bereitgestellten Vertrag können Nutzer ihr nicht gesperrtes Guthaben jederzeit abheben, ohne Gebühr, Strafe oder Wartezeit.
 
-### 5.4 Kein Emissionsregler
+### 5.4 Emissionssteuerung
 
-Die Phasen legen die Ausgabe vollständig fest; es gibt keinen externen „Ratenregler“. Die DAO kann künftige Phasen mit Vorankündigung (timelock) lückenlos anfügen.
+Die fünf Phasen legen die Ausgabe für die ersten zehn Jahre vollständig fest; für diesen Zeitraum gibt es keinen separaten „Ratenregler“. Ab Jahr 10 gilt die Auffangrate von 3%, bis der Timelock als Eigentümer nach der 24-stündigen öffentlichen Verzögerung mit `addPhase` eine Phase anfügt. Der Vertrag setzt keine Obergrenze für die Rate einer angefügten Phase. Eine DAO gibt es noch nicht; eine künftige DAO kann diese Befugnis übernehmen (Abschnitt 12.3).
 
 ---
 
@@ -467,9 +474,9 @@ Jede Charity-Seite zeigt standardmäßig ein deutliches Banner „Keine Zugehör
 
 **Mechanismus:**
 
-1. Die Governance oder der autorisierte Executor (die Adresse `charityFund`, gesetzt auf ExtendOliveBranch) ruft `charityFundBootstrap(pid, amount, beneficiary)` auf oder verwendet gegebenenfalls `depositForWithLock(pid, amount, beneficiary)`.
-2. Das Bootstrap-OBN wird für den Pool/Begünstigten dieser gemeinnützigen Organisation gestakt und dauerhaft gesperrt.
-3. Die Sperre verhindert die Abhebung des Seed-Kapitals und beseitigt so das Risiko eines sofortigen Abverkaufs, während die Position fortlaufend Rendite verdient.
+1. Der OperatorSafe ruft als `charityFundOperator` `charityFundBootstrap(pid, amount, beneficiary)` oder `depositForWithLock(pid, amount, beneficiary)` direkt auf, ohne Timelock-Verzögerung. Der Vertrag akzeptiert auch die Adresse `charityFund` (ExtendOliveBranch) als Aufrufer, doch dieser Tresor hat keine Funktion, die diesen Aufruf ausführt.
+2. Das Bootstrap-OBN wird für den Pool/Begünstigten dieser gemeinnützigen Organisation gestakt und gesperrt.
+3. Die Sperre verhindert, dass die gemeinnützige Organisation das Seed-Kapital abhebt, und beseitigt so das Risiko eines sofortigen Abverkaufs, während die Position fortlaufend Rendite verdient.
 4. Die gemeinnützige Organisation profitiert sowohl von der Staker-Anteil-Rendite auf ihre gesperrte Bootstrap-Position als auch von der 10%-Charity-Zuteilung des Pools, die an die charityWallet geleitet wird.
 
 **Berichterstattung:** Jeder Bootstrap ist on-chain transparent und in regelmäßigen öffentlichen Offenlegungen enthalten.
@@ -482,7 +489,7 @@ Werden Standards nicht erfüllt, entfernen wir die gemeinnützige Organisation a
 
 Nutzer-Stakes und ausstehende Belohnungen sollten an die Nutzer zurückgegeben werden, bevor der Pool stillgelegt und aus dem Protokoll entfernt wird.
 
-**Schließung eines Pools.** Verlässt eine gemeinnützige Organisation das Protokoll, wird ihr Pool stillgelegt: Neue Stakes sind gesperrt, bestehende Staker können weiterhin unstaken und beanspruchen, und verbleibende Stakes verdienen weiter nach der üblichen Aufteilung 88/10/1/1. Bevor der Pool entfernt wird, wird für jeden verbliebenen Staker ein Force-Exit ausgeführt: `forceExitUserToSelf` gibt jeden Stake samt ausstehender Belohnungen an die eigene Wallet des jeweiligen Stakers zurück und kann ihn nirgendwohin sonst senden. Der gesperrte Seed-Stake der gemeinnützigen Organisation geht an die Gemeinnützige Seed-Reserve zurück. Erst dann, wenn nichts mehr gestakt ist, wird der Pool entfernt.
+**Schließung eines Pools.** Verlässt eine gemeinnützige Organisation das Protokoll, wird ihr Pool stillgelegt: Neue Stakes sind gesperrt, bestehende Staker können weiterhin unstaken und beanspruchen, und verbleibende Stakes verdienen weiter nach der üblichen Aufteilung 88/10/1/1. Bevor der Pool entfernt wird, wird für jeden verbliebenen Staker ein Force-Exit ausgeführt: `forceExitUserToSelf` gibt jeden Stake samt ausstehender Belohnungen an die eigene Wallet des jeweiligen Stakers zurück und kann ihn nirgendwohin sonst senden. Der gesperrte Seed-Stake der gemeinnützigen Organisation soll an die Gemeinnützige Seed-Reserve zurückgehen. Keine einzelne Funktion erledigt das: Ein Force-Exit des Seeds würde an die eigene Wallet der gemeinnützigen Organisation zahlen, daher muss der Eigentümer die Seed-Position zuerst mit `migrateBootstrap` (Abschnitt 3.2.4) auf eine Reserve-Wallet verschieben und sie dort per Force-Exit auflösen. Erst dann, wenn nichts mehr gestakt ist, wird der Pool entfernt.
 
 OBN ist ein Routing- und Staking-Protokoll, keine eingetragene gemeinnützige Organisation oder Zertifizierungsstelle. Nutzer sollten Organisationen unabhängig prüfen und Steuerfachleute konsultieren.
 
@@ -492,7 +499,7 @@ OBN ist ein Routing- und Staking-Protokoll, keine eingetragene gemeinnützige Or
 
 ### 7.1 UUPS-Proxys und Befugnisse
 
-Upgrades von Token, Staking, AnnualGovernance, Lens und OliveAssembly erfordern die Autorisierung des Timelock-Eigentümers. Der OperatorSafe plant administrative Änderungen über das 24-Stunden-Timelock. AnnualGovernance und OliveAssembly lehnen Upgrades während aktiver Zyklen zusätzlich ab.
+Upgrades von Token, Staking, AnnualGovernance, Lens und OliveAssembly erfordern die Autorisierung des Timelock-Eigentümers. Der 2-of-3 OperatorSafe plant administrative Änderungen über das 24-Stunden-Timelock und führt sie aus; nur der Safe kann eine bereite Operation ausführen, und der Safe verwaltet auch die Rollen des Timelock. AnnualGovernance und OliveAssembly lehnen Upgrades während aktiver Zyklen zusätzlich ab.
 
 Die Verträge für die jährliche Zuteilung sind nach dem NFT-registrierten Quadratwurzel-Modell live, aber bisher ist noch kein Zyklus gelaufen; der erste ist für den 9. September 2027 geplant. Der voteAdmin-Safe startet Zyklen; erlaubnisfreie Aufrufer bereiten Stimmzettel vor und führen Ergebnisse aus. Dies überträgt den jährlichen Wählern keine Upgrade-Befugnis über das Protokoll. Eine umfassendere DAO-Kontrolle bleibt ein künftiger Schritt.
 
@@ -513,14 +520,14 @@ Die Verträge für die jährliche Zuteilung sind nach dem NFT-registrierten Quad
 - Pools hinzufügen (`addPool(charityWallet)`)
 - Bootstrap-Stakes aus der gemeinnützigen Seed-Reserve oder einer autorisierten Community-Finanzierungsquelle ausführen
 - AnnualGovernance-Zyklen über den voteAdmin-Safe starten; AnnualGovernanceV2 leitet die Stimmzettelmitgliedschaft über erlaubnisfreie Stapel ab, nicht durch freie Auswahl
-- Künftige Phasen lückenlos anfügen (`addPhase`)
+- Künftige Phasen anfügen (`addPhase`)
 - Pools stilllegen oder entfernen
 - Ausgaben- und Verwendungsberichte für TheOffering und ExtendOliveBranch
 - Standards für Onboarding, Delisting, Ersatz und Migration gemeinnütziger Organisationen
 
 ### 7.3 Governance
 
-Die Governance kann verwalten, welche gemeinnützigen Organisationen aufgenommen werden, doch die Standardannahme sollte sein, dass OBN um gemeinnützige Pools herum zentriert bleibt.
+Der Timelock als Eigentümer, derzeit der OperatorSafe, entscheidet, welche gemeinnützigen Organisationen aufgenommen werden. Die Standardannahme sollte sein, dass OBN um gemeinnützige Pools herum zentriert bleibt.
 
 ### 7.4 AnnualGovernance
 
@@ -531,7 +538,7 @@ AnnualGovernance ist der On-Chain-Mechanismus für die wiederkehrenden Community
 Jeder Zyklus beginnt, wenn der voteAdmin ihn eröffnet. Phase 1 und Phase 2 laufen nacheinander.
 
 - **Phase 1 (Verbrennen oder Geben):** Berechtigte registrierte Staker stimmen über die Zuteilung von TheOffering zu Zyklusbeginn ab. BURN verringert das Angebot dauerhaft. GIVE überträgt diese Zuteilung an ExtendOliveBranch und erhöht die gemeinnützige Ausschüttung dieses Zyklus.
-- **Phase 2 (Auswahl der gemeinnützigen Organisation):** Staker stimmen ab, welcher genehmigte gemeinnützige Pool die feste Zykluszuteilung von ExtendOliveBranch erhält. Stimmzettel-Stapel durchsuchen berechtigte Pool-IDs und validieren deren Charity-Wallets gegen die in ExtendOliveBranch über `setApprovedNonprofit` geführte Whitelist.
+- **Phase 2 (Auswahl der gemeinnützigen Organisation):** Berechtigte registrierte Staker stimmen ab, welcher genehmigte gemeinnützige Pool die feste Zykluszuteilung von ExtendOliveBranch erhält. Stimmzettel-Stapel durchsuchen berechtigte Pool-IDs und validieren deren Charity-Wallets gegen die in ExtendOliveBranch über `setApprovedNonprofit` geführte Whitelist.
 
 **Auflösung bei Stimmengleichheit:**
 
@@ -574,7 +581,7 @@ AnnualGovernance ist ein UUPS-Proxy. Das Timelock kann ihn mit der Reifung der D
 
 **Treasury-Rückfallebene:** Festhängende Belohnungen werden an treasury umgeleitet, statt verloren zu gehen.
 
-**Notfallkontrollen:** Der erzwungene Ausstieg ermöglicht der Governance, Nutzer in Notfällen zu retten.
+**Notfallkontrollen:** Der erzwungene Ausstieg ermöglicht dem Eigentümer, Nutzer in Notfällen zu retten.
 
 ### 8.3 Design-Abwägungen
 
@@ -582,9 +589,22 @@ Gleicher APR hält den Fokus auf Wirkung statt auf APR-Spielerei.
 
 Charity-Minting pro Aktion ist atomar, erfordert aber bei jeder Aktion einen Mint (Gas-Abwägung).
 
-Das Anfügen von Phasen zentralisiert einen gewissen Ermessensspielraum; timelock + DAO-Abstimmung mildern dies.
+Das Anfügen von Phasen zentralisiert einen gewissen Ermessensspielraum beim Timelock als Eigentümer. Die 24-stündige öffentliche Verzögerung dient als Vorankündigung; eine DAO-Abstimmung darüber gibt es derzeit nicht.
 
 AnnualGovernance entscheidet in jedem Zyklus durch transparente, rechenschaftspflichtige Community-Abstimmungen über die Guthaben von TheOffering und ExtendOliveBranch.
+
+### 8.4 Risiken und Vertrauensannahmen
+
+OBN ist so gestaltet, dass die Finanzierung gemeinnütziger Organisationen aus neu geminteten Belohnungen stammt, nicht aus dem gestakten Kapital eines Nutzers. Das ist eine Aussage darüber, woher Beiträge stammen. Es ist keine Garantie gegen Verluste.
+
+- **Smart-Contract-Risiko:** Die Verträge können Fehler enthalten. Die Live-Verträge wurden keinem Sicherheitsaudit durch Dritte unterzogen.
+- **Upgrade-Risiko:** Token, Staking, AnnualGovernance, Lens und OliveAssembly liegen hinter Timelock-eigenen UUPS-Proxys. Ein autorisiertes Upgrade könnte jede in diesem Papier beschriebene Regel ändern, einschließlich der Belohnungsaufteilung, der Sperren und der Abhebungen.
+- **Administrative Schlüssel:** Der 2-of-3 OperatorSafe plant, führt aus und bricht Timelock-Operationen ab, verwaltet die Rollen des Timelock und handelt direkt als `charityFundOperator` und `voteAdmin`. Die 24-stündige Verzögerung und das Erfordernis zweier Signaturen verringern dieses Risiko; sie beseitigen es nicht. Die aktuelle Rollenkonfiguration kann selbst vom Safe geändert werden.
+- **Befugnisse des Eigentümers über Positionen:** Der Eigentümer kann einen Force-Exit für eine Position ausführen, der das Kapital an die eigene Wallet des Stakers zurückgibt und ausstehende Belohnungen verfallen lassen kann (Abschnitt 3.2.5), und er kann eine Position innerhalb eines Pools über `updateCharityWallet` und `migrateBootstrap` verschieben (Abschnitt 3.2.4).
+- **Befugnisse über die Tresore:** Das Timelock kann das Guthaben jedes der beiden Tresore abziehen, eine genehmigte gemeinnützige Organisation direkt aus ExtendOliveBranch bezahlen und die Governance-Adresse jedes der beiden Tresore ersetzen (Abschnitte 3.4 und 3.5).
+- **Marktrisiko:** Gestaktes Kapital und Belohnungen bestehen aus OBN. Ihr Marktwert kann fallen, sodass ein Nutzer, der dieselbe Anzahl Token abhebt, weniger Wert halten kann, als er gestakt hat. OBN hat kein maximales Angebot.
+- **Betriebsfähigkeit:** Jährliche Zyklen erfordern, dass jemand die Start-, Vorbereitungs- und Abrechnungstransaktionen sendet. Das monatliche Autoclaim hängt davon ab, dass der Automatisierungsdienst läuft.
+- **Risiko bei gemeinnützigen Organisationen:** OBN zertifiziert keine gemeinnützigen Organisationen (Abschnitt 6.4).
 
 ---
 
@@ -653,7 +673,7 @@ OBN sollte regelmäßige öffentliche Berichte veröffentlichen, die Folgendes a
 4. **Belohnungen verdienen** — Nutzer verdienen den Staker-Anteil der Emissionen.
 5. **Beitrag erzeugen** — Die gewählte gemeinnützige Organisation erhält ihren protokolldefinierten Anteil, wenn Nutzer mit dem Pool interagieren.
 6. **Proof-of-Contribution aufbauen** — Der Nutzerbeitrag kann über Pools und im Zeitverlauf nachverfolgt werden.
-7. **Nicht gesperrtes Kapital jederzeit abheben** — Bootstrap-Sperren gelten nicht für gewöhnliche Nutzer-Stakes.
+7. **Nicht gesperrtes Kapital jederzeit abheben** — Bootstrap-Sperren gelten nicht für gewöhnliche Nutzer-Stakes. Der Vertrag erhebt keine Gebühr und setzt keine Wartezeit; der Marktwert der Token kann sich von dem zum Zeitpunkt des Stakens unterscheiden (Abschnitt 8.4).
 8. **Über TheOffering abstimmen** — Registrieren Sie vor Zyklusbeginn ein OliveNFT in OliveAssembly und staken Sie mindestens 1 OBN. Berechtigte Wallets stimmen in Phase 1 ab, ob die feste Zuteilung von TheOffering verbrannt oder an ExtendOliveBranch gesendet wird.
 9. **Über ExtendOliveBranch abstimmen** — Dieselben berechtigten Wallets stimmen dann ab, welche genehmigte gemeinnützige Organisation die feste Zykluszuteilung von ExtendOliveBranch erhält.
 
@@ -737,8 +757,8 @@ Die gemeinnützige Seed-Reserve hat eine Gesamtzuteilung von **300M OBN**, wobei
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (nur charityFund)
-- `charityFundBootstrap(pid, amount, beneficiary)` (nur charityFund)
+- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` oder `charityFundOperator`)
+- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` oder `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
@@ -760,7 +780,7 @@ Die gemeinnützige Seed-Reserve hat eine Gesamtzuteilung von **300M OBN**, wobei
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (nur charityFund)
+- `setLockedAmount(pid, user, amount)` (`charityFund` oder `charityFundOperator`)
 - `setVersion(newVersion)` (nur Eigentümer)
 - `upgradeTo(newImplementation, data)` (nur Eigentümer, Governance-kompatibel)
 
@@ -787,7 +807,7 @@ Anzeige- und Analyseansichten wie `getGlobalStats`, `getPoolStats`, `getUserPool
 - `setMinterOnce(minter)` (nur Eigentümer, einmalig)
 - `mint(to, amount)` (nur Minter)
 - Standard-ERC20: `transfer`, `approve`, `transferFrom`
-- Unterstützung für `permitAndCall` (EIP-2612)
+- `permit(owner, spender, value, deadline, v, r, s)` — Genehmigung per Signatur (EIP-2612)
 - `burn(amount)` — Freiwillige Verbrennung
 - `delegate(delegatee)` — Stimmdelegation (ERC20Votes)
 
@@ -807,7 +827,7 @@ Anzeige- und Analyseansichten wie `getGlobalStats`, `getPoolStats`, `getUserPool
 
 **Ansichten:**
 
-- `vestedAmount(timestamp)` — Gesamtes Vesting zu einem Zeitpunkt
+- `vestedAmount()` — Bisher insgesamt gevestet
 - `claimableNow()` — Aktuell beanspruchbar
 - `timeUntilCliff()` — Countdown bis zum Cliff
 - `timeUntilNextRelease()` — Countdown bis zur nächsten Freigabe
@@ -919,7 +939,7 @@ Nutzer müssen ihr Kapital nicht opfern, um teilzunehmen. Sie müssen keine sepa
 
 Das ist Proof-of-Contribution.
 
-Das Protokoll ist im Kern bewusst einfach: Nutzer staken in gemeinnützige Pools, Belohnungen werden per Vertrag aufgeteilt, und ein Teil der Emissionen wird an reale Anliegen geleitet. Die fest codierte Belohnungsaufteilung hält das System ehrlich. ExtendOliveBranch gibt der Community einen wiederkehrenden Weg, zusätzliche gemeinnützige Finanzierung zu lenken. TheOffering bietet Stakern eine jährliche Wahl zwischen dem Verbrennen von Angebot und dem Ausweiten von mehr Wert an gemeinnützige Organisationen.
+Das Protokoll ist im Kern bewusst einfach: Nutzer staken in gemeinnützige Pools, Belohnungen werden per Vertrag aufgeteilt, und ein Teil der Emissionen wird an reale Anliegen geleitet. Die im Vertrag festgeschriebene Belohnungsaufteilung hält das System ehrlich. ExtendOliveBranch gibt der Community einen wiederkehrenden Weg, zusätzliche gemeinnützige Finanzierung zu lenken. TheOffering bietet Stakern eine jährliche Wahl zwischen dem Verbrennen von Angebot und dem Ausweiten von mehr Wert an gemeinnützige Organisationen.
 
 OBN ist nicht um Abschöpfung herum aufgebaut. Es ist um Ausrichtung herum aufgebaut.
 
@@ -970,7 +990,7 @@ Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen u
 
 **Wichtige Hinweise:**
 
-- OBNToken und OBNStakingPools verwenden das UUPS-Proxy-Muster für von der Governance kontrollierte Upgrades
+- OBNToken, OBNStakingPools, AnnualGovernance, OBNStakingLens und OliveAssembly verwenden das UUPS-Proxy-Muster für vom Timelock kontrollierte Upgrades
 - TeamVesting und OBNTimeLock sind konstruktionsbedingt nicht upgradefähig
 - TheOffering und ExtendOliveBranch sind konstruktionsbedingt nicht upgradefähig
 - Upgrades und Eigentümerfunktionen laufen über OBNTimeLock (24 Stunden Verzögerung), geplant und ausgeführt vom 2-of-3 OPERATOR_SAFE; nur der Safe kann eine bereite Operation ausführen
@@ -980,6 +1000,6 @@ Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen u
 
 **Version:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2-Governance-Überarbeitung
 
-**Datum:** 13. Oktober 2026
+**Datum:** 13. Oktober 2026 (Wortlautkorrekturen am 10. und 11. Dezember 2026)
 
 **Kanonisches Repository:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)

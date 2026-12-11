@@ -54,8 +54,8 @@ node scripts/governance/gen_safe_shutdownPool.js --action execute --pid <N>
 ### Step 4 — Notify stakers
 
 Communicate to stakers that PID N is shutting down. They should withdraw at their
-convenience. The 1,000,000 OBN genesis bootstrap is permanently locked and cannot
-be withdrawn — it stays in the contract.
+convenience. The nonprofit cannot withdraw the 1,000,000 OBN genesis bootstrap: it is
+locked and stays in the contract until the owner exits it before removal (see Notes).
 
 ---
 
@@ -152,8 +152,12 @@ until `totalStaked == 0`.
 - Shutdown and removal each require their own Timelock cycle (24h delay each). Minimum
   total time from shutdown decision to pool removal is **48 hours** plus however long
   stakers take to exit.
-- The 1,000,000 OBN genesis bootstrap stake is permanently locked — `removePool` requires
-  `totalStaked == 0` but the bootstrap is included in `totalStaked`. This means the genesis
-  stake must also be force-exited before a pool can be fully removed.
+- The 1,000,000 OBN genesis bootstrap stake is locked and included in `totalStaked`, and
+  `removePool` requires `totalStaked == 0`. The genesis stake must therefore also be exited
+  before a pool can be fully removed. `forceExitUserToSelf` pays the staker's own wallet, so
+  force-exiting the seed directly sends it to the nonprofit's wallet. To return the seed to
+  the Nonprofit Seed Reserve, as the whitepaper describes (Section 6.4), first move the
+  position to a reserve wallet with `migrateBootstrap`, then force-exit it there. This
+  runbook has no script for that step yet: decide and rehearse it before closing a pool.
 - Removed pools are excluded from future AnnualGovernance ballots (`poolFullyRemoved` flag).
   Shutdown pools that haven't been fully removed remain on the ballot.

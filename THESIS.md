@@ -4,7 +4,7 @@
 
 *Olive Branch Network — Base Mainnet*
 
-*July 2026 — governance revision October 14, 2026*
+*July 2026 — governance revision October 14, 2026; technical accuracy revision December 11, 2026*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Charitable giving in the United States presents a paradox: total dollars donated reach record highs nearly every year, while the number of people who give at all has been falling for a quarter century. The share of American households making any charitable contribution fell from 66.2% in 2000 to 49.6% in 2018, and donor counts have declined every year since 2021 even as total revenue grew. Philanthropy is consolidating into a smaller, wealthier donor class, hollowing out the mass participation on which the civic legitimacy of the nonprofit sector rests.
 
-This thesis argues that the root of the participation collapse is structural, not moral: under every historical form of money — commodity, fiat, and early digital — giving is *sacrificial*. A donation permanently transfers principal from donor to recipient, so the threshold for participation is disposable surplus — a bar that a growing share of households can no longer clear as real income gains concentrate at the top of the distribution. Programmable money removes this constraint for the first time in monetary history. Because a smart contract can separate *ownership of an asset* from *direction of the yield that asset generates*, it becomes possible to design **non-sacrificial giving**: a donor retains their principal permanently while continuously routing a protocol-enforced share of its productivity to independently verifiable public benefit.
+This thesis argues that the root of the participation collapse is structural, not moral: under every historical form of money — commodity, fiat, and early digital — giving is *sacrificial*. A donation permanently transfers principal from donor to recipient, so the threshold for participation is disposable surplus — a bar that a growing share of households can no longer clear as real income gains concentrate at the top of the distribution. Programmable money removes this constraint for the first time in monetary history. Because a smart contract can separate *ownership of an asset* from *direction of the yield that asset generates*, it becomes possible to design **non-sacrificial giving**: a donor keeps a contractual claim to their deposited principal while continuously routing a protocol-enforced share of its productivity to independently verifiable public benefit, subject to the security and governance assumptions of the underlying implementation.
 
 The Olive Branch Network (OBN) protocol is presented as a reference implementation of this design. The thesis (i) situates OBN within the long history of monetary technology; (ii) documents, with cited empirical data, the decline in charitable participation that motivates it; (iii) formalizes the protocol's participation–lock feedback loop, in which each additional participant transfers OBN tokens out of the circulating float and into non-custodial contract escrow, contracting effective supply as adoption grows; and (iv) provides a complete technical description of every core smart contract — `OBNToken`, `OBNStakingPools`, `TheOffering`, `ExtendOliveBranch`, `AnnualGovernanceV2`, `OliveAssembly`, `OBNTimeLock`, `TeamVesting`, `OliveNFT`, and `OBNStakingLens` — including storage layouts, invariants, access-control structure, and upgrade-safety mechanics, as deployed on Base mainnet.
 
@@ -59,7 +59,7 @@ This thesis defends three claims:
 
 ### 1.4 The protocol in one paragraph
 
-Olive Branch Network is an ERC-20 token (`OBN`) on Base with a staking system of per-nonprofit pools. A participant deposits OBN into the pool of a nonprofit they wish to support. The deposit is never spent, transferred to the nonprofit, or put at risk of loss to the protocol; it can be withdrawn at any time (except for explicitly locked bootstrap positions). While staked, the protocol mints time-based emissions against the stake and splits every realized reward four ways at claim time: **88% to the staker, 10% to the pool's nonprofit, 1% to the commons vault (`TheOffering`), and 1% to the distribution vault (`ExtendOliveBranch`).** The fate of the commons vault's allocation captured at cycle start — burn or give — is decided annually by a two-phase vote of wallets with a registered OliveNFT, weighted by the square root of snapshot stake (`AnnualGovernance`), whose second phase directs the distribution vault's fixed cycle allocation to a community-chosen nonprofit. The design realizes the Charter's Article I: *"to make it possible for a person to preserve ownership of their assets while continuously directing a portion of the value those assets generate toward independently accountable public benefit"* (OBN Charter, Art. I).
+Olive Branch Network is an ERC-20 token (`OBN`) on Base with a staking system of per-nonprofit pools. A participant deposits OBN into the pool of a nonprofit they wish to support. Under the deployed staking implementation, the deposit is not spent, transferred to the nonprofit as a contribution, lent, or subjected to protocol-imposed slashing. Unlocked principal can be withdrawn at any time without a protocol-imposed fee, penalty, or cooldown; explicitly locked bootstrap positions follow separate rules. These protections describe the current implementation, not an unconditional guarantee against loss: participants remain exposed to smart-contract vulnerabilities, authorized upgrades, administrative trust assumptions, and changes in the market value of OBN (Chapter 7). While staked, the protocol mints time-based emissions against the stake and splits every realized reward four ways at claim time: **88% to the staker, 10% to the pool's nonprofit, 1% to the commons vault (`TheOffering`), and 1% to the distribution vault (`ExtendOliveBranch`).** The fate of the commons vault's allocation captured at cycle start — burn or give — is decided annually by a two-phase vote of wallets with a registered OliveNFT, weighted by the square root of snapshot stake (`AnnualGovernance`), whose second phase directs the distribution vault's fixed cycle allocation to a community-chosen nonprofit. As of December 11, 2026, no annual cycle has run; the first is planned for September 9, 2027. The design realizes the Charter's Article I: *"to make it possible for a person to preserve ownership of their assets while continuously directing a portion of the value those assets generate toward independently accountable public benefit"* (OBN Charter, Art. I).
 
 ---
 
@@ -103,10 +103,12 @@ Buterin (2014) generalized the blockchain into a Turing-complete state machine. 
 
 This is the hinge of the historical argument. The waqf/endowment pattern — corpus inalienable, usufruct directed to public benefit — required a trusted institution for a thousand years and was therefore a rich person's instrument. A smart contract implements the same pattern for any holder of any size, with:
 
-- **non-custodial escrow** (the "endowment corpus" is held by immutable code, not a trustee);
-- **continuous, revocable designation** (the participant may redirect or withdraw at any time — the Charter's Article III separability);
-- **protocol-enforced splits** (the 88/10/1/1 division in OBN is arithmetic in `_mintSlices`, not a trustee's discretion);
+- **non-custodial, contract-governed escrow** (the "endowment corpus" is held by smart-contract logic rather than by a discretionary human trustee; in OBN that logic is upgradeable through a publicly observable, timelock-controlled authorization process);
+- **continuous, revocable designation** (the participant may withdraw unlocked principal, or restake it in another nonprofit's pool, at any time, with no protocol-imposed penalty or cooldown — the Charter's Article III separability);
+- **protocol-enforced splits** (the 88/10/1/1 division in OBN is arithmetic in `_mintSlices` under the deployed implementation, not a trustee's discretion);
 - **verifiable recording** (every contribution is an on-chain event, satisfying Charter Article VI).
+
+The institutional advance is therefore not the elimination of every trust assumption but the substitution of publicly inspectable, programmatically enforced rules for discretionary administration of each individual contribution. Where the implementation remains upgradeable, as in OBN, the security of the arrangement also depends on the authorization structure governing those upgrades (§5.6, Chapter 7). Programmability makes the endowment pattern available at the protocol level without requiring absolute immutability.
 
 The history of money is, on this reading, a history of progressively internalizing into the money itself functions once delegated to institutions: verification (coinage), record (banking), scarcity (Bitcoin), and finally *fiduciary structure* (programmable money). OBN is an application of the final stage to the oldest monetary function of all — the gift.
 
@@ -178,7 +180,7 @@ The following table records the historical genesis mint, not current unspent res
 |---|---|---|
 | Liquidity | 40% | DEX liquidity so the token can be acquired |
 | Airdrop | 30% | Seeding broad initial distribution |
-| Charity fund | 10% | Bootstrapping nonprofit pool positions (permanently locked — §4.4) |
+| Charity fund | 10% | Bootstrapping nonprofit pool positions (locked — §4.4) |
 | Treasury | 10% | Protocol operations (a one-time genesis allocation; no emission stream flows to it) |
 | Team vesting | 10% | Time-locked in `TeamVesting` (4-month cliff, 20-month linear) |
 
@@ -202,20 +204,22 @@ Then the **circulating float** — supply actually available to trade — is:
 
 > **F(t) = S(t) − K(t) − V(t) − G(t)**   with   **S(t) = S₀ + E(t) − B(t)**
 
-where E(t) is cumulative gross emissions. The mechanism claim is a statement about ∂F/∂(participation): **every deposit moves tokens from F into K one-for-one** (`_depositCore` executes `safeTransferFrom(msg.sender, address(this), amount)`), and the tokens remain in K until that specific participant chooses to withdraw. The protocol never lends, rehypothecates, or spends K; there is no slashing and no protocol claim on principal. K is inert escrow.
+where E(t) is cumulative gross emissions. The mechanism claim is a statement about ∂F/∂(participation): **every deposit moves tokens from F into K one-for-one** (`_depositCore` executes `safeTransferFrom(msg.sender, address(this), amount)`), and the tokens remain in K until the participant withdraws or the owner force-exits the position (§5.2.6). Under the deployed implementation the protocol does not lend, rehypothecate, or spend K, and there is no slashing: rewards come from protocol emissions, not from deploying deposited capital. K is inert escrow, subject to the implementation and upgrade assumptions described in Chapters 5 through 7.
 
 ### 4.3 Emission policy: decaying and participation-proportional
 
-Emissions are *not* a fixed faucet. `_sumRewardAcrossPhases` accrues rewards per pool as `poolStake × bps × Δt / (10000 × 365 days)` — i.e., an **annualized percentage of what is actually staked**, on a declining schedule:
+Emissions are *not* a fixed faucet. `_sumRewardAcrossPhases` accrues rewards per pool as `poolStake × bps × Δt / (10000 × 365 days)` — i.e., an **annualized percentage of what is actually staked**, on a schedule that declines for ten years and is then followed by a fallback rate:
 
-| Years since deployment | Annual emission rate (on staked balance) |
-|---|---|
-| 0–2 | 10.00% |
-| 2–4 | 7.50% |
-| 4–6 | 5.00% |
-| 6–8 | 2.50% |
-| 8–10 | 1.25% |
-| 10+ | 3.00% fallback (`FALLBACK_EMISSION_BPS`), until governance amends via `addPhase` |
+| Years since deployment | Gross annual reward rate (on staked balance) | Staker share (88%) |
+|---|---|---|
+| 0–2 | 10.00% | 8.80% |
+| 2–4 | 7.50% | 6.60% |
+| 4–6 | 5.00% | 4.40% |
+| 6–8 | 2.50% | 2.20% |
+| 8–10 | 1.25% | 1.10% |
+| 10+ | 3.00% fallback (`FALLBACK_EMISSION_BPS`), until the Timelock owner appends a phase via `addPhase` | 2.64% |
+
+These are annualized, non-compounding rates on the staked balance. The staker receives 88% of realized gross rewards, and claimed rewards are not restaked automatically. The defined schedule ends on September 4, 2035; from then the 3% fallback applies unless a further phase is appended through the Timelock-controlled `addPhase` function. OBN has no fixed maximum supply under the deployed implementation.
 
 Two consequences follow. First, **emissions scale with K, not with S**: tokens that sit unstaked generate nothing. Second, because rewards are minted only on *claim events* (deposit, withdraw, claim), unclaimed rewards are merely an accounting entry (`accRewardPerShare × balance − rewardDebt`) — they do not exist as tokens until realized.
 
@@ -230,7 +234,7 @@ At every realization, `_mintSlices` divides the gross pending reward:
 
 Note that **no emission stream flows to a treasury**: the two residual slices both feed governance-controlled vaults. Until their annual disposition, both streams sit in vault escrow (G in §4.2) — outside the tradeable float.
 
-Additionally, the 10% charity-fund genesis allocation is deployed through `charityFundBootstrap`/`depositForWithLock`, which stakes tokens *on behalf of each nonprofit's own wallet* with `lockedAmount` set equal to the deposit — a **permanent lock** (locks can only be increased, never decreased). Bootstrap positions therefore contribute to K forever, guarantee every pool a baseline reward stream to its nonprofit, and can never be dumped.
+Additionally, the 10% charity-fund genesis allocation is deployed through `charityFundBootstrap`/`depositForWithLock`, which stakes tokens *on behalf of each nonprofit's own wallet* with `lockedAmount` set equal to the deposit. A locked position cannot be withdrawn by the nonprofit through the ordinary withdrawal path, and the lock-setting function can only increase a lock, never decrease it. The owner's force-exit and bootstrap-migration paths remain available (§5.2.6). Bootstrap positions therefore give K a persistent base, and every pool a baseline reward stream to its nonprofit, for as long as they remain in escrow; they are not permanently inaccessible supply.
 
 ### 4.5 The participation–lock feedback loop
 
@@ -250,11 +254,11 @@ The mechanism has an opposing force. Emissions are inflationary: at the initial 
 
 > **dF/dt ≈ e·K·[0.88·(1−r) + 0.10 + 0.02·(1−β)·δ] − dK/dt**
 
-where *e* is the current emission rate, *r* the fraction of staker rewards restaked, *β* the fraction of the vault streams ultimately burned in Phase 1, and *δ* ≤ 1 a lag factor reflecting that the two 1% vault streams enter the float only after the annual cycle distributes them (burned amounts never enter at all; rollovers defer entry further). Float contracts (dF/dt < 0) whenever **net new staking outpaces the un-restaked portion of emissions**. Structural features push in that direction — the emission schedule decays 10% → 1.25% while adoption is intended to grow; nonprofit recipients are mission-driven sellers but their inflow is only 10% of emissions; the burn default removes the commons permanently; bootstrap locks never exit — but the condition is empirical, not guaranteed. The claim defended here is therefore precisely bounded: *the protocol is engineered so that participation growth mechanically contracts float and creates conditions that support the token price, ceteris paribus; it does not and cannot guarantee price appreciation, which also depends on exogenous demand.*
+where *e* is the current emission rate, *r* the fraction of staker rewards restaked, *β* the fraction of the vault streams ultimately burned in Phase 1, and *δ* ≤ 1 a lag factor reflecting that the two 1% vault streams enter the float only after the annual cycle distributes them (burned amounts never enter at all; rollovers defer entry further). Float contracts (dF/dt < 0) whenever **net new staking outpaces the un-restaked portion of emissions**. Structural features push in that direction — the emission schedule decays 10% → 1.25% while adoption is intended to grow; nonprofit recipients are mission-driven sellers but their inflow is only 10% of emissions; the burn default removes the commons permanently; bootstrap locks block ordinary withdrawal of the seed stakes — but the condition is empirical, not guaranteed. The claim defended here is therefore precisely bounded: *the protocol is engineered so that participation growth mechanically contracts float and creates conditions that support the token price, ceteris paribus; it does not and cannot guarantee price appreciation, which also depends on exogenous demand.*
 
 ### 4.7 Non-sacrificial giving, restated
 
-The economic design resolves the Chapter 3 problem directly. The participation threshold is no longer "surplus I can afford to lose" but "capital I am willing to park." The household that could never donate $500 can stake $500, keep it, withdraw it in an emergency, and meanwhile continuously direct 10% of the yield its stake generates — real, protocol-enforced, publicly recorded contributions — to a verified nonprofit. Giving becomes an *asset-allocation decision* rather than a *consumption sacrifice*. That is the design's answer to the participation collapse: not exhorting people to give more, but removing the structural reason they stopped.
+The economic design resolves the Chapter 3 problem directly. The participation threshold is no longer "surplus I can afford to lose" but "capital I am willing to park." The household that could never donate $500 can instead put $500 into OBN and stake it, keep its claim to the staked tokens, withdraw them in an emergency, and meanwhile continuously direct 10% of the yield its stake generates — real, protocol-enforced, publicly recorded contributions — to a verified nonprofit. What it withdraws is the same number of tokens; their market value may differ from the original $500, and withdrawal remains subject to the contract's conditions and security assumptions (Chapter 7). Giving becomes an *asset-allocation decision* rather than a *consumption sacrifice*. That is the design's answer to the participation collapse: not exhorting people to give more, but removing the structural reason they stopped.
 
 ---
 
@@ -282,14 +286,14 @@ All contracts target Solidity ^0.8.28, build on OpenZeppelin v5, and are deploye
 
 The staking contract is the largest and most consequential contract in the system: it is the sole OBN minter, the custodian of all staked principal (K in §4.2), and the voting-power oracle for governance. It runs behind a UUPS proxy at a stable address.
 
-#### 5.2.1 Constants — the immutable split
+#### 5.2.1 Constants — the implementation-enforced split
 
 ```solidity
 STAKER_BPS = 8800; CHARITY_BPS = 1000; CHARITY_FUND_BPS = 100; TREASURY_BPS = 100;
 TOTAL_BPS = 10000; FALLBACK_EMISSION_BPS = 300;
 ```
 
-The 88/10/1/1 split is `constant` — compiled into the bytecode, unchangeable without a full implementation upgrade through the timelock. The two 100-bps slices are minted to the addresses held in the `treasury` and `charityFund` storage variables; **in the deployed configuration those variables hold `TheOffering` (0xc75B…E341) and `ExtendOliveBranch` (0xE1Bb…6d8B) respectively** — the identifiers are historical, and the operative recipients of both 1% streams are the two governance vaults (§5.3, §5.4). `FALLBACK_EMISSION_BPS` is the 3% perpetual floor applied after the defined phase schedule is exhausted (§4.3).
+The 88/10/1/1 split is `constant` — compiled into the bytecode, unchangeable without a full implementation upgrade through the timelock. The two 100-bps slices are minted to the addresses held in the `treasury` and `charityFund` storage variables; **in the deployed configuration those variables hold `TheOffering` (0xc75B…E341) and `ExtendOliveBranch` (0xE1Bb…6d8B) respectively** — the identifiers are historical, and the operative recipients of both 1% streams are the two governance vaults (§5.3, §5.4). `FALLBACK_EMISSION_BPS` is the 3% fallback rate applied after the defined phase schedule is exhausted, until an appended phase applies or an authorized upgrade changes the rule (§4.3).
 
 #### 5.2.2 Storage layout
 
@@ -301,7 +305,7 @@ Slot-ordered and upgrade-critical (the contract documents its slot map; the trai
 - **User accounting:** `userAmount[pid][user]`, `userRewardDebt[pid][user]` — the accumulator/reward-debt pattern (§5.2.3).
 - **Accumulators:** `accRewardPerShare[pid]` (scaled 1e12), `lastRewardTime[pid]`.
 - **Global:** `globalTotalStaked`.
-- **Locks:** `lockedAmount[pid][user]` — the permanent-lock ledger (§4.4).
+- **Locks:** `lockedAmount[pid][user]` — the bootstrap-lock ledger (§4.4).
 - **Statistics:** `totalClaimedByUser`, `totalDepositedByUser`, `totalWithdrawnByUser`, per-pool deposit/withdraw/charity-minted totals, `uniqueStakersByPool`, `uniqueStakersGlobal`, `activePoolCount[user]`, `stakedSince[user]`, `cumulativeStakeSeconds[user]` (persists across full unstakes — a permanent tenure record).
 - **Lifecycle:** `poolRemoved[pid]` (deposits disabled), `poolFullyRemoved[pid]` (struck from governance ballots — set only by `removePool`, never by `shutdownPool`).
 - **Contribution tracking:** `charityContributedByUserInPool[pid][user]` and `totalCharityContributedByUser[user]` — each participant's lifetime attributable giving, the on-chain *Record* of Charter Article VI.
@@ -326,23 +330,25 @@ The split into 88/10/1/1 happens only at realization inside `_mintSlices`, which
 
 #### 5.2.5 Charity-fund bootstrap and the self-stake freeze
 
-`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — callable only by `charityFund` or the `charityFundOperator` (an operations Safe), only for the pool's own charity wallet, and routed through `_enforceCharitySelfStakePolicy`, which permits **exactly one** locked bootstrap deposit per pool charity: the charity wallet must have a zero balance, the caller must be authorized, and the deposit must be locked. All other self-staking by a pool's nonprofit is rejected ("charity self-stake disabled"). Rationale: a nonprofit staking into its own pool would route the 10% charity slice back to itself, compounding into a governance-weight flywheel; the freeze confines nonprofit positions to the one transparent, permanently locked bootstrap.
+`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — callable only by `charityFund` or the `charityFundOperator` (an operations Safe), only for the pool's own charity wallet, and routed through `_enforceCharitySelfStakePolicy`, which permits **exactly one** locked bootstrap deposit per pool charity: the charity wallet must have a zero balance, the caller must be authorized, and the deposit must be locked. All other self-staking by a pool's nonprofit is rejected ("charity self-stake disabled"). Rationale: a nonprofit staking into its own pool would route the 10% charity slice back to itself, compounding into a governance-weight flywheel; the freeze confines nonprofit positions to the one transparent, locked bootstrap.
 
-`setLockedAmount(pid, user, amount)` — charityFund or operator (the operator restricted to pool-charity addresses) may **only increase** locks, never decrease, and never above the user's balance. Locks are one-way by construction.
+`setLockedAmount(pid, user, amount)` — charityFund or operator (the operator restricted to pool-charity addresses) may **only increase** locks, never decrease, and never above the user's balance. Locks are one-way under this lock-setting path. The separately authorized force-exit and bootstrap-migration paths (§5.2.6) can still end or move the underlying position.
 
 #### 5.2.6 Administrative functions (all behind the timelock-owned `onlyOwner`)
 
 - **`addPool(charityWallet)`** — create a pool for a nonprofit; initializes its accrual clock.
 - **`shutdownPool(pid)`** — blocks *new* deposits; claims and withdrawals continue so users can always exit. Shutdown pools remain governance-ballot-eligible.
 - **`removePool(pid)`** — only when `totalStaked == 0`; flushes legacy charity accruals, sets `poolFullyRemoved` (striking the nonprofit from future ballots), and re-points the pool's charity wallet at the `treasury` address (TheOffering) so any residual mints can never strand at address(0).
-- **Closing a pool** — When a nonprofit leaves, its pool is shut down: new stakes are blocked, while existing stakers can still unstake and claim, and stakes that remain keep earning under the usual 88/10/1/1 split. Before the pool is removed, every remaining staker is force-exited: `forceExitUserToSelf` returns each stake, with pending rewards, to that staker's own wallet and can send it nowhere else. The nonprofit's locked seed stake is returned to the Nonprofit Seed Reserve. Only then, with nothing left staked, is the pool removed.
+- **Closing a pool** — When a nonprofit leaves, its pool is shut down: new stakes are blocked, while existing stakers can still unstake and claim, and stakes that remain keep earning under the usual 88/10/1/1 split. Before the pool is removed, every remaining staker is force-exited: `forceExitUserToSelf` returns each stake, with pending rewards, to that staker's own wallet and can send it nowhere else. The nonprofit's locked seed stake is meant to go back to the Nonprofit Seed Reserve. No single function does this: a force exit of the seed would pay the nonprofit's own wallet, so the owner must first move the seed position to a reserve wallet with `migrateBootstrap` (below) and then force-exit it there. Only then, with nothing left staked, is the pool removed.
 - **`updateCharityWallet(pid, newWallet)`** — rotate a compromised or migrated nonprofit wallet.
 - **`migrateBootstrap(pid, old, new)`** — move an entire bootstrap position (balance, reward debt, lock) between nonprofit addresses atomically, threading voting-power checkpoints through both sides, with an on-chain proof that pending rewards are preserved to within 1 wei (`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). The contract verifies that `old` is the pool's current charity wallet and holds a position; it does not verify that the position is a nonprofit's seed. Combined with `updateCharityWallet`, the owner could therefore move any staker's position in that pool. Both functions exist so that a compromised nonprofit wallet can be replaced and its seed moved with it, and both are owner-only: they can be called only by the OperatorSafe (2-of-3) acting through the 24-hour Timelock, so any such operation is public on-chain for at least a day before it can execute.
-- **`addPhase(start, end, bps)`** — append emission phases; must be contiguous with the last. This is also governance's lever over the 3% fallback rate.
+- **`addPhase(start, end, bps)`** — append emission phases; a new phase cannot start before the last one ends, and the contract sets no upper limit on its rate. This is the Timelock owner's means of superseding the 3% fallback rate.
 - **`forceExitUserToSelf(pid, user, claimRewards)`** — emergency: return a user's entire principal *to the user themselves* (never to the admin), optionally realizing rewards, ignoring locks. This function cannot confiscate; it can only force-return.
 - **`sweep(token, amount)`** — recover stray ERC-20s to the `treasury` address, **explicitly excluding the staking token** ("Cannot sweep staking token") so this function can never touch K.
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — the one-time wiring function, executed atomically with the implementation deployment via `upgradeToAndCall` through the timelock. It set `treasury` → TheOffering, `charityFund` → ExtendOliveBranch, and `charityFundOperator` → the operations Safe; recorded `upgradeBlock` as the genesis anchor for voting-power checkpoints; and permanently disabled itself (`_migrationExecuted`). The V9.3.1 upgrade added `initializeV931(executor)`, a separate one-time reinitializer that set `version` to "9.3.1" and the auto-claim executor; `setAutoClaimExecutor(executor)` can later change that executor, and the zero address pauses automation.
 - **`upgradeTo(newImpl, data)` / `setVersion`** — UUPS upgrade path compatible with timelock scheduling.
+
+The restrictions above describe the callable functions and authorization checks of the deployed implementation. They are not immutable constraints on every possible future implementation: the Timelock-controlled UUPS upgrade path remains an explicit administrative trust assumption.
 
 #### 5.2.7 Checkpointed voting power
 
@@ -376,6 +382,8 @@ Admin: `setApprovedNonprofit(addr, bool)`, `setGovernance(addr)`, `emergencySwee
 ### 5.5 `AnnualGovernanceV2` — annual governance (AnnualGovernanceV2.sol)
 
 This section describes AnnualGovernanceV2, the live implementation behind the existing AnnualGovernance proxy since its upgrade on 7 October 2026 (Base block 52283807). The live contracts have not had a third-party security audit; the team's own earlier reviews in `governance-operations` describe earlier versions, not the live deployment.
+
+**Deployment and operating status.** The annual governance contracts are deployed, but as of December 11, 2026, no annual cycle has run. The first is planned for September 9, 2027. That date is an operating plan, not a contract-enforced start: the OperatorSafe, acting as `voteAdmin`, must start the cycle explicitly.
 
 #### 5.5.1 What the community decides
 
@@ -439,9 +447,11 @@ Phase 2 selects the highest weighted tally, with ties resolved by the earliest b
 | Actor | Authority in the current design |
 |---|---|
 | Registered eligible voters | Decide the two annual allocation outcomes using snapshot weight |
-| voteAdmin Safe | Starts cycles; cannot replace ballots with a hand-picked list or override tallies through the start function |
+| OperatorSafe as `voteAdmin` | Starts cycles directly; cannot replace ballots with a hand-picked list or override tallies through the start function |
+| OperatorSafe as `charityFundOperator` | Makes nonprofit bootstrap stakes directly |
+| OperatorSafe as Timelock proposer, executor, and canceller | Schedules operations, executes them once ready, and cancels scheduled ones; also administers the Timelock's roles |
 | Any caller | Prepares deterministic ballot batches and executes outcomes once their conditions are met |
-| Timelock owner | Changes voteAdmin, manages nonprofit configuration and vault administration, cancels before Phase 1 settlement, and authorizes permitted upgrades |
+| Timelock as contract owner | Through scheduled operations: changes voteAdmin, manages nonprofit configuration and vault administration, cancels before Phase 1 settlement, and authorizes permitted upgrades |
 
 Annual voters do not acquire the Timelock's administrative powers. Governance and Assembly block their own upgrades during active cycles, but staking, token, and vault dependencies retain their administrative trust assumptions. The cycle cannot be cancelled through `cancelCycle` after Phase 1 executes; this restriction does not remove vault emergency powers or guarantee uninterrupted settlement.
 
@@ -461,7 +471,13 @@ The deployment references are the AnnualGovernance proxy `0x1135d5fEA8098b09b4ED
 
 ### 5.6 `OBNTimeLock` — the constitutional delay (OBNTimeLock.sol)
 
-A bare subclass of OpenZeppelin's `TimelockController(minDelay, proposers, executors, admin)`, deployed with a 24-hour minimum delay. It owns every upgradeable contract (token, staking, governance, lens, and Assembly) and holds the `timelockOwner` role in both vaults. Its brevity is the point: all complexity lives in the battle-tested OZ implementation, and the owner-controlled actions listed here — upgrades, pool administration, whitelist changes, governance wiring, emergency sweeps — must be publicly scheduled and survive a full day of scrutiny before execution. Cycle starts are a separate voteAdmin permission; preparation and settlement are permissionless. Those actions do not require a new 24-hour Timelock operation.
+A bare subclass of OpenZeppelin's `TimelockController(minDelay, proposers, executors, admin)`, deployed with a 24-hour minimum delay. It owns every upgradeable contract (token, staking, governance, lens, and Assembly) and holds the `timelockOwner` role in both vaults. Its brevity is the point: all complexity lives in the battle-tested OZ implementation, and the owner-controlled actions listed here — upgrades, pool administration, whitelist changes, governance wiring, emergency sweeps — must be publicly scheduled and survive a full day of scrutiny before execution.
+
+Under the role configuration verified on-chain on December 10, 2026, the 2-of-3 OperatorSafe holds the proposer, executor, and canceller roles. The executor role previously open to any caller (granted to `address(0)`) was revoked that day, so only the OperatorSafe can execute a ready operation (Timelock executor record, December 10, 2026; see Protocol sources).
+
+The OperatorSafe also holds direct operational authority that needs no new Timelock operation: nonprofit bootstrap staking as `charityFundOperator`, starting annual cycles as `voteAdmin`, and administration of the Timelock's roles. Because the Safe and the Timelock itself can change those roles, Safe-only execution is a current governance control, not an immutable restriction.
+
+Annual ballot preparation and settlement are separate from Timelock execution: any caller may invoke the relevant `AnnualGovernanceV2` functions once their contract-defined conditions are met. Restricting the Timelock's executors does not restrict that permissionless path, and it does not transfer protocol-upgrade authority to annual voters.
 
 ### 5.7 `TeamVesting` — aligned insiders (TeamVesting.sol)
 
@@ -484,11 +500,13 @@ A UUPS-upgradeable, timelock-owned **pure view** contract holding no funds and p
 
 ```mermaid
 flowchart TD
-    Safe[OperatorSafe] -->|scheduled administration| TL[OBNTimeLock: 24-hour delay]
-    Safe -->|start cycle as voteAdmin| Gov[AnnualGovernanceV2]
+    Safe[OperatorSafe: 2-of-3] -->|schedule and execute after delay| TL[OBNTimeLock: 24-hour minimum delay]
+    Safe -->|administer Timelock roles directly| TL
+    Safe -->|start cycle directly as voteAdmin| Gov[AnnualGovernanceV2]
     TL -->|owns| Gov
     TL -->|owns| Assembly[OliveAssembly]
     TL -->|owns| Staking[OBNStakingPools]
+    Safe -->|bootstrap stakes directly as charityFundOperator| Staking
     TL -->|owns| Token[OBNToken]
     TL -->|owns| Lens[OBNStakingLens]
     TL -->|administers| Offering[TheOffering]
@@ -512,6 +530,8 @@ flowchart TD
     Lens -->|analytics reads| Staking
 ```
 
+*The 24-hour delay applies to scheduled Timelock operations, which only the OperatorSafe can execute under the configuration verified on December 10, 2026. The Safe's direct roles and the permissionless preparation and settlement of annual ballots are separate authorization paths. Annual voters decide the two shared reward allocations; they do not authorize protocol upgrades.*
+
 ---
 
 ## Chapter 6 — Security Architecture and Institutional Design
@@ -522,13 +542,13 @@ flowchart TD
 - **Reentrancy guards** on every state-mutating user path in staking and NFT minting.
 - **SafeERC20** for all token movement; `Math.mulDiv` for all proportional arithmetic (full-width intermediate products, no overflow/precision cliffs).
 - **Custody minimization:** rewards are minted directly to final recipients; the staking contract holds only principal, and the admin `sweep` explicitly cannot touch the staking token.
-- **One-way ratchets:** the token minter is set-once; locks only increase; `migrateV93` self-disables; type counts freeze; commit–reveal is single-shot.
+- **One-way ratchets:** the token minter is set-once; locks only increase through the lock-setting path; `migrateV93` self-disables; type counts freeze; commit–reveal is single-shot.
 - **Snapshot-before-start voting** (block − 1) plus checkpointed stake and NFT registration prevent same-block eligibility changes from counting; each wallet casts at most one weighted vote per phase, with recorded events. This does not establish unique-person identity or prevent all borrowing across the snapshot.
 - **Upgrade discipline:** UUPS with `_disableInitializers()` in every constructor; documented storage maps and gap accounting; an on-chain prohibition on upgrading governance or OliveAssembly mid-cycle.
 
 ### 6.2 Institutional defenses
 
-The Charter functions as the system's constitution, and the contracts implement its articles almost clause-by-clause: consent and revocability (no-penalty `withdraw`), separability of ownership and yield-direction (staking itself), recipient accountability (the whitelist and ballot validation), commons governance (the two-phase cycle with deflationary defaults), and verifiability (the event and statistics surface, including per-user lifetime contribution tracking). Authority is deliberately fragmented: the timelock can administer but not confiscate (`forceExitUserToSelf` pays the *user*); the vote admin can start cycles but not decide them; governance can move the commons but only along two pre-authorized paths; and once Phase 1 executes, no one — not even the timelock — can cancel the cycle through `cancelCycle`. Vault emergency powers and dependency upgrades remain separate trust assumptions, as detailed in §5.5.5.
+The Charter functions as the system's constitution, and the contracts implement its articles almost clause-by-clause: consent and revocability (no-penalty `withdraw`), separability of ownership and yield-direction (staking itself), recipient accountability (the whitelist and ballot validation), commons governance (the two-phase cycle with deflationary defaults), and verifiability (the event and statistics surface, including per-user lifetime contribution tracking). Authority is deliberately fragmented. Under the deployed staking implementation, the owner's force-exit function pays the *user* and the token-recovery function excludes the staking token; the wallet-replacement path (`updateCharityWallet` with `migrateBootstrap`, §5.2.6) can move a position within a pool, and it too must pass the public 24-hour delay. The OperatorSafe schedules and executes delayed owner operations and separately holds its direct operational roles (§5.6). The vote admin can start cycles but not decide them; governance can move the commons but only along two pre-authorized paths; any caller can settle a phase once its conditions are met; and once Phase 1 executes, no one — not even the timelock — can cancel the cycle through `cancelCycle`. These are safeguards of the current implementation, not an elimination of administrative trust: authorized upgrades, Timelock role administration, and vault emergency powers remain part of the protocol's security assumptions (§5.5.5, Chapter 7).
 
 ---
 
@@ -540,6 +560,8 @@ The Charter functions as the system's constitution, and the contracts implement 
 4. **Whitelist centralization.** Nonprofit verification currently flows through the timelock owner. The Charter's Article IV demands *independent* verifiability; a decentralized attestation registry (cf. the project's canonical public-benefit registry CDRs) is the intended successor.
 5. **Empirical generalization.** The participation data are U.S.-centric; the sacrifice-threshold theory should be tested against giving-participation panels in other economies, and ultimately against OBN's own on-chain cohort data — the protocol is, among other things, a natural experiment in whether removing principal-loss raises participation.
 6. **Regulatory posture.** The analysis in Chapter 4 is economic, not a securities-law opinion; token distribution and marketing must be evaluated under applicable law independently of this thesis.
+7. **Smart-contract and administrative risk.** Non-sacrificial giving means that deposited principal is not the intended source of the charitable contribution; it does not mean risk-free staking. Participants remain exposed to implementation defects, security vulnerabilities, authorized contract upgrades, administrative-key compromise, changes in access-control configuration, and market-price risk. The live contracts have not had a third-party security audit (§5.5). The Timelock delay and the multisignature requirement mitigate some administrative risks; they do not eliminate them.
+8. **Governance operating history.** The annual governance mechanism is deployed, but no annual cycle had run as of December 11, 2026; the first is planned for September 9, 2027. Its practical performance — participation, ballot preparation, settlement liveness, and community allocation behavior — remains to be evaluated in live operation.
 
 ---
 
@@ -549,7 +571,7 @@ Money has always been an enforcement technology; the question in every era is wh
 
 That collapse arrives at the precise historical moment it is needed. The data are unambiguous: American giving participation fell from two-thirds of households to under half in a generation, donor counts decline every year while record dollars concentrate in ever-fewer hands, and the small donor — the civic backbone of the sector — is the fastest-vanishing cohort. The cause defended here is structural: giving has always demanded the sacrifice of principal, and the population able to afford that sacrifice has narrowed.
 
-Olive Branch Network answers with a mechanism rather than an exhortation. A participant stakes and keeps their capital; the protocol mints declining, participation-proportional emissions and irrevocably splits every realized reward 88/10/1/1 among staker, chosen nonprofit, and the two governance vaults; the commons burns by default unless the community affirmatively votes it into a gift; and every additional participant tightens the circulating float by moving principal into inert escrow — so the act of joining is simultaneously an act of giving and an act of supply contraction. The contracts specified in Chapter 5 implement this with a security architecture whose theme is the *one-way ratchet*: minters set once, locks that only grow, votes that cannot be cancelled after execution, and an admin that can return funds to users but never take them.
+Olive Branch Network answers with a mechanism rather than an exhortation. A participant stakes without surrendering principal as the source of a donation; the deployed protocol mints participation-proportional emissions on a schedule that declines for ten years and then falls back to 3%, and splits every realized reward 88/10/1/1 among staker, chosen nonprofit, and the two governance vaults; the commons burns by default unless eligible voters affirmatively vote it into a gift; and every additional deposit from the circulating float moves principal into contract escrow — so the act of joining is simultaneously an act of giving and an act of supply contraction, subject to the emission and withdrawal dynamics formalized in Chapter 4. The contracts specified in Chapter 5 implement this through constrained administrative functions, publicly observable state transitions, checkpointed governance, multisignature authorization, and delayed upgrades. These safeguards reduce discretionary control; they do not remove the security and governance assumptions inherent in an upgradeable protocol.
 
 The deepest claim of this thesis is the simplest: generosity should not require sacrifice, and for the first time in the history of money, it doesn't have to.
 
@@ -607,7 +629,9 @@ The deepest claim of this thesis is the simplest: generosity should not require 
 - OBN Whitepaper — [WHITEPAPER.md](WHITEPAPER.md)
 - Core contracts — [`obn-project/contracts/`](obn-project/contracts/): `OBNToken.sol`, `StakingPoolsV931.sol`, `MonthlyAutoClaimUpgradeable.sol`, `TheOffering.sol`, `ExtendOliveBranch.sol`, `AnnualGovernanceV2.sol`, `OliveAssembly.sol`, `OBNTimeLock.sol`, `TeamVesting.sol`, `OliveNFT.sol`, `OBNStakingLens.sol`
 - OBN Charter v0.1 and *The Philosophy of Olive Branch Network* — protocol governance documents
+- Timelock executor record (December 10, 2026) — execution at Base block 68654276 and finalized-state check at block 68667967: [`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`](governance-operations/2026-12-10-timelock-executor-safe-only-record.json)
+- Timelock executor runbook — [`governance-operations/runbooks/timelock_executor_runbook.md`](governance-operations/runbooks/timelock_executor_runbook.md)
 
 ---
 
-*Originally prepared July 2026. Governance sections revised October 14, 2026 against AnnualGovernanceV2 and OliveAssembly source code and repository records of the October 7 activation (Base block 52283807, chain ID 8453). This revision documents contract behavior, not the current status of an individual voting cycle.*
+*Originally prepared July 2026. Governance sections revised October 14, 2026 against AnnualGovernanceV2 and OliveAssembly source code and repository records of the October 7 activation (Base block 52283807, chain ID 8453). This revision documents contract behavior, not the current status of an individual voting cycle. Technical accuracy revision December 11, 2026: principal-risk wording, upgradeability, the Safe-only Timelock execution configuration, and governance operating status.*

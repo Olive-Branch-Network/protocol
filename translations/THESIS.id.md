@@ -8,7 +8,7 @@
 
 *Olive Branch Network — Base Mainnet*
 
-*Juli 2026 — revisi tata kelola 14 Oktober 2026*
+*Juli 2026 — revisi tata kelola 14 Oktober 2026; revisi akurasi teknis 11 Desember 2026*
 
 ---
 
@@ -16,7 +16,7 @@
 
 Pemberian amal di Amerika Serikat menghadirkan paradoks: total dolar yang didonasikan mencapai rekor tertinggi hampir setiap tahun, sementara jumlah orang yang memberi terus menurun selama seperempat abad. Porsi rumah tangga Amerika yang memberikan kontribusi amal apa pun turun dari 66.2% pada tahun 2000 menjadi 49.6% pada tahun 2018, dan jumlah donatur menurun setiap tahun sejak 2021 meskipun total pendapatan tumbuh. Filantropi semakin terkonsentrasi pada kelas donatur yang lebih kecil dan lebih kaya, mengosongkan partisipasi massal yang menjadi sandaran legitimasi sipil sektor nirlaba.
 
-Tesis ini berpendapat bahwa akar runtuhnya partisipasi bersifat struktural, bukan moral: dalam setiap bentuk uang historis — komoditas, fiat, dan digital awal — memberi bersifat *mengorbankan*. Donasi memindahkan pokok secara permanen dari donatur ke penerima, sehingga ambang partisipasi adalah surplus yang dapat dibelanjakan — rintangan yang tidak lagi dapat dilewati oleh makin banyak rumah tangga seiring keuntungan pendapatan riil terkonsentrasi di puncak distribusi. Uang yang dapat diprogram menghapus batasan ini untuk pertama kalinya dalam sejarah moneter. Karena kontrak pintar dapat memisahkan *kepemilikan aset* dari *pengarahan imbal hasil yang dihasilkan aset itu*, menjadi mungkin untuk merancang **memberi tanpa pengorbanan**: donatur mempertahankan pokoknya secara permanen sambil terus menyalurkan bagian produktivitasnya yang ditegakkan protokol ke manfaat publik yang dapat diverifikasi secara independen.
+Tesis ini berpendapat bahwa akar runtuhnya partisipasi bersifat struktural, bukan moral: dalam setiap bentuk uang historis — komoditas, fiat, dan digital awal — memberi bersifat *mengorbankan*. Donasi memindahkan pokok secara permanen dari donatur ke penerima, sehingga ambang partisipasi adalah surplus yang dapat dibelanjakan — rintangan yang tidak lagi dapat dilewati oleh makin banyak rumah tangga seiring keuntungan pendapatan riil terkonsentrasi di puncak distribusi. Uang yang dapat diprogram menghapus batasan ini untuk pertama kalinya dalam sejarah moneter. Karena kontrak pintar dapat memisahkan *kepemilikan aset* dari *pengarahan imbal hasil yang dihasilkan aset itu*, menjadi mungkin untuk merancang **memberi tanpa pengorbanan**: donatur mempertahankan klaim kontraktual atas pokok yang disetorkannya sambil terus menyalurkan bagian produktivitasnya yang ditegakkan protokol ke manfaat publik yang dapat diverifikasi secara independen, dengan tunduk pada asumsi keamanan dan tata kelola dari implementasi yang mendasarinya.
 
 Protokol Olive Branch Network (OBN) disajikan sebagai implementasi referensi dari desain ini. Tesis ini (i) menempatkan OBN dalam sejarah panjang teknologi moneter; (ii) mendokumentasikan, dengan data empiris yang dikutip, penurunan partisipasi amal yang melatarbelakanginya; (iii) memformalkan lingkar umpan balik partisipasi–kunci protokol, tempat setiap peserta tambahan memindahkan token OBN dari float beredar ke escrow kontrak non-kustodial, sehingga mengontraksi pasokan efektif seiring tumbuhnya adopsi; dan (iv) memberikan deskripsi teknis lengkap setiap kontrak pintar inti — `OBNToken`, `OBNStakingPools`, `TheOffering`, `ExtendOliveBranch`, `AnnualGovernanceV2`, `OliveAssembly`, `OBNTimeLock`, `TeamVesting`, `OliveNFT`, dan `OBNStakingLens` — termasuk tata letak penyimpanan, invarian, struktur kontrol akses, dan mekanisme keamanan peningkatan, sebagaimana di-deploy di mainnet Base.
 
@@ -63,7 +63,7 @@ Tesis ini mempertahankan tiga klaim:
 
 ### 1.4 Protokol dalam satu paragraf
 
-Olive Branch Network adalah token ERC-20 (`OBN`) di Base dengan sistem staking berupa pool per organisasi nirlaba. Peserta menyetor OBN ke pool organisasi nirlaba yang ingin didukungnya. Setoran tidak pernah dibelanjakan, ditransfer ke organisasi nirlaba, atau dipertaruhkan terhadap kerugian kepada protokol; setoran dapat ditarik kapan saja (kecuali posisi bootstrap yang dikunci secara eksplisit). Selama di-stake, protokol mencetak emisi berbasis waktu atas stake dan membagi setiap imbalan yang direalisasikan menjadi empat bagian saat klaim: **88% untuk staker, 10% untuk organisasi nirlaba pool, 1% untuk brankas bersama (`TheOffering`), dan 1% untuk brankas distribusi (`ExtendOliveBranch`).** Nasib alokasi brankas bersama yang dicatat pada awal siklus — bakar atau beri — diputuskan setiap tahun melalui pemungutan suara dua fase oleh wallet dengan OliveNFT terdaftar, berbobot akar kuadrat stake snapshot (`AnnualGovernance`), yang fase keduanya mengarahkan alokasi siklus tetap brankas distribusi ke organisasi nirlaba pilihan komunitas. Desain ini mewujudkan Pasal I Piagam: *"memungkinkan seseorang mempertahankan kepemilikan asetnya sambil terus mengarahkan sebagian nilai yang dihasilkan aset tersebut ke manfaat publik yang akuntabel secara independen"* (Piagam OBN, Pasal I).
+Olive Branch Network adalah token ERC-20 (`OBN`) di Base dengan sistem staking berupa pool per organisasi nirlaba. Peserta menyetor OBN ke pool organisasi nirlaba yang ingin didukungnya. Berdasarkan implementasi staking yang di-deploy, setoran tidak dibelanjakan, tidak ditransfer ke organisasi nirlaba sebagai kontribusi, tidak dipinjamkan, dan tidak dikenai slashing yang dipaksakan protokol. Pokok yang tidak terkunci dapat ditarik kapan saja tanpa biaya, penalti, atau masa jeda yang dipaksakan protokol; posisi bootstrap yang dikunci secara eksplisit mengikuti aturan tersendiri. Perlindungan ini menggambarkan implementasi saat ini, bukan jaminan tanpa syarat terhadap kerugian: peserta tetap terpapar kerentanan kontrak pintar, peningkatan yang diotorisasi, asumsi kepercayaan administratif, dan perubahan nilai pasar OBN (Bab 7). Selama di-stake, protokol mencetak emisi berbasis waktu atas stake dan membagi setiap imbalan yang direalisasikan menjadi empat bagian saat klaim: **88% untuk staker, 10% untuk organisasi nirlaba pool, 1% untuk brankas bersama (`TheOffering`), dan 1% untuk brankas distribusi (`ExtendOliveBranch`).** Nasib alokasi brankas bersama yang dicatat pada awal siklus — bakar atau beri — diputuskan setiap tahun melalui pemungutan suara dua fase oleh wallet dengan OliveNFT terdaftar, berbobot akar kuadrat stake snapshot (`AnnualGovernance`), yang fase keduanya mengarahkan alokasi siklus tetap brankas distribusi ke organisasi nirlaba pilihan komunitas. Per 11 Desember 2026, belum ada siklus tahunan yang berjalan; siklus pertama direncanakan pada 9 September 2027. Desain ini mewujudkan Pasal I Piagam: *"memungkinkan seseorang mempertahankan kepemilikan asetnya sambil terus mengarahkan sebagian nilai yang dihasilkan aset tersebut ke manfaat publik yang akuntabel secara independen"* (Piagam OBN, Pasal I).
 
 ---
 
@@ -107,10 +107,12 @@ Buterin (2014) menggeneralisasi blockchain menjadi mesin status Turing-complete.
 
 Inilah engsel argumen historis. Pola wakaf/dana abadi — pokok tidak dapat dialihkan, hak manfaat diarahkan ke manfaat publik — memerlukan lembaga tepercaya selama seribu tahun dan karena itu merupakan instrumen orang kaya. Kontrak pintar menerapkan pola yang sama untuk pemegang apa pun dengan ukuran apa pun, dengan:
 
-- **escrow non-kustodial** ("pokok dana abadi" dipegang oleh kode yang tidak dapat diubah, bukan wali amanat);
-- **penunjukan berkelanjutan yang dapat dicabut** (peserta dapat mengalihkan atau menarik kapan saja — keterpisahan Pasal III Piagam);
-- **pembagian yang ditegakkan protokol** (pembagian 88/10/1/1 di OBN adalah aritmetika dalam `_mintSlices`, bukan diskresi wali amanat);
+- **escrow non-kustodial yang diatur kontrak** ("pokok dana abadi" dipegang oleh logika kontrak pintar, bukan oleh wali amanat manusia yang memiliki diskresi; di OBN logika itu dapat ditingkatkan melalui proses otorisasi yang dapat diamati publik dan dikendalikan timelock);
+- **penunjukan berkelanjutan yang dapat dicabut** (peserta dapat menarik pokok yang tidak terkunci, atau melakukan staking ulang di pool organisasi nirlaba lain, kapan saja, tanpa penalti atau masa jeda yang dipaksakan protokol — keterpisahan Pasal III Piagam);
+- **pembagian yang ditegakkan protokol** (pembagian 88/10/1/1 di OBN adalah aritmetika dalam `_mintSlices` berdasarkan implementasi yang di-deploy, bukan diskresi wali amanat);
 - **pencatatan yang dapat diverifikasi** (setiap kontribusi adalah peristiwa on-chain, memenuhi Pasal VI Piagam).
+
+Dengan demikian, kemajuan kelembagaannya bukanlah penghapusan setiap asumsi kepercayaan, melainkan penggantian administrasi diskresioner atas setiap kontribusi individual dengan aturan yang dapat diperiksa publik dan ditegakkan secara terprogram. Ketika implementasi tetap dapat ditingkatkan, seperti di OBN, keamanan pengaturan ini juga bergantung pada struktur otorisasi yang mengatur peningkatan tersebut (§5.6, Bab 7). Keterprograman membuat pola dana abadi tersedia di tingkat protokol tanpa memerlukan kekekalan mutlak.
 
 Dalam pembacaan ini, sejarah uang adalah sejarah internalisasi bertahap ke dalam uang itu sendiri atas fungsi yang dahulu didelegasikan kepada lembaga: verifikasi (koin), pencatatan (perbankan), kelangkaan (Bitcoin), dan akhirnya *struktur fidusia* (uang yang dapat diprogram). OBN adalah penerapan tahap akhir ini pada fungsi moneter tertua — hadiah.
 
@@ -182,7 +184,7 @@ Tabel berikut mencatat mint genesis historis, bukan cadangan yang belum dibelanj
 |---|---|---|
 | Likuiditas | 40% | Likuiditas DEX agar token dapat diperoleh |
 | Airdrop | 30% | Menyemai distribusi awal yang luas |
-| Dana amal | 10% | Bootstrap posisi pool nirlaba (terkunci permanen — §4.4) |
+| Dana amal | 10% | Bootstrap posisi pool nirlaba (terkunci — §4.4) |
 | Perbendaharaan | 10% | Operasi protokol (alokasi genesis satu kali; tidak ada aliran emisi yang mengalir ke sana) |
 | Vesting tim | 10% | Terkunci waktu di `TeamVesting` (cliff 4 bulan, linear 20 bulan) |
 
@@ -206,20 +208,22 @@ Maka **float beredar** — pasokan yang benar-benar tersedia untuk diperdagangka
 
 > **F(t) = S(t) − K(t) − V(t) − G(t)**   dengan   **S(t) = S₀ + E(t) − B(t)**
 
-dengan E(t) sebagai emisi bruto kumulatif. Klaim mekanisme adalah pernyataan tentang ∂F/∂(partisipasi): **setiap deposit memindahkan token dari F ke K satu banding satu** (`_depositCore` mengeksekusi `safeTransferFrom(msg.sender, address(this), amount)`), dan token tetap di K sampai peserta itu memilih menarik. Protokol tidak pernah meminjamkan, merehipotekasi, atau membelanjakan K; tidak ada slashing dan tidak ada klaim protokol atas pokok. K adalah escrow lembam.
+dengan E(t) sebagai emisi bruto kumulatif. Klaim mekanisme adalah pernyataan tentang ∂F/∂(partisipasi): **setiap deposit memindahkan token dari F ke K satu banding satu** (`_depositCore` mengeksekusi `safeTransferFrom(msg.sender, address(this), amount)`), dan token tetap di K sampai peserta menarik atau pemilik mengeluarkan posisi itu secara paksa (§5.2.6). Berdasarkan implementasi yang di-deploy, protokol tidak meminjamkan, merehipotekasi, atau membelanjakan K, dan tidak ada slashing: imbalan berasal dari emisi protokol, bukan dari penempatan modal yang disetorkan. K adalah escrow lembam, dengan tunduk pada asumsi implementasi dan peningkatan yang dijelaskan dalam Bab 5 hingga 7.
 
 ### 4.3 Kebijakan emisi: menurun dan proporsional terhadap partisipasi
 
-Emisi *bukan* keran tetap. `_sumRewardAcrossPhases` mengakru imbalan per pool sebagai `poolStake × bps × Δt / (10000 × 365 days)` — yaitu **persentase tahunan dari apa yang benar-benar di-stake**, dengan jadwal menurun:
+Emisi *bukan* keran tetap. `_sumRewardAcrossPhases` mengakru imbalan per pool sebagai `poolStake × bps × Δt / (10000 × 365 days)` — yaitu **persentase tahunan dari apa yang benar-benar di-stake**, dengan jadwal yang menurun selama sepuluh tahun lalu diikuti oleh tingkat cadangan:
 
-| Tahun sejak deployment | Tingkat emisi tahunan (atas saldo yang di-stake) |
-|---|---|
-| 0–2 | 10.00% |
-| 2–4 | 7.50% |
-| 4–6 | 5.00% |
-| 6–8 | 2.50% |
-| 8–10 | 1.25% |
-| 10+ | Cadangan 3.00% (`FALLBACK_EMISSION_BPS`), hingga tata kelola mengubah melalui `addPhase` |
+| Tahun sejak deployment | Tingkat imbalan tahunan bruto (atas saldo yang di-stake) | Bagian staker (88%) |
+|---|---|---|
+| 0–2 | 10.00% | 8.80% |
+| 2–4 | 7.50% | 6.60% |
+| 4–6 | 5.00% | 4.40% |
+| 6–8 | 2.50% | 2.20% |
+| 8–10 | 1.25% | 1.10% |
+| 10+ | Cadangan 3.00% (`FALLBACK_EMISSION_BPS`), hingga pemilik Timelock menambahkan fase melalui `addPhase` | 2.64% |
+
+Ini adalah tingkat tahunan tanpa bunga majemuk atas saldo yang di-stake. Staker menerima 88% dari imbalan bruto yang direalisasikan, dan imbalan yang diklaim tidak di-stake ulang secara otomatis. Jadwal yang ditentukan berakhir pada 4 September 2035; sejak saat itu tingkat cadangan 3% berlaku kecuali fase lanjutan ditambahkan melalui fungsi `addPhase` yang dikendalikan Timelock. OBN tidak memiliki pasokan maksimum yang tetap berdasarkan implementasi yang di-deploy.
 
 Dua konsekuensi mengikuti. Pertama, **emisi berskala dengan K, bukan S**: token yang tidak di-stake tidak menghasilkan apa pun. Kedua, karena imbalan hanya dicetak pada *peristiwa klaim* (deposit, penarikan, klaim), imbalan yang belum diklaim hanyalah entri akuntansi (`accRewardPerShare × balance − rewardDebt`) — belum ada sebagai token sampai direalisasikan.
 
@@ -234,7 +238,7 @@ Pada setiap realisasi, `_mintSlices` membagi imbalan bruto tertunda:
 
 Perhatikan bahwa **tidak ada aliran emisi yang mengalir ke perbendaharaan**: kedua irisan sisanya mengisi brankas yang dikendalikan tata kelola. Hingga disposisi tahunannya, kedua aliran berada dalam escrow brankas (G pada §4.2) — di luar float yang dapat diperdagangkan.
 
-Selain itu, alokasi genesis dana amal 10% ditempatkan melalui `charityFundBootstrap`/`depositForWithLock`, yang melakukan staking token *atas nama wallet milik setiap organisasi nirlaba* dengan `lockedAmount` sama dengan deposit — **kunci permanen** (kunci hanya dapat bertambah, tidak pernah berkurang). Karena itu posisi bootstrap berkontribusi pada K selamanya, menjamin setiap pool memiliki aliran imbalan dasar bagi organisasi nirlabanya, dan tidak pernah dapat dijual massal.
+Selain itu, alokasi genesis dana amal 10% ditempatkan melalui `charityFundBootstrap`/`depositForWithLock`, yang melakukan staking token *atas nama wallet milik setiap organisasi nirlaba* dengan `lockedAmount` sama dengan deposit. Posisi terkunci tidak dapat ditarik oleh organisasi nirlaba melalui jalur penarikan biasa, dan fungsi penetapan kunci hanya dapat menambah kunci, tidak pernah menguranginya. Jalur keluar paksa dan migrasi bootstrap milik pemilik tetap tersedia (§5.2.6). Karena itu posisi bootstrap memberi K basis yang bertahan, dan memberi setiap pool aliran imbalan dasar bagi organisasi nirlabanya, selama posisi itu tetap dalam escrow; posisi itu bukan pasokan yang tidak dapat diakses secara permanen.
 
 ### 4.5 Lingkar umpan balik partisipasi–kunci
 
@@ -254,11 +258,11 @@ Mekanisme ini memiliki kekuatan yang berlawanan. Emisi bersifat inflasioner: pad
 
 > **dF/dt ≈ e·K·[0.88·(1−r) + 0.10 + 0.02·(1−β)·δ] − dK/dt**
 
-dengan *e* tingkat emisi saat ini, *r* fraksi imbalan staker yang di-stake ulang, *β* fraksi aliran brankas yang akhirnya dibakar pada Fase 1, dan *δ* ≤ 1 faktor jeda yang mencerminkan bahwa dua aliran brankas 1% masuk ke float hanya setelah siklus tahunan mendistribusikannya (jumlah yang dibakar tidak pernah masuk; pemindahan menunda masuknya lebih jauh). Float berkontraksi (dF/dt < 0) setiap kali **staking baru bersih melampaui porsi emisi yang tidak di-stake ulang**. Fitur struktural mendorong ke arah itu — jadwal emisi menurun 10% → 1.25% sementara adopsi diharapkan tumbuh; penerima nirlaba adalah penjual yang digerakkan misi tetapi arus masuknya hanya 10% emisi; default bakar menghapus aliran bersama secara permanen; kunci bootstrap tidak pernah keluar — tetapi kondisi ini empiris, tidak dijamin. Karena itu klaim yang dipertahankan di sini dibatasi secara tepat: *protokol direkayasa agar pertumbuhan partisipasi secara mekanis mengontraksi float dan menciptakan kondisi yang mendukung harga token, ceteris paribus; protokol tidak dan tidak dapat menjamin kenaikan harga, yang juga bergantung pada permintaan eksogen.*
+dengan *e* tingkat emisi saat ini, *r* fraksi imbalan staker yang di-stake ulang, *β* fraksi aliran brankas yang akhirnya dibakar pada Fase 1, dan *δ* ≤ 1 faktor jeda yang mencerminkan bahwa dua aliran brankas 1% masuk ke float hanya setelah siklus tahunan mendistribusikannya (jumlah yang dibakar tidak pernah masuk; pemindahan menunda masuknya lebih jauh). Float berkontraksi (dF/dt < 0) setiap kali **staking baru bersih melampaui porsi emisi yang tidak di-stake ulang**. Fitur struktural mendorong ke arah itu — jadwal emisi menurun 10% → 1.25% sementara adopsi diharapkan tumbuh; penerima nirlaba adalah penjual yang digerakkan misi tetapi arus masuknya hanya 10% emisi; default bakar menghapus aliran bersama secara permanen; kunci bootstrap memblokir penarikan biasa atas stake benih — tetapi kondisi ini empiris, tidak dijamin. Karena itu klaim yang dipertahankan di sini dibatasi secara tepat: *protokol direkayasa agar pertumbuhan partisipasi secara mekanis mengontraksi float dan menciptakan kondisi yang mendukung harga token, ceteris paribus; protokol tidak dan tidak dapat menjamin kenaikan harga, yang juga bergantung pada permintaan eksogen.*
 
 ### 4.7 Memberi tanpa pengorbanan, dinyatakan kembali
 
-Desain ekonomi ini langsung menyelesaikan masalah Bab 3. Ambang partisipasi bukan lagi "surplus yang mampu saya relakan" melainkan "modal yang bersedia saya parkir." Rumah tangga yang tidak pernah bisa menyumbang $500 dapat melakukan staking $500, tetap memilikinya, menariknya saat darurat, dan sementara itu terus mengarahkan 10% imbal hasil yang dihasilkan stake-nya — kontribusi nyata yang ditegakkan protokol dan dicatat secara publik — ke organisasi nirlaba terverifikasi. Memberi menjadi *keputusan alokasi aset*, bukan *pengorbanan konsumsi*. Itulah jawaban desain atas runtuhnya partisipasi: bukan mendesak orang memberi lebih banyak, melainkan menghapus alasan struktural mengapa mereka berhenti.
+Desain ekonomi ini langsung menyelesaikan masalah Bab 3. Ambang partisipasi bukan lagi "surplus yang mampu saya relakan" melainkan "modal yang bersedia saya parkir." Rumah tangga yang tidak pernah bisa menyumbang $500 sebaliknya dapat menempatkan $500 ke OBN dan melakukan staking, tetap memegang klaimnya atas token yang di-stake, menariknya saat darurat, dan sementara itu terus mengarahkan 10% imbal hasil yang dihasilkan stake-nya — kontribusi nyata yang ditegakkan protokol dan dicatat secara publik — ke organisasi nirlaba terverifikasi. Yang ditarik adalah jumlah token yang sama; nilai pasarnya dapat berbeda dari $500 semula, dan penarikan tetap tunduk pada ketentuan kontrak dan asumsi keamanannya (Bab 7). Memberi menjadi *keputusan alokasi aset*, bukan *pengorbanan konsumsi*. Itulah jawaban desain atas runtuhnya partisipasi: bukan mendesak orang memberi lebih banyak, melainkan menghapus alasan struktural mengapa mereka berhenti.
 
 ---
 
@@ -286,14 +290,14 @@ Semua kontrak menargetkan Solidity ^0.8.28, dibangun di atas OpenZeppelin v5, da
 
 Kontrak staking adalah kontrak terbesar dan paling menentukan dalam sistem: satu-satunya minter OBN, kustodian semua pokok yang di-stake (K pada §4.2), dan oracle kekuatan suara untuk tata kelola. Kontrak ini berjalan di balik proxy UUPS pada alamat yang stabil.
 
-#### 5.2.1 Konstanta — pembagian yang tidak dapat diubah
+#### 5.2.1 Konstanta — pembagian yang ditegakkan implementasi
 
 ```solidity
 STAKER_BPS = 8800; CHARITY_BPS = 1000; CHARITY_FUND_BPS = 100; TREASURY_BPS = 100;
 TOTAL_BPS = 10000; FALLBACK_EMISSION_BPS = 300;
 ```
 
-Pembagian 88/10/1/1 adalah `constant` — dikompilasi ke dalam bytecode, tidak dapat diubah tanpa peningkatan implementasi penuh melalui timelock. Dua irisan 100-bps dicetak ke alamat yang disimpan dalam variabel penyimpanan `treasury` dan `charityFund`; **dalam konfigurasi yang di-deploy, variabel tersebut masing-masing berisi `TheOffering` (0xc75B…E341) dan `ExtendOliveBranch` (0xE1Bb…6d8B)** — pengenalnya bersifat historis, dan penerima operasional kedua aliran 1% adalah dua brankas tata kelola (§5.3, §5.4). `FALLBACK_EMISSION_BPS` adalah batas bawah permanen 3% yang berlaku setelah jadwal fase yang ditentukan habis (§4.3).
+Pembagian 88/10/1/1 adalah `constant` — dikompilasi ke dalam bytecode, tidak dapat diubah tanpa peningkatan implementasi penuh melalui timelock. Dua irisan 100-bps dicetak ke alamat yang disimpan dalam variabel penyimpanan `treasury` dan `charityFund`; **dalam konfigurasi yang di-deploy, variabel tersebut masing-masing berisi `TheOffering` (0xc75B…E341) dan `ExtendOliveBranch` (0xE1Bb…6d8B)** — pengenalnya bersifat historis, dan penerima operasional kedua aliran 1% adalah dua brankas tata kelola (§5.3, §5.4). `FALLBACK_EMISSION_BPS` adalah tingkat cadangan 3% yang berlaku setelah jadwal fase yang ditentukan habis, sampai fase tambahan berlaku atau peningkatan yang diotorisasi mengubah aturannya (§4.3).
 
 #### 5.2.2 Tata letak penyimpanan
 
@@ -305,7 +309,7 @@ Terurut menurut slot dan kritis untuk peningkatan (kontrak mendokumentasikan pet
 - **Pembukuan pengguna:** `userAmount[pid][user]`, `userRewardDebt[pid][user]` — pola akumulator/utang imbalan (§5.2.3).
 - **Akumulator:** `accRewardPerShare[pid]` (skala 1e12), `lastRewardTime[pid]`.
 - **Global:** `globalTotalStaked`.
-- **Kunci:** `lockedAmount[pid][user]` — buku besar kunci permanen (§4.4).
+- **Kunci:** `lockedAmount[pid][user]` — buku besar kunci bootstrap (§4.4).
 - **Statistik:** `totalClaimedByUser`, `totalDepositedByUser`, `totalWithdrawnByUser`, total per pool untuk deposit/penarikan/charity tercetak, `uniqueStakersByPool`, `uniqueStakersGlobal`, `activePoolCount[user]`, `stakedSince[user]`, `cumulativeStakeSeconds[user]` (bertahan setelah unstake penuh — catatan masa keikutsertaan permanen).
 - **Siklus hidup:** `poolRemoved[pid]` (deposit dinonaktifkan), `poolFullyRemoved[pid]` (dicoret dari surat suara tata kelola — hanya ditetapkan oleh `removePool`, tidak pernah oleh `shutdownPool`).
 - **Pelacakan kontribusi:** `charityContributedByUserInPool[pid][user]` dan `totalCharityContributedByUser[user]` — pemberian seumur hidup yang dapat diatribusikan pada setiap peserta, *Catatan* on-chain Pasal VI Piagam.
@@ -330,23 +334,25 @@ Pembagian menjadi 88/10/1/1 hanya terjadi saat realisasi di dalam `_mintSlices`,
 
 #### 5.2.5 Bootstrap dana amal dan pembekuan self-stake
 
-`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — hanya dapat dipanggil oleh `charityFund` atau `charityFundOperator` (Safe operasional), hanya untuk wallet amal milik pool itu sendiri, dan dirutekan melalui `_enforceCharitySelfStakePolicy`, yang mengizinkan **tepat satu** deposit bootstrap terkunci per lembaga amal pool: wallet amal harus bersaldo nol, pemanggil harus berwenang, dan deposit harus terkunci. Semua self-stake lain oleh organisasi nirlaba pool ditolak ("charity self-stake disabled"). Alasan: organisasi nirlaba yang melakukan staking ke pool sendiri akan mengembalikan irisan amal 10% kepada dirinya, menggabungkannya menjadi roda gila bobot tata kelola; pembekuan membatasi posisi organisasi nirlaba pada satu bootstrap transparan yang terkunci permanen.
+`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — hanya dapat dipanggil oleh `charityFund` atau `charityFundOperator` (Safe operasional), hanya untuk wallet amal milik pool itu sendiri, dan dirutekan melalui `_enforceCharitySelfStakePolicy`, yang mengizinkan **tepat satu** deposit bootstrap terkunci per lembaga amal pool: wallet amal harus bersaldo nol, pemanggil harus berwenang, dan deposit harus terkunci. Semua self-stake lain oleh organisasi nirlaba pool ditolak ("charity self-stake disabled"). Alasan: organisasi nirlaba yang melakukan staking ke pool sendiri akan mengembalikan irisan amal 10% kepada dirinya, menggabungkannya menjadi roda gila bobot tata kelola; pembekuan membatasi posisi organisasi nirlaba pada satu bootstrap transparan yang terkunci.
 
-`setLockedAmount(pid, user, amount)` — charityFund atau operator (operator dibatasi pada alamat amal pool) **hanya dapat menambah** kunci, tidak pernah mengurangi, dan tidak pernah melebihi saldo pengguna. Kunci bersifat satu arah secara konstruksi.
+`setLockedAmount(pid, user, amount)` — charityFund atau operator (operator dibatasi pada alamat amal pool) **hanya dapat menambah** kunci, tidak pernah mengurangi, dan tidak pernah melebihi saldo pengguna. Kunci bersifat satu arah melalui jalur penetapan kunci ini. Jalur keluar paksa dan migrasi bootstrap yang diotorisasi secara terpisah (§5.2.6) tetap dapat mengakhiri atau memindahkan posisi yang mendasarinya.
 
 #### 5.2.6 Fungsi administratif (semua di balik `onlyOwner` milik timelock)
 
 - **`addPool(charityWallet)`** — membuat pool untuk organisasi nirlaba; menginisialisasi jam akrualnya.
 - **`shutdownPool(pid)`** — memblokir deposit *baru*; klaim dan penarikan tetap berjalan sehingga pengguna selalu dapat keluar. Pool yang ditutup tetap memenuhi syarat untuk surat suara tata kelola.
 - **`removePool(pid)`** — hanya ketika `totalStaked == 0`; mengeluarkan akrual charity lama, menetapkan `poolFullyRemoved` (mencoret organisasi nirlaba dari surat suara mendatang), dan mengarahkan ulang wallet amal pool ke alamat `treasury` (TheOffering) agar mint sisa tidak pernah tersangkut di address(0).
-- **Penutupan pool** — Ketika sebuah organisasi nirlaba keluar, pool-nya ditutup: stake baru diblokir, sementara staker yang ada tetap dapat menarik stake dan mengklaim, dan stake yang tersisa terus menghasilkan imbalan dengan pembagian 88/10/1/1 seperti biasa. Sebelum pool dihapus, setiap staker yang tersisa dikeluarkan secara paksa: `forceExitUserToSelf` mengembalikan setiap stake, beserta imbalan tertunda, ke dompet staker itu sendiri dan tidak dapat mengirimkannya ke tempat lain. Stake benih terkunci milik organisasi nirlaba dikembalikan ke Cadangan Benih Nirlaba. Baru setelah itu, ketika tidak ada lagi yang di-stake, pool dihapus.
+- **Penutupan pool** — Ketika sebuah organisasi nirlaba keluar, pool-nya ditutup: stake baru diblokir, sementara staker yang ada tetap dapat menarik stake dan mengklaim, dan stake yang tersisa terus menghasilkan imbalan dengan pembagian 88/10/1/1 seperti biasa. Sebelum pool dihapus, setiap staker yang tersisa dikeluarkan secara paksa: `forceExitUserToSelf` mengembalikan setiap stake, beserta imbalan tertunda, ke dompet staker itu sendiri dan tidak dapat mengirimkannya ke tempat lain. Stake benih terkunci milik organisasi nirlaba dimaksudkan untuk kembali ke Cadangan Benih Nirlaba. Tidak ada satu fungsi pun yang melakukan ini: keluar paksa atas benih akan membayar ke dompet organisasi nirlaba itu sendiri, sehingga pemilik harus terlebih dahulu memindahkan posisi benih ke dompet cadangan dengan `migrateBootstrap` (di bawah) lalu mengeluarkannya secara paksa dari sana. Baru setelah itu, ketika tidak ada lagi yang di-stake, pool dihapus.
 - **`updateCharityWallet(pid, newWallet)`** — merotasi wallet organisasi nirlaba yang disusupi atau dimigrasikan.
 - **`migrateBootstrap(pid, old, new)`** — memindahkan seluruh posisi bootstrap (saldo, utang imbalan, kunci) antar alamat organisasi nirlaba secara atomik, meneruskan checkpoint kekuatan suara melalui kedua sisi, dengan bukti on-chain bahwa imbalan tertunda dipertahankan dalam 1 wei (`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). Kontrak memverifikasi bahwa `old` adalah wallet amal pool saat ini dan memegang sebuah posisi; kontrak tidak memverifikasi bahwa posisi tersebut adalah stake benih organisasi nirlaba. Jika digabungkan dengan `updateCharityWallet`, pemilik karenanya dapat memindahkan posisi staker mana pun di pool tersebut. Kedua fungsi ada agar wallet organisasi nirlaba yang disusupi dapat diganti dan stake benihnya ikut dipindahkan bersamanya, dan keduanya hanya untuk pemilik: keduanya hanya dapat dipanggil oleh OperatorSafe (2 dari 3) yang bertindak melalui Timelock 24 jam, sehingga setiap operasi semacam itu bersifat publik on-chain selama setidaknya satu hari sebelum dapat dieksekusi.
-- **`addPhase(start, end, bps)`** — menambahkan fase emisi; harus bersambung dengan yang terakhir. Ini juga merupakan tuas tata kelola atas tingkat cadangan 3%.
+- **`addPhase(start, end, bps)`** — menambahkan fase emisi; fase baru tidak dapat dimulai sebelum fase terakhir berakhir, dan kontrak tidak menetapkan batas atas untuk tingkatnya. Ini adalah sarana pemilik Timelock untuk menggantikan tingkat cadangan 3%.
 - **`forceExitUserToSelf(pid, user, claimRewards)`** — darurat: mengembalikan seluruh pokok pengguna *kepada pengguna itu sendiri* (tidak pernah kepada admin), secara opsional merealisasikan imbalan, mengabaikan kunci. Fungsi ini tidak dapat menyita; hanya dapat memaksa pengembalian.
 - **`sweep(token, amount)`** — memulihkan ERC-20 yang salah kirim ke alamat `treasury`, **secara eksplisit mengecualikan token staking** ("Cannot sweep staking token") agar fungsi ini tidak pernah dapat menyentuh K.
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — fungsi penyambungan satu kali, dieksekusi secara atomik bersama deployment implementasi melalui `upgradeToAndCall` lewat timelock. Fungsi ini menetapkan `treasury` → TheOffering, `charityFund` → ExtendOliveBranch, dan `charityFundOperator` → Safe operasional; mencatat `upgradeBlock` sebagai jangkar genesis untuk checkpoint kekuatan suara; dan menonaktifkan dirinya secara permanen (`_migrationExecuted`). Peningkatan V9.3.1 menambahkan `initializeV931(executor)`, reinitializer satu kali yang terpisah, yang menetapkan `version` ke "9.3.1" dan executor auto-claim; setelah itu `setAutoClaimExecutor(executor)` dapat mengubah executor tersebut, dan alamat nol menjeda otomatisasi.
 - **`upgradeTo(newImpl, data)` / `setVersion`** — jalur peningkatan UUPS yang kompatibel dengan penjadwalan timelock.
+
+Pembatasan di atas menggambarkan fungsi yang dapat dipanggil dan pemeriksaan otorisasi dari implementasi yang di-deploy. Pembatasan itu bukan batasan yang tidak dapat diubah atas setiap kemungkinan implementasi di masa depan: jalur peningkatan UUPS yang dikendalikan Timelock tetap merupakan asumsi kepercayaan administratif yang eksplisit.
 
 #### 5.2.7 Kekuatan suara dengan checkpoint
 
@@ -380,6 +386,8 @@ Admin: `setApprovedNonprofit(addr, bool)`, `setGovernance(addr)`, `emergencySwee
 ### 5.5 `AnnualGovernanceV2` — tata kelola tahunan (AnnualGovernanceV2.sol)
 
 Bagian ini menjelaskan AnnualGovernanceV2, implementasi aktif di balik proxy AnnualGovernance yang ada sejak peningkatannya pada 7 Oktober 2026 (blok Base 52283807). Kontrak yang aktif belum menjalani audit keamanan oleh pihak ketiga; tinjauan tim sendiri sebelumnya di `governance-operations` menjelaskan versi sebelumnya, bukan deployment yang aktif.
+
+**Status deployment dan operasi.** Kontrak tata kelola tahunan telah di-deploy, tetapi per 11 Desember 2026 belum ada siklus tahunan yang berjalan. Siklus pertama direncanakan pada 9 September 2027. Tanggal itu adalah rencana operasional, bukan permulaan yang ditegakkan kontrak: OperatorSafe, bertindak sebagai `voteAdmin`, harus memulai siklus secara eksplisit.
 
 #### 5.5.1 Apa yang diputuskan komunitas
 
@@ -443,9 +451,11 @@ Fase 2 memilih total berbobot tertinggi, dengan seri diselesaikan oleh posisi su
 | Pihak | Kewenangan dalam desain saat ini |
 |---|---|
 | Pemilih terdaftar yang memenuhi syarat | Memutuskan dua hasil alokasi tahunan menggunakan bobot snapshot |
-| Safe voteAdmin | Memulai siklus; tidak dapat mengganti surat suara dengan daftar pilihan sendiri atau mengesampingkan penghitungan melalui fungsi mulai |
+| OperatorSafe sebagai `voteAdmin` | Memulai siklus secara langsung; tidak dapat mengganti surat suara dengan daftar pilihan sendiri atau mengesampingkan penghitungan melalui fungsi mulai |
+| OperatorSafe sebagai `charityFundOperator` | Melakukan stake bootstrap organisasi nirlaba secara langsung |
+| OperatorSafe sebagai proposer, executor, dan canceller Timelock | Menjadwalkan operasi, mengeksekusinya setelah siap, dan membatalkan operasi yang terjadwal; juga mengelola peran Timelock |
 | Pemanggil mana pun | Menyiapkan batch surat suara deterministik dan mengeksekusi hasil setelah syaratnya terpenuhi |
-| Pemilik Timelock | Mengubah voteAdmin, mengelola konfigurasi nirlaba dan administrasi brankas, membatalkan sebelum penyelesaian Fase 1, dan mengotorisasi peningkatan yang diizinkan |
+| Timelock sebagai pemilik kontrak | Melalui operasi terjadwal: mengubah voteAdmin, mengelola konfigurasi nirlaba dan administrasi brankas, membatalkan sebelum penyelesaian Fase 1, dan mengotorisasi peningkatan yang diizinkan |
 
 Pemilih tahunan tidak memperoleh kekuasaan administratif Timelock. Governance dan Assembly memblokir peningkatan mereka sendiri selama siklus aktif, tetapi dependensi staking, token, dan brankas mempertahankan asumsi kepercayaan administratifnya. Siklus tidak dapat dibatalkan melalui `cancelCycle` setelah Fase 1 dieksekusi; pembatasan ini tidak menghapus kekuasaan darurat brankas atau menjamin penyelesaian tanpa gangguan.
 
@@ -465,7 +475,13 @@ Referensi deployment adalah proxy AnnualGovernance `0x1135d5fEA8098b09b4ED3AFbfF
 
 ### 5.6 `OBNTimeLock` — penundaan konstitusional (OBNTimeLock.sol)
 
-Subkelas sederhana dari `TimelockController(minDelay, proposers, executors, admin)` milik OpenZeppelin, di-deploy dengan penundaan minimum 24 jam. Kontrak ini memiliki setiap kontrak yang dapat ditingkatkan (token, staking, governance, lens, dan Assembly) dan memegang peran `timelockOwner` di kedua brankas. Kesederhanaannya adalah intinya: semua kompleksitas berada dalam implementasi OZ yang teruji, dan tindakan yang dikendalikan pemilik yang tercantum di sini — peningkatan, administrasi pool, perubahan daftar putih, penyambungan tata kelola, sapuan darurat — harus dijadwalkan secara publik dan melewati pengawasan sehari penuh sebelum eksekusi. Memulai siklus adalah izin voteAdmin yang terpisah; persiapan dan penyelesaian tanpa izin. Tindakan tersebut tidak memerlukan operasi Timelock 24 jam yang baru.
+Subkelas sederhana dari `TimelockController(minDelay, proposers, executors, admin)` milik OpenZeppelin, di-deploy dengan penundaan minimum 24 jam. Kontrak ini memiliki setiap kontrak yang dapat ditingkatkan (token, staking, governance, lens, dan Assembly) dan memegang peran `timelockOwner` di kedua brankas. Kesederhanaannya adalah intinya: semua kompleksitas berada dalam implementasi OZ yang teruji, dan tindakan yang dikendalikan pemilik yang tercantum di sini — peningkatan, administrasi pool, perubahan daftar putih, penyambungan tata kelola, sapuan darurat — harus dijadwalkan secara publik dan melewati pengawasan sehari penuh sebelum eksekusi.
+
+Berdasarkan konfigurasi peran yang diverifikasi on-chain pada 10 Desember 2026, OperatorSafe 2 dari 3 memegang peran proposer, executor, dan canceller. Peran executor yang sebelumnya terbuka bagi pemanggil mana pun (diberikan kepada `address(0)`) dicabut pada hari itu, sehingga hanya OperatorSafe yang dapat mengeksekusi operasi yang sudah siap (catatan executor Timelock, 10 Desember 2026; lihat Sumber protokol).
+
+OperatorSafe juga memegang kewenangan operasional langsung yang tidak memerlukan operasi Timelock baru: staking bootstrap organisasi nirlaba sebagai `charityFundOperator`, memulai siklus tahunan sebagai `voteAdmin`, dan administrasi peran Timelock. Karena Safe dan Timelock itu sendiri dapat mengubah peran tersebut, eksekusi khusus Safe adalah kontrol tata kelola saat ini, bukan pembatasan yang tidak dapat diubah.
+
+Persiapan dan penyelesaian surat suara tahunan terpisah dari eksekusi Timelock: pemanggil mana pun dapat memanggil fungsi `AnnualGovernanceV2` yang relevan setelah syarat yang ditetapkan kontrak terpenuhi. Membatasi executor Timelock tidak membatasi jalur tanpa izin tersebut, dan tidak mengalihkan kewenangan peningkatan protokol kepada pemilih tahunan.
 
 ### 5.7 `TeamVesting` — orang dalam yang selaras (TeamVesting.sol)
 
@@ -488,11 +504,13 @@ Kontrak **tampilan murni** yang dapat ditingkatkan UUPS dan dimiliki timelock, t
 
 ```mermaid
 flowchart TD
-    Safe[OperatorSafe] -->|"administrasi terjadwal"| TL["OBNTimeLock: penundaan 24 jam"]
-    Safe -->|"mulai siklus sebagai voteAdmin"| Gov[AnnualGovernanceV2]
+    Safe["OperatorSafe: 2 dari 3"] -->|"jadwalkan dan eksekusi setelah penundaan"| TL["OBNTimeLock: penundaan minimum 24 jam"]
+    Safe -->|"kelola peran Timelock secara langsung"| TL
+    Safe -->|"mulai siklus secara langsung sebagai voteAdmin"| Gov[AnnualGovernanceV2]
     TL -->|"memiliki"| Gov
     TL -->|"memiliki"| Assembly[OliveAssembly]
     TL -->|"memiliki"| Staking[OBNStakingPools]
+    Safe -->|"stake bootstrap secara langsung sebagai charityFundOperator"| Staking
     TL -->|"memiliki"| Token[OBNToken]
     TL -->|"memiliki"| Lens[OBNStakingLens]
     TL -->|"mengelola"| Offering[TheOffering]
@@ -516,6 +534,8 @@ flowchart TD
     Lens -->|"pembacaan analitik"| Staking
 ```
 
+*Penundaan 24 jam berlaku untuk operasi Timelock terjadwal, yang hanya dapat dieksekusi oleh OperatorSafe berdasarkan konfigurasi yang diverifikasi pada 10 Desember 2026. Peran langsung Safe serta persiapan dan penyelesaian surat suara tahunan tanpa izin adalah jalur otorisasi yang terpisah. Pemilih tahunan memutuskan dua alokasi imbalan bersama; mereka tidak mengotorisasi peningkatan protokol.*
+
 ---
 
 ## Bab 6 — Arsitektur Keamanan dan Desain Kelembagaan
@@ -526,13 +546,13 @@ flowchart TD
 - **Pengaman reentrancy** pada setiap jalur pengguna yang mengubah status dalam staking dan pencetakan NFT.
 - **SafeERC20** untuk semua pergerakan token; `Math.mulDiv` untuk semua aritmetika proporsional (hasil kali antara lebar penuh, tanpa tebing overflow/presisi).
 - **Minimalisasi kustodi:** imbalan dicetak langsung ke penerima akhir; kontrak staking hanya menyimpan pokok, dan `sweep` admin secara eksplisit tidak dapat menyentuh token staking.
-- **Ratchet satu arah:** minter token ditetapkan sekali; kunci hanya bertambah; `migrateV93` menonaktifkan diri; jumlah jenis dibekukan; commit–reveal sekali pakai.
+- **Ratchet satu arah:** minter token ditetapkan sekali; kunci hanya bertambah melalui jalur penetapan kunci; `migrateV93` menonaktifkan diri; jumlah jenis dibekukan; commit–reveal sekali pakai.
 - **Pemungutan suara dengan snapshot sebelum mulai** (blok − 1) ditambah stake dengan checkpoint dan pendaftaran NFT mencegah perubahan kelayakan pada blok yang sama ikut dihitung; setiap wallet memberikan paling banyak satu suara berbobot per fase, dengan peristiwa yang dicatat. Ini tidak menetapkan identitas orang unik atau mencegah semua peminjaman melintasi snapshot.
 - **Disiplin peningkatan:** UUPS dengan `_disableInitializers()` di setiap konstruktor; peta penyimpanan terdokumentasi dan pembukuan celah; larangan on-chain atas peningkatan governance atau OliveAssembly di tengah siklus.
 
 ### 6.2 Pertahanan kelembagaan
 
-Piagam berfungsi sebagai konstitusi sistem, dan kontrak menerapkan pasal-pasalnya hampir klausul demi klausul: persetujuan dan keterbatalan (`withdraw` tanpa penalti), keterpisahan kepemilikan dan pengarahan imbal hasil (staking itu sendiri), akuntabilitas penerima (daftar putih dan validasi surat suara), tata kelola aliran bersama (siklus dua fase dengan default deflasioner), dan keterverifikasian (permukaan peristiwa dan statistik, termasuk pelacakan kontribusi seumur hidup per pengguna). Kewenangan sengaja dipecah: timelock dapat mengelola tetapi tidak menyita (`forceExitUserToSelf` membayar *pengguna*); admin suara dapat memulai siklus tetapi tidak memutuskannya; tata kelola dapat memindahkan aliran bersama tetapi hanya melalui dua jalur yang telah diotorisasi; dan setelah Fase 1 dieksekusi, tidak seorang pun — bahkan timelock — dapat membatalkan siklus melalui `cancelCycle`. Kekuasaan darurat brankas dan peningkatan dependensi tetap menjadi asumsi kepercayaan terpisah, sebagaimana dirinci dalam §5.5.5.
+Piagam berfungsi sebagai konstitusi sistem, dan kontrak menerapkan pasal-pasalnya hampir klausul demi klausul: persetujuan dan keterbatalan (`withdraw` tanpa penalti), keterpisahan kepemilikan dan pengarahan imbal hasil (staking itu sendiri), akuntabilitas penerima (daftar putih dan validasi surat suara), tata kelola aliran bersama (siklus dua fase dengan default deflasioner), dan keterverifikasian (permukaan peristiwa dan statistik, termasuk pelacakan kontribusi seumur hidup per pengguna). Kewenangan sengaja dipecah. Berdasarkan implementasi staking yang di-deploy, fungsi keluar paksa milik pemilik membayar *pengguna* dan fungsi pemulihan token mengecualikan token staking; jalur penggantian wallet (`updateCharityWallet` dengan `migrateBootstrap`, §5.2.6) dapat memindahkan posisi di dalam pool, dan jalur itu pun harus melewati penundaan publik 24 jam. OperatorSafe menjadwalkan dan mengeksekusi operasi pemilik yang tertunda dan secara terpisah memegang peran operasional langsungnya (§5.6). Admin suara dapat memulai siklus tetapi tidak memutuskannya; tata kelola dapat memindahkan aliran bersama tetapi hanya melalui dua jalur yang telah diotorisasi; pemanggil mana pun dapat menyelesaikan suatu fase setelah syaratnya terpenuhi; dan setelah Fase 1 dieksekusi, tidak seorang pun — bahkan timelock — dapat membatalkan siklus melalui `cancelCycle`. Ini adalah pengaman implementasi saat ini, bukan penghapusan kepercayaan administratif: peningkatan yang diotorisasi, administrasi peran Timelock, dan kekuasaan darurat brankas tetap menjadi bagian dari asumsi keamanan protokol (§5.5.5, Bab 7).
 
 ---
 
@@ -544,6 +564,8 @@ Piagam berfungsi sebagai konstitusi sistem, dan kontrak menerapkan pasal-pasalny
 4. **Sentralisasi daftar putih.** Verifikasi organisasi nirlaba saat ini mengalir melalui pemilik timelock. Pasal IV Piagam menuntut keterverifikasian *independen*; registri atestasi terdesentralisasi (lihat CDR registri manfaat publik kanonis proyek) adalah penerus yang dimaksud.
 5. **Generalisasi empiris.** Data partisipasi berpusat pada AS; teori ambang pengorbanan harus diuji terhadap panel partisipasi pemberian di ekonomi lain, dan pada akhirnya terhadap data kohort on-chain milik OBN sendiri — protokol ini, antara lain, adalah eksperimen alami tentang apakah menghapus kehilangan pokok meningkatkan partisipasi.
 6. **Sikap regulasi.** Analisis dalam Bab 4 bersifat ekonomi, bukan pendapat hukum sekuritas; distribusi dan pemasaran token harus dievaluasi berdasarkan hukum yang berlaku secara terpisah dari tesis ini.
+7. **Risiko kontrak pintar dan administratif.** Memberi tanpa pengorbanan berarti pokok yang disetorkan bukan sumber yang dimaksudkan bagi kontribusi amal; itu tidak berarti staking bebas risiko. Peserta tetap terpapar cacat implementasi, kerentanan keamanan, peningkatan kontrak yang diotorisasi, penyusupan kunci administratif, perubahan konfigurasi kontrol akses, dan risiko harga pasar. Kontrak yang aktif belum menjalani audit keamanan oleh pihak ketiga (§5.5). Penundaan Timelock dan persyaratan multisignature memitigasi sebagian risiko administratif; keduanya tidak menghilangkannya.
+8. **Riwayat operasi tata kelola.** Mekanisme tata kelola tahunan telah di-deploy, tetapi per 11 Desember 2026 belum ada siklus tahunan yang berjalan; siklus pertama direncanakan pada 9 September 2027. Kinerja praktisnya — partisipasi, persiapan surat suara, keberlangsungan penyelesaian, dan perilaku alokasi komunitas — masih harus dievaluasi dalam operasi nyata.
 
 ---
 
@@ -553,7 +575,7 @@ Uang selalu merupakan teknologi penegakan; pertanyaan di setiap zaman adalah jan
 
 Pemadatan itu tiba pada momen sejarah yang tepat ketika dibutuhkan. Datanya tidak ambigu: partisipasi pemberian di Amerika turun dari dua pertiga rumah tangga menjadi kurang dari separuh dalam satu generasi, jumlah donatur menurun setiap tahun sementara dolar rekor terkonsentrasi di tangan yang makin sedikit, dan donatur kecil — tulang punggung sipil sektor ini — adalah kelompok yang paling cepat menghilang. Penyebab yang dipertahankan di sini bersifat struktural: memberi selalu menuntut pengorbanan pokok, dan populasi yang mampu menanggung pengorbanan itu telah menyempit.
 
-Olive Branch Network menjawab dengan mekanisme, bukan seruan. Peserta melakukan staking dan mempertahankan modalnya; protokol mencetak emisi yang menurun dan proporsional terhadap partisipasi serta membagi setiap imbalan yang direalisasikan secara tak terbatalkan 88/10/1/1 di antara staker, organisasi nirlaba terpilih, dan dua brankas tata kelola; aliran bersama dibakar secara default kecuali komunitas secara tegas memilih menjadikannya hadiah; dan setiap peserta tambahan memperketat float beredar dengan memindahkan pokok ke escrow lembam — sehingga tindakan bergabung sekaligus merupakan tindakan memberi dan tindakan kontraksi pasokan. Kontrak yang ditentukan dalam Bab 5 menerapkan hal ini dengan arsitektur keamanan bertema *ratchet satu arah*: minter yang ditetapkan sekali, kunci yang hanya tumbuh, suara yang tidak dapat dibatalkan setelah eksekusi, dan admin yang dapat mengembalikan dana kepada pengguna tetapi tidak pernah mengambilnya.
+Olive Branch Network menjawab dengan mekanisme, bukan seruan. Peserta melakukan staking tanpa menyerahkan pokok sebagai sumber donasi; protokol yang di-deploy mencetak emisi yang proporsional terhadap partisipasi dengan jadwal yang menurun selama sepuluh tahun lalu kembali ke tingkat cadangan 3%, serta membagi setiap imbalan yang direalisasikan 88/10/1/1 di antara staker, organisasi nirlaba terpilih, dan dua brankas tata kelola; aliran bersama dibakar secara default kecuali pemilih yang memenuhi syarat secara tegas memilih menjadikannya hadiah; dan setiap deposit tambahan dari float beredar memindahkan pokok ke escrow kontrak — sehingga tindakan bergabung sekaligus merupakan tindakan memberi dan tindakan kontraksi pasokan, dengan tunduk pada dinamika emisi dan penarikan yang diformalkan dalam Bab 4. Kontrak yang ditentukan dalam Bab 5 menerapkan hal ini melalui fungsi administratif yang dibatasi, transisi status yang dapat diamati publik, tata kelola dengan checkpoint, otorisasi multisignature, dan peningkatan yang tertunda. Pengaman ini mengurangi kendali diskresioner; pengaman ini tidak menghapus asumsi keamanan dan tata kelola yang melekat pada protokol yang dapat ditingkatkan.
 
 Klaim terdalam tesis ini adalah yang paling sederhana: kedermawanan tidak seharusnya menuntut pengorbanan, dan untuk pertama kalinya dalam sejarah uang, hal itu tidak perlu terjadi.
 
@@ -611,7 +633,9 @@ Klaim terdalam tesis ini adalah yang paling sederhana: kedermawanan tidak seharu
 - Whitepaper OBN — [WHITEPAPER.md](WHITEPAPER.id.md)
 - Kontrak inti — [`obn-project/contracts/`](../obn-project/contracts/): `OBNToken.sol`, `StakingPoolsV931.sol`, `MonthlyAutoClaimUpgradeable.sol`, `TheOffering.sol`, `ExtendOliveBranch.sol`, `AnnualGovernanceV2.sol`, `OliveAssembly.sol`, `OBNTimeLock.sol`, `TeamVesting.sol`, `OliveNFT.sol`, `OBNStakingLens.sol`
 - Piagam OBN v0.1 dan *The Philosophy of Olive Branch Network* — dokumen tata kelola protokol
+- Catatan executor Timelock (10 Desember 2026) — eksekusi pada blok Base 68654276 dan pemeriksaan status final pada blok 68667967: [`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`](../governance-operations/2026-12-10-timelock-executor-safe-only-record.json)
+- Runbook executor Timelock — [`governance-operations/runbooks/timelock_executor_runbook.md`](../governance-operations/runbooks/timelock_executor_runbook.md)
 
 ---
 
-*Awalnya disusun pada Juli 2026. Bagian tata kelola direvisi pada 14 Oktober 2026 berdasarkan kode sumber AnnualGovernanceV2 dan OliveAssembly serta catatan repositori tentang aktivasi 7 Oktober (blok Base 52283807, chain ID 8453). Revisi ini mendokumentasikan perilaku kontrak, bukan status terkini suatu siklus pemungutan suara tertentu.*
+*Awalnya disusun pada Juli 2026. Bagian tata kelola direvisi pada 14 Oktober 2026 berdasarkan kode sumber AnnualGovernanceV2 dan OliveAssembly serta catatan repositori tentang aktivasi 7 Oktober (blok Base 52283807, chain ID 8453). Revisi ini mendokumentasikan perilaku kontrak, bukan status terkini suatu siklus pemungutan suara tertentu. Revisi akurasi teknis 11 Desember 2026: rumusan risiko pokok, kemampuan peningkatan, konfigurasi eksekusi Timelock khusus Safe, dan status operasi tata kelola.*
