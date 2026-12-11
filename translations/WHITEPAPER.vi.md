@@ -24,9 +24,9 @@ Tài liệu này xác định kiến trúc giao thức, kinh tế token, mô hì
 
 **Ý tưởng cốt lõi:** OBN được xây dựng xoay quanh **Proof-of-Contribution**: một mô hình trong đó người dùng chứng minh sự tham gia không chỉ bằng cách stake vốn, mà còn bằng cách liên tục giúp chuyển giá trị đến các mục tiêu phi lợi nhuận ngoài đời thực. Mọi lần stake, nhận thưởng và mọi dòng phần thưởng cho tổ chức phi lợi nhuận đều trở thành một phần của lớp đóng góp on-chain.
 
-**Cơ chế:** Người dùng stake OBN vào các pool dành riêng cho từng tổ chức phi lợi nhuận. Tỷ lệ chia phát thải được mã hóa cứng: 88% cho người stake, 10% trực tiếp cho tổ chức phi lợi nhuận, 1% cho ExtendOliveBranch (phân phối hằng năm cho tổ chức phi lợi nhuận), 1% cho TheOffering (bỏ phiếu hằng năm về việc đốt hoặc trao tặng).
+**Cơ chế:** Người dùng stake OBN vào các pool dành riêng cho từng tổ chức phi lợi nhuận. Tỷ lệ chia phát thải được cố định trong hợp đồng staking đã triển khai: 88% cho người stake, 10% trực tiếp cho tổ chức phi lợi nhuận, 1% cho ExtendOliveBranch (phân phối hằng năm cho tổ chức phi lợi nhuận), 1% cho TheOffering (bỏ phiếu hằng năm về việc đốt hoặc trao tặng).
 
-**Các đảm bảo trong thiết kế:**
+**Các đặc tính thiết kế của các hợp đồng đã triển khai:**
 
 - Tỷ lệ chia bốn phần cố định (88/10/1/1) ở cấp hợp đồng
 - APR trên mỗi token bằng nhau giữa tất cả các pool tại một thời điểm (theo thiết kế, APR của các pool được cân bằng)
@@ -36,6 +36,8 @@ Tài liệu này xác định kiến trúc giao thức, kinh tế token, mô hì
 - Minter duy nhất: sau setMinterOnce, chỉ hợp đồng staking mới có thể mint OBN
 - Các giai đoạn phát thải dựa trên timestamp, với lịch trình giảm dần trong 10 năm, sau đó là mức dự phòng 3%
 - Bảo vệ chống tổ chức phi lợi nhuận tự stake, quản lý vòng đời pool, di chuyển bootstrap nguyên tử, các biện pháp buộc rút khẩn cấp
+
+Các đặc tính này mô tả các hợp đồng như đã triển khai. Token, Staking, AnnualGovernance, Lens và OliveAssembly có thể nâng cấp, vì vậy một bản nâng cấp được ủy quyền có thể thay đổi chúng. Staking có rủi ro; Mục 8.4 liệt kê các rủi ro và giả định về sự tin cậy.
 
 **Quản trị và khả năng nâng cấp:** Các proxy UUPS do Timelock sở hữu cho Token, Staking, AnnualGovernance, Lens và OliveAssembly. AnnualGovernanceV2 đã hoạt động từ ngày 7 tháng 10 năm 2026: việc đăng ký NFT và lượng stake tại thời điểm snapshot xác định quyền biểu quyết theo căn bậc hai đối với các khoản phân bổ hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước quản trị trong tương lai. Chưa có chu kỳ hằng năm nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027.
 
@@ -113,18 +115,18 @@ Toàn bộ việc phân phối được mã hóa cứng trong `initialize()` và
 - `setMinterOnce(address minterAddr)` đặt đúng một minter (hợp đồng staking) và chỉ có thể được gọi một lần
 - Sau khi gọi `setMinterOnce`, không thể thay đổi minter trừ khi nâng cấp hợp đồng
 - Chỉ minter mới có thể gọi `mint(to, amount)` để phân phối phần thưởng staking
-- Ràng buộc mã hóa cứng này loại bỏ rủi ro phát hành tùy tiện và đảm bảo nguồn cung token có thể dự đoán được
+- Theo ràng buộc này, OBN mới chỉ được tạo ra dưới dạng phần thưởng staking. OBN không có nguồn cung tối đa: nguồn cung tăng theo phần thưởng staking và chỉ giảm khi token bị đốt
 
-**Cổng nâng cấp:** UUPS với `_authorizeUpgrade` giới hạn cho chủ sở hữu (sẽ do DAO kiểm soát sau giai đoạn bootstrap).
+**Cổng nâng cấp:** UUPS với `_authorizeUpgrade` giới hạn cho chủ sở hữu, tức là Timelock. Quyền kiểm soát của DAO là một bước trong tương lai.
 
-**Ủy quyền phiếu bầu:** Người dùng có thể gọi `delegate(delegatee)` để chuyển quyền biểu quyết của mình (mô hình ERC20Votes).
+**Ủy quyền phiếu bầu:** Người dùng có thể gọi `delegate(delegatee)` để chuyển quyền biểu quyết theo token của mình (mô hình ERC20Votes). Các cuộc bỏ phiếu hằng năm không dùng sự ủy quyền này; quyền biểu quyết của chúng đến từ OBN đã stake và việc đăng ký NFT (Mục 3.6).
 
 **Vì sao lại có cấu trúc này?**
-Việc phân phối một lần duy nhất loại bỏ sự mơ hồ về nguồn cung ban đầu. Một minter duy nhất loại bỏ rủi ro phát hành tùy tiện. ERC20Votes giúp token phù hợp với sự kiểm soát của DAO và tạo điều kiện cho quản trị trong tương lai. Khả năng đốt tạo ra một cơ chế hấp thụ tự nguyện cho các tích hợp tương lai. Hỗ trợ Permit (EIP-2612) cải thiện trải nghiệm người dùng bằng cách loại bỏ các giao dịch phê duyệt riêng biệt.
+Việc phân phối một lần duy nhất loại bỏ sự mơ hồ về nguồn cung ban đầu. Một minter duy nhất giới hạn việc phát hành ở phần thưởng staking. ERC20Votes giúp token sẵn sàng cho quản trị dựa trên token trong tương lai. Khả năng đốt tạo ra một cơ chế hấp thụ tự nguyện cho các tích hợp tương lai. Hỗ trợ Permit (EIP-2612) cải thiện trải nghiệm người dùng bằng cách loại bỏ các giao dịch phê duyệt riêng biệt.
 
 ### 3.2 OBNStakingPools (giai đoạn theo timestamp, kế toán theo từng pool, UUPS)
 
-**Tỷ lệ chia phần thưởng mã hóa cứng (BPS):**
+**Tỷ lệ chia phần thưởng (hằng số trong bản triển khai đã triển khai, BPS):**
 
 - STAKER_BPS = 8_800 → 88% cho người dùng
 - CHARITY_BPS = 1_000 → 10% cho ví từ thiện (trực tiếp, theo từng hành động)
@@ -140,9 +142,9 @@ Việc phân phối một lần duy nhất loại bỏ sự mơ hồ về nguồ
 - Năm 4–6: tỷ lệ phần thưởng 5.00% (4.40% cho người stake)
 - Năm 6–8: tỷ lệ phần thưởng 2.50% (2.20% cho người stake)
 - Năm 8–10: tỷ lệ phần thưởng 1.25% (1.10% cho người stake)
-- Sau năm thứ 10: tỷ lệ phần thưởng dự phòng 3.00% (2.64% cho người stake), cho đến khi một giai đoạn mới được bổ sung
+- Sau năm thứ 10 (từ ngày 4 tháng 9 năm 2035): tỷ lệ phần thưởng dự phòng 3.00% (2.64% cho người stake), cho đến khi một giai đoạn mới được bổ sung
 
-Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lượng đang stake, trước khi chia, và không bao gồm lãi kép. Chủ sở hữu Timelock có thể bổ sung các giai đoạn tương lai một cách liên tiếp; các giai đoạn trước đó vẫn bất biến.
+Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lượng đang stake, trước khi chia, và không bao gồm lãi kép. Chủ sở hữu Timelock có thể bổ sung các giai đoạn tương lai bằng `addPhase`. Một giai đoạn mới không thể bắt đầu trước khi giai đoạn cuối cùng kết thúc, nên mười năm đầu không thể bị thay đổi theo cách này; hợp đồng không đặt giới hạn trên cho tỷ lệ của một giai đoạn mới, và nếu một giai đoạn mới bắt đầu muộn hơn thời điểm giai đoạn cuối cùng kết thúc thì không có phần thưởng nào tích lũy trong khoảng trống đó. Các giai đoạn hiện có không thể chỉnh sửa nếu không nâng cấp hợp đồng.
 
 **APR bằng nhau giữa các pool:** Theo cấu trúc, APR trên mỗi token chỉ phụ thuộc vào giai đoạn đang hoạt động, không phụ thuộc vào pool bạn chọn.
 
@@ -173,8 +175,8 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 **Cơ chế từ thiện:**
 
 - 10% phần thưởng được mint theo từng hành động của người dùng (nhận thưởng, nạp, rút) trực tiếp vào charityWallet của pool đó
-- 1% tích lũy liên tục vào ExtendOliveBranch; mỗi chu kỳ, cộng đồng bỏ phiếu chọn tổ chức phi lợi nhuận đã được phê duyệt nào nhận khoản phân bổ cố định của chu kỳ
-- 1% tích lũy liên tục vào TheOffering; mỗi chu kỳ, cộng đồng bỏ phiếu để đốt khoản phân bổ được cố định khi chu kỳ bắt đầu hoặc tặng khoản đó cho ExtendOliveBranch
+- 1% được mint vào ExtendOliveBranch trong cùng hành động đó; mỗi chu kỳ, cộng đồng bỏ phiếu chọn tổ chức phi lợi nhuận đã được phê duyệt nào nhận khoản phân bổ cố định của chu kỳ
+- 1% được mint vào TheOffering trong cùng hành động đó; mỗi chu kỳ, cộng đồng bỏ phiếu để đốt khoản phân bổ được cố định khi chu kỳ bắt đầu hoặc tặng khoản đó cho ExtendOliveBranch
 - Không có bộ đệm TVL toàn cục; việc chia diễn ra theo từng hành động để thực thi nguyên tử
 
 #### 3.2.2 Quản lý vòng đời pool
@@ -189,17 +191,17 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 - `removePool(pid)` — Xóa mềm sau khi pool hoàn toàn trống (totalStaked == 0)
 - Không đánh lại chỉ mục PID; tương thích ngược
-- **An toàn ngân quỹ:** Nếu khoản charity cũ tích lũy trước khi xóa, nó được chuyển vào charityWallet của pool; nếu ví là địa chỉ không, nó được chuyển hướng sang treasury
-- Ngăn thất thoát phần thưởng nếu người dùng nhận thưởng sau khi xóa pool
+- **An toàn ngân quỹ:** Nếu khoản charity cũ đã tích lũy trước khi xóa, nó được chuyển vào charityWallet của pool; sau đó việc xóa sẽ trỏ charityWallet của pool đến địa chỉ treasury (TheOffering)
+- Ngăn một lần mint sau này cho pool đã bị xóa bị mắc kẹt
 
 #### 3.2.3 Bảo vệ chống tổ chức phi lợi nhuận tự stake
 
-**Chính sách:** Tổ chức phi lợi nhuận có thể nhận đúng MỘT khoản nạp bootstrap bị khóa vĩnh viễn. Mọi hình thức tự stake khác đều bị chặn.
+**Chính sách:** Tổ chức phi lợi nhuận có thể nhận đúng MỘT khoản nạp bootstrap bị khóa. Mọi hình thức tự stake khác đều bị chặn.
 
 **Thực thi:** Hàm `_enforceCharitySelfStakePolicy` kiểm tra:
 
 - Người thụ hưởng có phải là ví từ thiện của pool không?
-- Nếu có, khoản này có đến từ charityFund VÀ bị khóa VÀ số dư hiện tại của họ bằng không không?
+- Nếu có, bên gọi có phải là `charityFund` hoặc `charityFundOperator` VÀ khoản nạp có bị khóa VÀ số dư hiện tại của họ có bằng không không?
 - Nếu tất cả đều đúng thì cho phép (bootstrap đầu tiên). Nếu không thì từ chối.
 
 **Lý do:** Ngăn các tổ chức phi lợi nhuận vô tình hoặc cố ý tự stake, điều có thể phá vỡ động lực phần thưởng của pool hoặc tạo điều kiện cho các cuộc tấn công.
@@ -225,6 +227,8 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 **Mục đích:** Cho phép chuyển vị thế của tổ chức phi lợi nhuận một cách liền mạch (ví dụ: địa chỉ bị xâm phạm, luân chuyển ví) mà không làm mất hoặc mắc kẹt phần thưởng.
 
+**Giới hạn của việc kiểm tra:** Hợp đồng xác minh rằng `oldNonprofit` là ví từ thiện hiện tại của pool và đang nắm giữ một vị thế. Hợp đồng không xác minh rằng vị thế đó là khoản hạt giống của một tổ chức phi lợi nhuận. Khi kết hợp với `updateCharityWallet` (Mục 3.2.6), chủ sở hữu do đó có thể chuyển vị thế của bất kỳ người stake nào trong pool đó sang một địa chỉ khác. Cả hai hàm đều chỉ dành cho chủ sở hữu: chúng chỉ có thể được gọi bởi OperatorSafe (2-of-3) hành động thông qua Timelock 24 giờ, nên mọi thao tác như vậy đều công khai on-chain trong ít nhất một ngày trước khi có thể thực thi.
+
 #### 3.2.5 Buộc rút khẩn cấp
 
 **Hàm:** `forceExitUserToSelf(pid, user, claimRewards)` (chỉ chủ sở hữu, nonReentrant)
@@ -233,10 +237,10 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 - Buộc người dùng rời khỏi một pool, bỏ qua các khóa
 - Trả vốn gốc về cho người dùng ngay lập tức
-- Tùy chọn mint phần thưởng đang chờ cho người dùng
+- Tùy chọn mint phần thưởng đang chờ cho người dùng; nếu không chọn tùy chọn đó, phần thưởng đang chờ của người dùng sẽ bị mất
 - Xóa khóa, reward debt và bộ đếm người stake đang hoạt động
 
-**Trường hợp sử dụng:** Biện pháp kiểm soát quản trị khẩn cấp khi xóa pool mà người dùng cần được khôi phục; được dùng sau khi pool đã đóng.
+**Trường hợp sử dụng:** Biện pháp kiểm soát khẩn cấp chỉ dành cho chủ sở hữu khi xóa pool mà người dùng cần được khôi phục; được dùng sau khi pool đã đóng.
 
 #### 3.2.6 Cập nhật ví từ thiện
 
@@ -248,14 +252,15 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 #### 3.2.7 Quản lý khóa
 
-**Hàm:** `setLockedAmount(pid, user, amount)` (chỉ charityFund)
+**Hàm:** `setLockedAmount(pid, user, amount)` (`charityFund` hoặc `charityFundOperator`; operator chỉ có thể khóa ví từ thiện của chính pool đó)
 
 **Quy tắc:**
 
-- Chỉ có thể TĂNG hoặc giữ nguyên; không bao giờ giảm
+- Thông qua hàm này, một khóa chỉ có thể TĂNG hoặc giữ nguyên; không bao giờ giảm
 - Không được vượt quá số dư của người dùng
 - Khóa tự động giảm nếu số dư xuống dưới lượng bị khóa
 - Chỉ dành cho các khoản nạp bootstrap
+- Một khóa chỉ kết thúc thông qua hành động của chủ sở hữu: buộc rút (Mục 3.2.5) giải phóng khóa, và di chuyển bootstrap (Mục 3.2.4) chuyển khóa sang địa chỉ mới
 
 **Khả năng quan sát:**
 
@@ -291,7 +296,7 @@ Vào cuối mỗi chu kỳ, AnnualGovernance thực thi kết quả bỏ phiếu
 
 **Kiểm soát truy cập:** `timelockOwner` (Timelock) kiểm soát các hàm quản trị, bao gồm `emergencySweep`. `governance` (AnnualGovernance) là địa chỉ duy nhất được phép gọi `burn()` hoặc `sendToExtend()`. Địa chỉ `governance` được khởi tạo là `address(0)` và được kết nối với AnnualGovernance qua `setGovernance()` thông qua Timelock.
 
-**Không thể nâng cấp:** TheOffering được triển khai như một hợp đồng tiêu chuẩn, không có proxy. Các đối số của constructor (địa chỉ token `obn`, `timelockOwner`) là bất biến. Nếu cần thay thế, Timelock phải triển khai một hợp đồng mới và gọi `setTreasury(newAddress)` trên proxy staking để định tuyến lại phát thải.
+**Không thể nâng cấp:** TheOffering được triển khai như một hợp đồng tiêu chuẩn, không có proxy. Các đối số của constructor (địa chỉ token `obn`, `extendOliveBranch`, `timelockOwner`) là bất biến. Nếu cần thay thế, phải triển khai một kho mới và nâng cấp hợp đồng staking để định tuyến lại phát thải: bản triển khai staking đã triển khai không có hàm nào thay đổi địa chỉ `treasury` của nó.
 
 ### 3.5 ExtendOliveBranch (không thể nâng cấp)
 
@@ -303,7 +308,9 @@ Vào cuối mỗi chu kỳ, AnnualGovernance thực thi kết quả bỏ phiếu
 
 **Phân phối:** Chỉ địa chỉ `governance` mới có thể gọi `distributeFromGovernance(to, amount)`. Kho không lặp lại việc kiểm tra danh sách trắng trên đường này: AnnualGovernanceV2 xác thực từng người nhận khi lô lá phiếu của họ được chuẩn bị và chỉ thanh toán cho thành viên lá phiếu được chọn.
 
-**Không thể nâng cấp:** Cùng đảm bảo bất biến như TheOffering. Các đối số của constructor (`obn`, `timelockOwner`) là bất biến.
+**Quyền hạn của Timelock:** Ngoài con đường quản trị, Timelock có thể thanh toán trực tiếp cho một tổ chức phi lợi nhuận đã được phê duyệt bằng `distribute` (có thực thi danh sách trắng) và có thể chuyển toàn bộ số dư của kho bằng `emergencySweep`. Cả hai đều là các thao tác Timelock được lên lịch, công khai trong ít nhất 24 giờ trước khi có thể thực thi.
+
+**Không thể nâng cấp:** Giống như TheOffering, được triển khai không có proxy. Các đối số của constructor (`obn`, `timelockOwner`) là bất biến, và việc định tuyến lại vị trí phát thải `charityFund` cũng sẽ cần một bản nâng cấp staking.
 
 ### 3.6 AnnualGovernanceV2 (bản triển khai đang hoạt động; proxy UUPS hiện có)
 
@@ -346,9 +353,9 @@ OBNStakingLens là một hợp đồng phân tích chuyên dụng, chỉ đọc.
 - `getPoolStats(pid)` — Thống kê theo từng pool: ví từ thiện, lượng đã stake, số người stake, trạng thái bộ tích lũy
 - `getUserPoolView(pid, user)` — Dữ liệu staking của từng người dùng: số dư, khóa, phần thưởng đang chờ, trạng thái hoạt động
 - `getPoolAPR(pid)` — APR hiện tại cho phần của người stake trong một pool
-- `pendingCharityFor(pid, user)` — Ước tính khoản đóng góp phi lợi nhuận đang chờ có thể quy cho một người dùng
+- `pendingCharityFor(pid)` — Lượng charity cũ theo từng pool đã tích lũy nhưng chưa được mint
 
-**Kiểm soát truy cập:** `owner` (Timelock) kiểm soát việc nâng cấp. Lens đọc từ proxy staking với tư cách bên gọi chỉ xem và không có trạng thái có thể thay đổi của riêng mình.
+**Kiểm soát truy cập:** `owner` (Timelock) kiểm soát việc nâng cấp. Lens đọc từ proxy staking với tư cách bên gọi chỉ xem và không giữ tiền; giá trị duy nhất nó lưu trữ là địa chỉ proxy staking.
 
 **Khởi tạo:** `initialize(stakingPools, timelock)` — đặt địa chỉ proxy staking và chủ sở hữu Timelock.
 
@@ -368,7 +375,7 @@ Gọi cơ sở APR của giai đoạn là B (tính bằng BPS), TVL toàn cục 
 
 ### 4.2 Phát thải giảm dần hỗ trợ tính bền vững
 
-**Áp lực bán suy giảm:** Lượng phát hành thấp hơn theo thời gian làm giảm áp lực bán mang tính cấu trúc.
+**Áp lực bán suy giảm:** Tỷ lệ phần thưởng giảm dần theo từng bậc trong mười năm đầu, giúp giảm áp lực bán mang tính cấu trúc trong giai đoạn đó. Từ năm thứ 10, tỷ lệ dự phòng 3% được áp dụng trừ khi một giai đoạn mới được bổ sung.
 
 **Nhu cầu xuất phát từ mục tiêu:** Giao thức tạo ra sự gắn kết liên tục giữa người dùng, tổ chức phi lợi nhuận và uy tín dài hạn của mạng lưới.
 
@@ -382,15 +389,15 @@ Gọi cơ sở APR của giai đoạn là B (tính bằng BPS), TVL toàn cục 
 
 Người dùng nhận 88%, tài trợ trực tiếp cho tổ chức phi lợi nhuận chiếm 10%, và 2% còn lại tích lũy vào ExtendOliveBranch và TheOffering — mỗi kho được giải quyết hằng năm thông qua bỏ phiếu quản trị cộng đồng.
 
-Việc giữ mỗi dòng tích lũy cho quản trị ở mức 1% đảm bảo giao thức vẫn tinh gọn và lấy người dùng cùng hoạt động từ thiện làm trung tâm. Không dòng nào có thể bị âm thầm chuyển hướng; cả hai đều được quản trị minh bạch on-chain thông qua AnnualGovernance.
+Việc giữ mỗi dòng tích lũy cho quản trị ở mức 1% đảm bảo giao thức vẫn tinh gọn và lấy người dùng cùng hoạt động từ thiện làm trung tâm. Cả hai đều được giải quyết on-chain thông qua AnnualGovernance. Timelock vẫn giữ các quyền hạn quản trị đối với cả hai kho (Mục 3.4, 3.5 và 8.4); mọi việc sử dụng các quyền này đều công khai trong ít nhất 24 giờ trước khi có thể thực thi.
 
 ### 4.4 Các dòng quản trị hằng năm (1% + 1%)
 
 Cả hai dòng phát thải 1% đều do AnnualGovernance quản lý, mỗi dòng có mục đích được xác định rõ. V2 ghi nhận cả hai số dư khi chu kỳ bắt đầu; Giai đoạn 2 chỉ cộng thêm khoản chuyển GIVE của chu kỳ đó. Các khoản nhận sau đó được giữ lại cho chu kỳ tiếp theo.
 
-**ExtendOliveBranch (1% phát thải):** Tích lũy OBN liên tục trong suốt mỗi chu kỳ hằng năm. Vào cuối mỗi chu kỳ, người stake bỏ phiếu trong Giai đoạn 2 của AnnualGovernance để chọn pool phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định của chu kỳ. Điều này cung cấp cho cộng đồng một cơ chế minh bạch và định kỳ để hướng nguồn lực cấp giao thức đến những mục tiêu cụ thể.
+**ExtendOliveBranch (1% phát thải):** Tích lũy OBN liên tục trong suốt mỗi chu kỳ hằng năm. Vào cuối mỗi chu kỳ, những người stake đã đăng ký và đủ điều kiện bỏ phiếu trong Giai đoạn 2 của AnnualGovernance để chọn pool phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định của chu kỳ. Điều này cung cấp cho cộng đồng một cơ chế minh bạch và định kỳ để hướng nguồn lực cấp giao thức đến những mục tiêu cụ thể.
 
-**TheOffering (1% phát thải):** Tích lũy OBN liên tục. Vào cuối mỗi chu kỳ, người stake bỏ phiếu trong Giai đoạn 1 của AnnualGovernance để chọn giữa hai kết quả: BURN khoản phân bổ đầu chu kỳ (giảm phát vĩnh viễn) hoặc GIVE cho ExtendOliveBranch (cộng thêm vào khoản phân phối cho tổ chức phi lợi nhuận của chu kỳ đó). Cuộc bỏ phiếu này trao cho cộng đồng quyền kiểm soát liên tục đối với chính sách nguồn cung — một quyết định ngày càng quan trọng khi TVL của giao thức và lượng tích lũy hằng năm tăng lên.
+**TheOffering (1% phát thải):** Tích lũy OBN liên tục. Vào cuối mỗi chu kỳ, những người stake đã đăng ký và đủ điều kiện bỏ phiếu trong Giai đoạn 1 của AnnualGovernance để chọn giữa hai kết quả: BURN khoản phân bổ đầu chu kỳ (giảm phát vĩnh viễn) hoặc GIVE cho ExtendOliveBranch (cộng thêm vào khoản phân phối cho tổ chức phi lợi nhuận của chu kỳ đó). Cuộc bỏ phiếu này trao cho cộng đồng tiếng nói định kỳ đối với 1% phát thải này — một quyết định ngày càng quan trọng khi TVL của giao thức và lượng tích lũy hằng năm tăng lên. Nó không xác định lịch trình phát thải.
 
 Toàn bộ cấu trúc phần thưởng:
 
@@ -418,7 +425,7 @@ OBN có tính lạm phát thông qua staking, nhưng việc đốt tự nguyện
 
 ### 5.2 Các dòng quản trị hằng năm so với Quỹ dự trữ hạt giống phi lợi nhuận
 
-**Quỹ dự trữ hạt giống phi lợi nhuận:** Khoản phân bổ 300M OBN tài trợ cho các khoản hạt giống phi lợi nhuận được stake vĩnh viễn, mỗi khoản 1M OBN. Khoản này tách biệt với phát thải staking đang diễn ra và các khoản phân bổ quản trị hằng năm. Xem Mục 11 để biết kế toán dự trữ.
+**Quỹ dự trữ hạt giống phi lợi nhuận:** Khoản phân bổ 300M OBN tài trợ cho các khoản stake hạt giống phi lợi nhuận bị khóa, mỗi khoản 1M OBN. Khoản này tách biệt với phát thải staking đang diễn ra và các khoản phân bổ quản trị hằng năm. Xem Mục 11 để biết kế toán dự trữ.
 
 **ExtendOliveBranch (1% phát thải đang diễn ra):** Tích lũy liên tục. Các cuộc bỏ phiếu Giai đoạn 2 của AnnualGovernance chọn tổ chức phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định của chu kỳ. Đây là cơ chế đóng góp có định hướng hằng năm của giao thức.
 
@@ -430,17 +437,17 @@ Sự phân biệt ba chiều này rất quan trọng:
 - **Quỹ dự trữ hạt giống phi lợi nhuận** tài trợ các khoản stake bootstrap từ các khoản nắm giữ đã phân bổ.
 - **Các dòng quản trị hằng năm 1% + 1%** là phát thải đang diễn ra, được giải quyết hằng năm thông qua bỏ phiếu cộng đồng.
 
-### 5.3 Khóa vĩnh viễn (chỉ cho bootstrap; chỉ tăng)
+### 5.3 Khóa bootstrap (chỉ tăng)
 
-**Chính sách:** Quản trị viên chỉ có thể tăng lockedAmount và không bao giờ giảm được; khóa tự động giảm nếu số dư của người dùng xuống dưới mức khóa đã lưu.
+**Chính sách:** Thông qua hàm đặt khóa, lockedAmount chỉ có thể được tăng và không bao giờ giảm được; khóa tự động giảm nếu số dư của người dùng xuống dưới mức khóa đã lưu. Khóa không phải là đốt: chủ sở hữu vẫn có thể kết thúc hoặc chuyển một vị thế bị khóa thông qua buộc rút hoặc di chuyển bootstrap (Mục 3.2.4 và 3.2.5).
 
-**Mục đích:** Hoàn toàn phục vụ cơ chế bootstrap. Các khóa đảm bảo vốn gốc hạt giống không thể bị rút, đồng thời cho phép người thụ hưởng kiếm lợi suất ngay từ ngày đầu. Điều này bảo vệ tính toàn vẹn của TVL và ngăn việc bán tháo ngay lập tức các token hạt giống.
+**Mục đích:** Hoàn toàn phục vụ cơ chế bootstrap. Các khóa đảm bảo tổ chức phi lợi nhuận không thể rút vốn gốc hạt giống, đồng thời cho phép người thụ hưởng kiếm lợi suất ngay từ ngày đầu. Điều này bảo vệ tính toàn vẹn của TVL và ngăn việc bán tháo ngay lập tức các token hạt giống.
 
-**Các khoản stake của người dùng mặc định không bị khóa;** người dùng luôn có thể rút số dư chưa bị khóa của mình.
+**Các khoản stake của người dùng mặc định không bị khóa;** theo hợp đồng đã triển khai, người dùng có thể rút số dư chưa bị khóa của mình bất cứ lúc nào, không mất phí, không bị phạt và không có thời gian chờ.
 
-### 5.4 Không có bộ điều khiển phát thải
+### 5.4 Kiểm soát phát thải
 
-Các giai đoạn xác định đầy đủ lượng phát hành; không có "núm vặn tỷ lệ" bên ngoài. DAO có thể bổ sung các giai đoạn tương lai một cách liên tiếp kèm thông báo trước (timelock).
+Năm giai đoạn xác định đầy đủ lượng phát hành cho mười năm đầu; không có "núm vặn tỷ lệ" riêng cho giai đoạn đó. Từ năm thứ 10, tỷ lệ dự phòng 3% được áp dụng cho đến khi chủ sở hữu Timelock bổ sung một giai đoạn bằng `addPhase`, sau độ trễ công khai 24 giờ. Hợp đồng không đặt giới hạn trên cho tỷ lệ của một giai đoạn được bổ sung. Hiện chưa có DAO; một DAO trong tương lai có thể tiếp nhận quyền hạn này (Mục 12.3).
 
 ---
 
@@ -467,9 +474,9 @@ Theo mặc định, mọi trang từ thiện đều hiển thị biểu ngữ r�
 
 **Cơ chế:**
 
-1. Quản trị hoặc bên thực thi được ủy quyền (địa chỉ `charityFund`, được đặt là ExtendOliveBranch) gọi `charityFundBootstrap(pid, amount, beneficiary)` hoặc dùng `depositForWithLock(pid, amount, beneficiary)` khi phù hợp.
-2. Lượng OBN bootstrap được stake và khóa vĩnh viễn cho pool/người thụ hưởng của tổ chức phi lợi nhuận đó.
-3. Khóa ngăn việc rút vốn gốc hạt giống, loại bỏ rủi ro bán tháo ngay lập tức trong khi vị thế vẫn liên tục kiếm lợi suất.
+1. OperatorSafe, với vai trò `charityFundOperator`, gọi trực tiếp `charityFundBootstrap(pid, amount, beneficiary)` hoặc `depositForWithLock(pid, amount, beneficiary)`, không qua độ trễ của Timelock. Hợp đồng cũng chấp nhận địa chỉ `charityFund` (ExtendOliveBranch) làm bên gọi, nhưng kho đó không có hàm nào thực hiện lệnh gọi này.
+2. Lượng OBN bootstrap được stake và khóa cho pool/người thụ hưởng của tổ chức phi lợi nhuận đó.
+3. Khóa ngăn tổ chức phi lợi nhuận rút vốn gốc hạt giống, loại bỏ rủi ro bán tháo ngay lập tức trong khi vị thế vẫn liên tục kiếm lợi suất.
 4. Tổ chức phi lợi nhuận được hưởng lợi từ cả lợi suất phần người stake trên vị thế bootstrap bị khóa của mình và khoản phân bổ từ thiện 10% của pool được chuyển đến charityWallet.
 
 **Báo cáo:** Mỗi lần bootstrap đều minh bạch on-chain và được đưa vào các công bố công khai định kỳ.
@@ -482,7 +489,7 @@ Nếu các tiêu chuẩn không được đáp ứng, chúng tôi sẽ gỡ tổ
 
 Các khoản stake và phần thưởng đang chờ của người dùng nên được trả lại cho họ trước khi pool bị đóng và xóa khỏi giao thức.
 
-**Đóng một pool.** Khi một tổ chức phi lợi nhuận rời đi, pool của tổ chức đó bị đóng: các khoản stake mới bị chặn, trong khi những người đang stake vẫn có thể rút stake và nhận thưởng, và các khoản stake còn lại tiếp tục sinh thưởng theo tỷ lệ chia thông thường 88/10/1/1. Trước khi pool bị xóa, mọi người stake còn lại đều được cưỡng chế thoát: `forceExitUserToSelf` trả từng khoản stake, cùng phần thưởng đang chờ, về ví của chính người stake đó và không thể gửi đi nơi nào khác. Khoản stake hạt giống bị khóa của tổ chức được trả về Quỹ dự trữ hạt giống phi lợi nhuận. Chỉ khi đó, khi không còn gì được stake, pool mới bị xóa.
+**Đóng một pool.** Khi một tổ chức phi lợi nhuận rời đi, pool của tổ chức đó bị đóng: các khoản stake mới bị chặn, trong khi những người đang stake vẫn có thể rút stake và nhận thưởng, và các khoản stake còn lại tiếp tục sinh thưởng theo tỷ lệ chia thông thường 88/10/1/1. Trước khi pool bị xóa, mọi người stake còn lại đều được cưỡng chế thoát: `forceExitUserToSelf` trả từng khoản stake, cùng phần thưởng đang chờ, về ví của chính người stake đó và không thể gửi đi nơi nào khác. Khoản stake hạt giống bị khóa của tổ chức được dự định trả về Quỹ dự trữ hạt giống phi lợi nhuận. Không có hàm đơn lẻ nào làm việc này: buộc rút khoản hạt giống sẽ trả tiền về ví của chính tổ chức phi lợi nhuận, nên trước tiên chủ sở hữu phải chuyển vị thế hạt giống sang một ví dự trữ bằng `migrateBootstrap` (Mục 3.2.4) rồi buộc rút vị thế đó tại ví này. Chỉ khi đó, khi không còn gì được stake, pool mới bị xóa.
 
 OBN là một giao thức định tuyến và staking, không phải là một tổ chức phi lợi nhuận đã đăng ký hay một bên chứng nhận. Người dùng nên tự xác minh các tổ chức và tham khảo ý kiến chuyên gia thuế.
 
@@ -492,7 +499,7 @@ OBN là một giao thức định tuyến và staking, không phải là một t
 
 ### 7.1 Proxy UUPS và thẩm quyền
 
-Việc nâng cấp Token, Staking, AnnualGovernance, Lens và OliveAssembly cần có sự cho phép của chủ sở hữu Timelock. OperatorSafe lên lịch các thay đổi quản trị thông qua Timelock 24 giờ. AnnualGovernance và OliveAssembly còn từ chối nâng cấp trong các chu kỳ đang hoạt động.
+Việc nâng cấp Token, Staking, AnnualGovernance, Lens và OliveAssembly cần có sự cho phép của chủ sở hữu Timelock. OperatorSafe 2-of-3 lên lịch và thực thi các thay đổi quản trị thông qua Timelock 24 giờ; chỉ Safe mới có thể thực thi một thao tác đã sẵn sàng, và Safe cũng quản lý các vai trò của Timelock. AnnualGovernance và OliveAssembly còn từ chối nâng cấp trong các chu kỳ đang hoạt động.
 
 Các hợp đồng phân bổ hằng năm đang hoạt động theo mô hình biểu quyết căn bậc hai với NFT đã đăng ký, nhưng chưa có chu kỳ nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027. Safe voteAdmin khởi động các chu kỳ; các bên gọi không cần cấp phép chuẩn bị lá phiếu và thực thi kết quả. Điều này không chuyển thẩm quyền nâng cấp giao thức cho các cử tri hằng năm. Quyền kiểm soát rộng hơn của DAO vẫn là một bước trong tương lai.
 
@@ -513,14 +520,14 @@ Các hợp đồng phân bổ hằng năm đang hoạt động theo mô hình bi
 - Thêm pool (`addPool(charityWallet)`)
 - Thực hiện các khoản stake bootstrap từ Quỹ dự trữ hạt giống phi lợi nhuận hoặc nguồn tài trợ cộng đồng được ủy quyền
 - Khởi động các chu kỳ AnnualGovernance thông qua Safe voteAdmin; AnnualGovernanceV2 xác định thành viên lá phiếu thông qua các lô không cần cấp phép, không phải qua tuyển chọn tùy ý
-- Bổ sung liên tiếp các giai đoạn tương lai (`addPhase`)
+- Bổ sung các giai đoạn tương lai (`addPhase`)
 - Đóng hoặc xóa pool
 - Báo cáo chi tiêu và sử dụng cho TheOffering và ExtendOliveBranch
 - Tiêu chuẩn cho việc tiếp nhận, hủy niêm yết, thay thế và di chuyển tổ chức phi lợi nhuận
 
 ### 7.3 Quản trị
 
-Quản trị có thể quản lý những tổ chức phi lợi nhuận nào được đưa vào, nhưng giả định mặc định là OBN vẫn lấy các pool phi lợi nhuận làm trung tâm.
+Chủ sở hữu Timelock, hiện là OperatorSafe, quyết định những tổ chức phi lợi nhuận nào được đưa vào. Giả định mặc định là OBN vẫn lấy các pool phi lợi nhuận làm trung tâm.
 
 ### 7.4 AnnualGovernance
 
@@ -531,7 +538,7 @@ AnnualGovernance là cơ chế on-chain cho các quyết định định kỳ c�
 Mỗi chu kỳ bắt đầu khi voteAdmin mở chu kỳ. Giai đoạn 1 và Giai đoạn 2 diễn ra nối tiếp nhau.
 
 - **Giai đoạn 1 (Đốt hay Tặng):** Những người stake đã đăng ký và đủ điều kiện bỏ phiếu về khoản phân bổ đầu chu kỳ của TheOffering. BURN giảm nguồn cung vĩnh viễn. GIVE chuyển khoản phân bổ đó đến ExtendOliveBranch, làm tăng khoản phân phối cho tổ chức phi lợi nhuận của chu kỳ đó.
-- **Giai đoạn 2 (Chọn tổ chức phi lợi nhuận):** Người stake bỏ phiếu chọn pool phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định theo chu kỳ của ExtendOliveBranch. Các lô lá phiếu quét các ID pool đủ điều kiện và xác thực ví từ thiện của chúng theo danh sách trắng được duy trì trong ExtendOliveBranch thông qua `setApprovedNonprofit`.
+- **Giai đoạn 2 (Chọn tổ chức phi lợi nhuận):** Những người stake đã đăng ký và đủ điều kiện bỏ phiếu chọn pool phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định theo chu kỳ của ExtendOliveBranch. Các lô lá phiếu quét các ID pool đủ điều kiện và xác thực ví từ thiện của chúng theo danh sách trắng được duy trì trong ExtendOliveBranch thông qua `setApprovedNonprofit`.
 
 **Phá vỡ thế hòa:**
 
@@ -574,7 +581,7 @@ AnnualGovernance là một proxy UUPS. Timelock có thể nâng cấp nó để 
 
 **Phương án dự phòng ngân quỹ:** Phần thưởng bị mắc kẹt được chuyển hướng đến treasury thay vì bị mất.
 
-**Biện pháp kiểm soát khẩn cấp:** Buộc rút cho phép quản trị khôi phục người dùng trong trường hợp khẩn cấp.
+**Biện pháp kiểm soát khẩn cấp:** Buộc rút cho phép chủ sở hữu khôi phục người dùng trong trường hợp khẩn cấp.
 
 ### 8.3 Các đánh đổi trong thiết kế
 
@@ -582,9 +589,22 @@ APR bằng nhau giữ sự tập trung vào tác động, không phải vào vi�
 
 Mint từ thiện theo từng hành động là nguyên tử nhưng đòi hỏi mọi hành động đều phải mint (đánh đổi về gas).
 
-Việc bổ sung giai đoạn tập trung một phần quyền quyết định; timelock + bỏ phiếu DAO giúp giảm thiểu điều này.
+Việc bổ sung giai đoạn tập trung một phần quyền quyết định vào chủ sở hữu Timelock. Độ trễ công khai 24 giờ đóng vai trò thông báo trước; hiện không có cuộc bỏ phiếu DAO nào về việc này.
 
 AnnualGovernance giải quyết số dư của TheOffering và ExtendOliveBranch thông qua các cuộc bỏ phiếu cộng đồng minh bạch, có trách nhiệm trong mỗi chu kỳ.
+
+### 8.4 Rủi ro và giả định về sự tin cậy
+
+OBN được thiết kế để nguồn tài trợ cho tổ chức phi lợi nhuận đến từ phần thưởng mới được mint, không phải từ vốn gốc đã stake của người dùng. Đó là một khẳng định về nguồn gốc của các khoản đóng góp. Đó không phải là một sự đảm bảo chống thua lỗ.
+
+- **Rủi ro hợp đồng thông minh:** Các hợp đồng có thể chứa lỗi. Các hợp đồng đang hoạt động chưa được bên thứ ba kiểm toán bảo mật.
+- **Rủi ro nâng cấp:** Token, Staking, AnnualGovernance, Lens và OliveAssembly nằm sau các proxy UUPS do Timelock sở hữu. Một bản nâng cấp được ủy quyền có thể thay đổi bất kỳ quy tắc nào được mô tả trong tài liệu này, bao gồm tỷ lệ chia phần thưởng, khóa và việc rút.
+- **Khóa quản trị:** OperatorSafe 2-of-3 lên lịch, thực thi và hủy các thao tác Timelock, quản lý các vai trò của Timelock, và hành động trực tiếp với vai trò `charityFundOperator` và `voteAdmin`. Độ trễ 24 giờ và yêu cầu hai chữ ký làm giảm rủi ro này; chúng không loại bỏ được rủi ro. Bản thân cấu hình vai trò hiện tại có thể bị Safe thay đổi.
+- **Quyền hạn của chủ sở hữu đối với vị thế:** Chủ sở hữu có thể buộc rút một vị thế, việc này trả vốn gốc về ví của chính người stake và có thể làm mất phần thưởng đang chờ (Mục 3.2.5), và có thể chuyển một vị thế trong một pool thông qua `updateCharityWallet` và `migrateBootstrap` (Mục 3.2.4).
+- **Quyền hạn đối với kho:** Timelock có thể quét số dư của một trong hai kho, thanh toán trực tiếp cho một tổ chức phi lợi nhuận đã được phê duyệt từ ExtendOliveBranch, và thay thế địa chỉ quản trị của một trong hai kho (Mục 3.4 và 3.5).
+- **Rủi ro thị trường:** Vốn gốc đã stake và phần thưởng đều là OBN. Giá trị thị trường của chúng có thể giảm, nên người dùng rút ra cùng số lượng token vẫn có thể nắm giữ giá trị thấp hơn lúc stake. OBN không có nguồn cung tối đa.
+- **Tính liên tục hoạt động:** Các chu kỳ hằng năm cần có người gửi các giao dịch khởi động, chuẩn bị và tất toán. Autoclaim hằng tháng phụ thuộc vào việc dịch vụ tự động hóa đang chạy.
+- **Rủi ro tổ chức phi lợi nhuận:** OBN không chứng nhận các tổ chức phi lợi nhuận (Mục 6.4).
 
 ---
 
@@ -653,7 +673,7 @@ OBN nên công bố các báo cáo công khai định kỳ bao gồm:
 4. **Kiếm phần thưởng** — Người dùng nhận phần phát thải dành cho người stake.
 5. **Tạo ra đóng góp** — Tổ chức phi lợi nhuận được chọn nhận phần do giao thức xác định khi người dùng tương tác với pool.
 6. **Xây dựng Proof-of-Contribution** — Đóng góp của người dùng có thể được theo dõi trên các pool và theo thời gian.
-7. **Rút vốn gốc chưa bị khóa bất cứ lúc nào** — Khóa bootstrap không áp dụng cho các khoản stake thông thường của người dùng.
+7. **Rút vốn gốc chưa bị khóa bất cứ lúc nào** — Khóa bootstrap không áp dụng cho các khoản stake thông thường của người dùng. Hợp đồng không thu phí và không đặt thời gian chờ; giá trị thị trường của token có thể khác so với lúc stake (Mục 8.4).
 8. **Bỏ phiếu về TheOffering** — Trước khi chu kỳ bắt đầu, hãy đăng ký một OliveNFT trong OliveAssembly và stake ít nhất 1 OBN. Các ví đủ điều kiện bỏ phiếu trong Giai đoạn 1 về việc khoản phân bổ cố định của TheOffering sẽ bị đốt hay được gửi đến ExtendOliveBranch.
 9. **Bỏ phiếu về ExtendOliveBranch** — Sau đó, chính các ví đủ điều kiện đó bỏ phiếu chọn tổ chức phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định theo chu kỳ của ExtendOliveBranch.
 
@@ -737,8 +757,8 @@ Quỹ dự trữ hạt giống phi lợi nhuận có tổng phân bổ là **300
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (chỉ charityFund)
-- `charityFundBootstrap(pid, amount, beneficiary)` (chỉ charityFund)
+- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` hoặc `charityFundOperator`)
+- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` hoặc `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
@@ -760,7 +780,7 @@ Quỹ dự trữ hạt giống phi lợi nhuận có tổng phân bổ là **300
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (chỉ charityFund)
+- `setLockedAmount(pid, user, amount)` (`charityFund` hoặc `charityFundOperator`)
 - `setVersion(newVersion)` (chỉ chủ sở hữu)
 - `upgradeTo(newImplementation, data)` (chỉ chủ sở hữu, tương thích với quản trị)
 
@@ -787,7 +807,7 @@ Các chế độ xem hiển thị và phân tích như `getGlobalStats`, `getPoo
 - `setMinterOnce(minter)` (chỉ chủ sở hữu, một lần)
 - `mint(to, amount)` (chỉ minter)
 - ERC20 tiêu chuẩn: `transfer`, `approve`, `transferFrom`
-- Hỗ trợ `permitAndCall` (EIP-2612)
+- `permit(owner, spender, value, deadline, v, r, s)` — Phê duyệt bằng chữ ký (EIP-2612)
 - `burn(amount)` — Đốt tự nguyện
 - `delegate(delegatee)` — Ủy quyền phiếu bầu (ERC20Votes)
 
@@ -807,7 +827,7 @@ Các chế độ xem hiển thị và phân tích như `getGlobalStats`, `getPoo
 
 **Chế độ xem:**
 
-- `vestedAmount(timestamp)` — Tổng lượng đã vesting tại một thời điểm
+- `vestedAmount()` — Tổng lượng đã vesting cho đến nay
 - `claimableNow()` — Lượng hiện có thể nhận
 - `timeUntilCliff()` — Đếm ngược đến cliff
 - `timeUntilNextRelease()` — Đếm ngược đến lần giải phóng tiếp theo
@@ -919,7 +939,7 @@ Người dùng không cần hy sinh vốn gốc để tham gia. Họ không cầ
 
 Đó chính là Proof-of-Contribution.
 
-Về cốt lõi, giao thức được cố ý thiết kế đơn giản: người dùng stake vào các pool phi lợi nhuận, phần thưởng được chia theo hợp đồng và một phần phát thải được chuyển đến các mục tiêu ngoài đời thực. Tỷ lệ chia phần thưởng được mã hóa cứng giữ cho hệ thống trung thực. ExtendOliveBranch cung cấp cho cộng đồng một cách định kỳ để hướng thêm nguồn tài trợ phi lợi nhuận. TheOffering mang đến cho người stake lựa chọn hằng năm giữa việc đốt nguồn cung hoặc mở rộng thêm giá trị đến các tổ chức phi lợi nhuận.
+Về cốt lõi, giao thức được cố ý thiết kế đơn giản: người dùng stake vào các pool phi lợi nhuận, phần thưởng được chia theo hợp đồng và một phần phát thải được chuyển đến các mục tiêu ngoài đời thực. Tỷ lệ chia phần thưởng được ghi vào hợp đồng giữ cho hệ thống trung thực. ExtendOliveBranch cung cấp cho cộng đồng một cách định kỳ để hướng thêm nguồn tài trợ phi lợi nhuận. TheOffering mang đến cho người stake lựa chọn hằng năm giữa việc đốt nguồn cung hoặc mở rộng thêm giá trị đến các tổ chức phi lợi nhuận.
 
 OBN không được xây dựng xoay quanh sự khai thác. Nó được xây dựng xoay quanh sự gắn kết.
 
@@ -970,7 +990,7 @@ Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi s�
 
 **Lưu ý chính:**
 
-- OBNToken và OBNStakingPools dùng mô hình proxy UUPS để nâng cấp do quản trị kiểm soát
+- OBNToken, OBNStakingPools, AnnualGovernance, OBNStakingLens và OliveAssembly dùng mô hình proxy UUPS để nâng cấp do Timelock kiểm soát
 - TeamVesting và OBNTimeLock theo thiết kế không thể nâng cấp
 - TheOffering và ExtendOliveBranch theo thiết kế không thể nâng cấp
 - Các nâng cấp và hàm của chủ sở hữu đều đi qua OBNTimeLock (độ trễ 24 giờ), được lên lịch và thực thi bởi OPERATOR_SAFE 2-of-3; chỉ Safe mới có thể thực thi một thao tác đã sẵn sàng
@@ -980,6 +1000,6 @@ Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi s�
 
 **Phiên bản:** 9.3.1 Proof-of-Contribution / bản sửa đổi quản trị AnnualGovernanceV2
 
-**Ngày:** 13 tháng 10 năm 2026
+**Ngày:** 13 tháng 10 năm 2026 (chỉnh sửa câu chữ ngày 10 và 11 tháng 12 năm 2026)
 
 **Kho mã nguồn chuẩn:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)

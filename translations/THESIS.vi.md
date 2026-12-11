@@ -8,7 +8,7 @@
 
 *Olive Branch Network — Base Mainnet*
 
-*Tháng 7 năm 2026 — bản sửa đổi về quản trị ngày 14 tháng 10 năm 2026*
+*Tháng 7 năm 2026 — bản sửa đổi về quản trị ngày 14 tháng 10 năm 2026; bản sửa đổi về độ chính xác kỹ thuật ngày 11 tháng 12 năm 2026*
 
 ---
 
@@ -16,7 +16,7 @@
 
 Hoạt động từ thiện tại Hoa Kỳ cho thấy một nghịch lý: tổng số tiền quyên góp đạt mức cao kỷ lục gần như mỗi năm, trong khi số người cho đi lại giảm dần suốt một phần tư thế kỷ. Tỷ lệ hộ gia đình Mỹ có bất kỳ khoản đóng góp từ thiện nào đã giảm từ 66.2% năm 2000 xuống 49.6% năm 2018, và số lượng nhà tài trợ đã giảm mỗi năm kể từ 2021 dù tổng doanh thu vẫn tăng. Hoạt động thiện nguyện đang tập trung vào một nhóm nhà tài trợ nhỏ hơn và giàu có hơn, làm xói mòn sự tham gia đại chúng vốn là nền tảng cho tính chính danh công dân của khu vực phi lợi nhuận.
 
-Luận văn này lập luận rằng gốc rễ của sự sụt giảm tham gia mang tính cấu trúc chứ không phải đạo đức: dưới mọi hình thức tiền tệ trong lịch sử — hàng hóa, pháp định và kỹ thuật số thời kỳ đầu — việc cho đi đều mang tính *hy sinh*. Một khoản quyên góp chuyển vĩnh viễn vốn gốc từ người cho sang người nhận, nên ngưỡng tham gia là phần thặng dư có thể chi dùng — một rào cản mà ngày càng nhiều hộ gia đình không còn vượt qua được khi thu nhập thực tăng thêm tập trung ở nhóm trên cùng của phân phối. Lần đầu tiên trong lịch sử tiền tệ, tiền có thể lập trình loại bỏ ràng buộc này. Vì hợp đồng thông minh có thể tách *quyền sở hữu tài sản* khỏi *quyền định hướng lợi suất mà tài sản đó tạo ra*, nên có thể thiết kế **cho đi không hy sinh**: người cho vĩnh viễn giữ lại vốn gốc của mình trong khi liên tục chuyển một phần năng suất của nó, theo sự thực thi của giao thức, đến lợi ích công có thể được xác minh độc lập.
+Luận văn này lập luận rằng gốc rễ của sự sụt giảm tham gia mang tính cấu trúc chứ không phải đạo đức: dưới mọi hình thức tiền tệ trong lịch sử — hàng hóa, pháp định và kỹ thuật số thời kỳ đầu — việc cho đi đều mang tính *hy sinh*. Một khoản quyên góp chuyển vĩnh viễn vốn gốc từ người cho sang người nhận, nên ngưỡng tham gia là phần thặng dư có thể chi dùng — một rào cản mà ngày càng nhiều hộ gia đình không còn vượt qua được khi thu nhập thực tăng thêm tập trung ở nhóm trên cùng của phân phối. Lần đầu tiên trong lịch sử tiền tệ, tiền có thể lập trình loại bỏ ràng buộc này. Vì hợp đồng thông minh có thể tách *quyền sở hữu tài sản* khỏi *quyền định hướng lợi suất mà tài sản đó tạo ra*, nên có thể thiết kế **cho đi không hy sinh**: người cho giữ một quyền yêu cầu theo hợp đồng đối với vốn gốc đã gửi của mình trong khi liên tục chuyển một phần năng suất của nó, theo sự thực thi của giao thức, đến lợi ích công có thể được xác minh độc lập, tùy thuộc vào các giả định về bảo mật và quản trị của bản triển khai bên dưới.
 
 Giao thức Olive Branch Network (OBN) được trình bày như một bản triển khai tham chiếu của thiết kế này. Luận văn (i) đặt OBN trong lịch sử lâu dài của công nghệ tiền tệ; (ii) ghi nhận, bằng dữ liệu thực nghiệm có trích dẫn, sự suy giảm tham gia từ thiện vốn là động lực của nó; (iii) hình thức hóa vòng phản hồi tham gia–khóa của giao thức, trong đó mỗi người tham gia bổ sung chuyển token OBN ra khỏi lượng lưu hành tự do vào ký quỹ hợp đồng phi lưu ký, làm thu hẹp nguồn cung hiệu dụng khi mức độ chấp nhận tăng lên; và (iv) cung cấp mô tả kỹ thuật đầy đủ về từng hợp đồng thông minh cốt lõi — `OBNToken`, `OBNStakingPools`, `TheOffering`, `ExtendOliveBranch`, `AnnualGovernanceV2`, `OliveAssembly`, `OBNTimeLock`, `TeamVesting`, `OliveNFT` và `OBNStakingLens` — bao gồm bố cục lưu trữ, các bất biến, cấu trúc kiểm soát truy cập và cơ chế an toàn khi nâng cấp, như đã triển khai trên Base mainnet.
 
@@ -63,7 +63,7 @@ Luận văn này bảo vệ ba tuyên bố:
 
 ### 1.4 Giao thức trong một đoạn văn
 
-Olive Branch Network là một token ERC-20 (`OBN`) trên Base với hệ thống staking gồm các pool theo từng tổ chức phi lợi nhuận. Người tham gia nạp OBN vào pool của tổ chức phi lợi nhuận mà họ muốn hỗ trợ. Khoản nạp không bao giờ bị chi tiêu, chuyển cho tổ chức phi lợi nhuận hoặc có nguy cơ mất vào giao thức; nó có thể được rút bất cứ lúc nào (trừ các vị thế bootstrap bị khóa rõ ràng). Trong khi được stake, giao thức mint phát thải theo thời gian dựa trên khoản stake và chia mỗi phần thưởng đã thực hiện thành bốn phần khi nhận thưởng: **88% cho người stake, 10% cho tổ chức phi lợi nhuận của pool, 1% cho kho chung (`TheOffering`) và 1% cho kho phân phối (`ExtendOliveBranch`).** Số phận của khoản phân bổ trong kho chung được ghi nhận khi chu kỳ bắt đầu — đốt hay tặng — được quyết định hằng năm bằng một cuộc bỏ phiếu hai giai đoạn của các ví có OliveNFT đã đăng ký, với trọng số là căn bậc hai của lượng stake tại snapshot (`AnnualGovernance`), trong đó giai đoạn thứ hai hướng khoản phân bổ cố định theo chu kỳ của kho phân phối đến một tổ chức phi lợi nhuận do cộng đồng chọn. Thiết kế này hiện thực hóa Điều I của Hiến chương: *"làm cho một người có thể giữ quyền sở hữu tài sản của mình trong khi liên tục hướng một phần giá trị mà các tài sản đó tạo ra đến lợi ích công có trách nhiệm giải trình độc lập"* (Hiến chương OBN, Điều I).
+Olive Branch Network là một token ERC-20 (`OBN`) trên Base với hệ thống staking gồm các pool theo từng tổ chức phi lợi nhuận. Người tham gia nạp OBN vào pool của tổ chức phi lợi nhuận mà họ muốn hỗ trợ. Theo bản triển khai staking đã triển khai, khoản nạp không bị chi tiêu, không được chuyển cho tổ chức phi lợi nhuận như một khoản đóng góp, không bị cho vay và không bị slashing do giao thức áp đặt. Vốn gốc chưa bị khóa có thể được rút bất cứ lúc nào mà không có phí, hình phạt hay thời gian chờ do giao thức áp đặt; các vị thế bootstrap bị khóa rõ ràng tuân theo các quy tắc riêng. Những sự bảo vệ này mô tả bản triển khai hiện tại, không phải một sự đảm bảo vô điều kiện chống thua lỗ: người tham gia vẫn chịu rủi ro từ các lỗ hổng hợp đồng thông minh, các nâng cấp được ủy quyền, các giả định về sự tin cậy trong quản trị và sự thay đổi giá trị thị trường của OBN (Chương 7). Trong khi được stake, giao thức mint phát thải theo thời gian dựa trên khoản stake và chia mỗi phần thưởng đã thực hiện thành bốn phần khi nhận thưởng: **88% cho người stake, 10% cho tổ chức phi lợi nhuận của pool, 1% cho kho chung (`TheOffering`) và 1% cho kho phân phối (`ExtendOliveBranch`).** Số phận của khoản phân bổ trong kho chung được ghi nhận khi chu kỳ bắt đầu — đốt hay tặng — được quyết định hằng năm bằng một cuộc bỏ phiếu hai giai đoạn của các ví có OliveNFT đã đăng ký, với trọng số là căn bậc hai của lượng stake tại snapshot (`AnnualGovernance`), trong đó giai đoạn thứ hai hướng khoản phân bổ cố định theo chu kỳ của kho phân phối đến một tổ chức phi lợi nhuận do cộng đồng chọn. Tính đến ngày 11 tháng 12 năm 2026, chưa có chu kỳ hằng năm nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027. Thiết kế này hiện thực hóa Điều I của Hiến chương: *"làm cho một người có thể giữ quyền sở hữu tài sản của mình trong khi liên tục hướng một phần giá trị mà các tài sản đó tạo ra đến lợi ích công có trách nhiệm giải trình độc lập"* (Hiến chương OBN, Điều I).
 
 ---
 
@@ -107,10 +107,12 @@ Buterin (2014) đã tổng quát hóa blockchain thành một máy trạng thái
 
 Đây là bản lề của lập luận lịch sử. Mô hình waqf/quỹ hiến tặng — phần gốc không thể chuyển nhượng, quyền hưởng lợi được hướng đến lợi ích công — đã cần một thể chế đáng tin cậy suốt một nghìn năm và do đó là công cụ của người giàu. Một hợp đồng thông minh hiện thực hóa cùng mô hình này cho bất kỳ người nắm giữ nào ở mọi quy mô, với:
 
-- **ký quỹ phi lưu ký** ("phần gốc của quỹ hiến tặng" được giữ bởi mã bất biến, không phải bởi người được ủy thác);
-- **chỉ định liên tục, có thể thu hồi** (người tham gia có thể chuyển hướng hoặc rút bất cứ lúc nào — tính tách biệt theo Điều III của Hiến chương);
-- **tỷ lệ chia do giao thức thực thi** (phép chia 88/10/1/1 trong OBN là số học trong `_mintSlices`, không phải sự tùy ý của người được ủy thác);
+- **ký quỹ phi lưu ký, do hợp đồng điều chỉnh** ("phần gốc của quỹ hiến tặng" được giữ bởi logic hợp đồng thông minh thay vì bởi một người được ủy thác có quyền tùy ý; trong OBN, logic đó có thể được nâng cấp thông qua một quy trình ủy quyền có thể quan sát công khai, do timelock kiểm soát);
+- **chỉ định liên tục, có thể thu hồi** (người tham gia có thể rút vốn gốc chưa bị khóa, hoặc stake lại nó vào pool của một tổ chức phi lợi nhuận khác, bất cứ lúc nào, không có hình phạt hay thời gian chờ do giao thức áp đặt — tính tách biệt theo Điều III của Hiến chương);
+- **tỷ lệ chia do giao thức thực thi** (phép chia 88/10/1/1 trong OBN là số học trong `_mintSlices` theo bản triển khai đã triển khai, không phải sự tùy ý của người được ủy thác);
 - **ghi nhận có thể xác minh** (mọi đóng góp đều là một sự kiện on-chain, đáp ứng Điều VI của Hiến chương).
+
+Do đó, bước tiến về thể chế không phải là loại bỏ mọi giả định về sự tin cậy, mà là thay thế việc quản lý tùy ý từng khoản đóng góp riêng lẻ bằng các quy tắc có thể kiểm tra công khai và được thực thi bằng chương trình. Ở những nơi bản triển khai vẫn có thể nâng cấp, như trong OBN, tính an toàn của cơ chế này còn phụ thuộc vào cấu trúc ủy quyền điều chỉnh các nâng cấp đó (§5.6, Chương 7). Khả năng lập trình giúp mô hình quỹ hiến tặng trở nên khả dụng ở cấp giao thức mà không đòi hỏi tính bất biến tuyệt đối.
 
 Theo cách đọc này, lịch sử tiền tệ là lịch sử của việc dần nội hóa vào chính đồng tiền các chức năng từng được ủy thác cho các thể chế: xác minh (tiền đúc), ghi chép (ngân hàng), khan hiếm (Bitcoin) và cuối cùng là *cấu trúc ủy thác* (tiền có thể lập trình). OBN là một ứng dụng của giai đoạn cuối cùng này vào chức năng tiền tệ lâu đời nhất — món quà.
 
@@ -182,7 +184,7 @@ Bảng sau ghi lại đợt mint genesis trong lịch sử, không phải dự t
 |---|---|---|
 | Thanh khoản | 40% | Thanh khoản DEX để có thể mua được token |
 | Airdrop | 30% | Gieo mầm phân phối ban đầu rộng rãi |
-| Quỹ từ thiện | 10% | Bootstrap các vị thế pool phi lợi nhuận (khóa vĩnh viễn — §4.4) |
+| Quỹ từ thiện | 10% | Bootstrap các vị thế pool phi lợi nhuận (bị khóa — §4.4) |
 | Ngân quỹ | 10% | Vận hành giao thức (khoản phân bổ genesis một lần; không có dòng phát thải nào chảy vào đây) |
 | Vesting đội ngũ | 10% | Khóa theo thời gian trong `TeamVesting` (cliff 4 tháng, tuyến tính 20 tháng) |
 
@@ -206,20 +208,22 @@ Khi đó, **lượng lưu hành tự do** — nguồn cung thực sự có thể
 
 > **F(t) = S(t) − K(t) − V(t) − G(t)**   với   **S(t) = S₀ + E(t) − B(t)**
 
-trong đó E(t) là tổng phát thải gộp tích lũy. Tuyên bố cơ chế là một phát biểu về ∂F/∂(sự tham gia): **mỗi khoản nạp chuyển token từ F sang K theo tỷ lệ một đổi một** (`_depositCore` thực thi `safeTransferFrom(msg.sender, address(this), amount)`), và token ở lại trong K cho đến khi chính người tham gia đó chọn rút. Giao thức không bao giờ cho vay, tái thế chấp hay chi tiêu K; không có slashing và không có quyền yêu cầu của giao thức đối với vốn gốc. K là ký quỹ trơ.
+trong đó E(t) là tổng phát thải gộp tích lũy. Tuyên bố cơ chế là một phát biểu về ∂F/∂(sự tham gia): **mỗi khoản nạp chuyển token từ F sang K theo tỷ lệ một đổi một** (`_depositCore` thực thi `safeTransferFrom(msg.sender, address(this), amount)`), và token ở lại trong K cho đến khi người tham gia rút hoặc chủ sở hữu buộc rút vị thế đó (§5.2.6). Theo bản triển khai đã triển khai, giao thức không cho vay, tái thế chấp hay chi tiêu K, và không có slashing: phần thưởng đến từ phát thải của giao thức, không phải từ việc sử dụng vốn đã gửi. K là ký quỹ trơ, tùy thuộc vào các giả định về bản triển khai và nâng cấp được mô tả trong Chương 5 đến Chương 7.
 
 ### 4.3 Chính sách phát thải: giảm dần và tỷ lệ với sự tham gia
 
-Phát thải *không phải* là một vòi cố định. `_sumRewardAcrossPhases` tích lũy phần thưởng theo từng pool là `poolStake × bps × Δt / (10000 × 365 days)` — tức là một **tỷ lệ phần trăm năm hóa của lượng thực sự được stake**, theo lịch trình giảm dần:
+Phát thải *không phải* là một vòi cố định. `_sumRewardAcrossPhases` tích lũy phần thưởng theo từng pool là `poolStake × bps × Δt / (10000 × 365 days)` — tức là một **tỷ lệ phần trăm năm hóa của lượng thực sự được stake**, theo lịch trình giảm dần trong mười năm và sau đó là một tỷ lệ dự phòng:
 
-| Số năm kể từ khi triển khai | Tỷ lệ phát thải hằng năm (trên số dư đã stake) |
-|---|---|
-| 0–2 | 10.00% |
-| 2–4 | 7.50% |
-| 4–6 | 5.00% |
-| 6–8 | 2.50% |
-| 8–10 | 1.25% |
-| 10+ | 3.00% dự phòng (`FALLBACK_EMISSION_BPS`), cho đến khi quản trị sửa đổi qua `addPhase` |
+| Số năm kể từ khi triển khai | Tỷ lệ phần thưởng gộp hằng năm (trên số dư đã stake) | Phần của người stake (88%) |
+|---|---|---|
+| 0–2 | 10.00% | 8.80% |
+| 2–4 | 7.50% | 6.60% |
+| 4–6 | 5.00% | 4.40% |
+| 6–8 | 2.50% | 2.20% |
+| 8–10 | 1.25% | 1.10% |
+| 10+ | 3.00% dự phòng (`FALLBACK_EMISSION_BPS`), cho đến khi chủ sở hữu Timelock bổ sung một giai đoạn qua `addPhase` | 2.64% |
+
+Đây là các tỷ lệ năm hóa, không tính lãi kép, trên số dư đã stake. Người stake nhận 88% phần thưởng gộp đã thực hiện, và phần thưởng đã nhận không được tự động stake lại. Lịch trình đã xác định kết thúc vào ngày 4 tháng 9 năm 2035; từ thời điểm đó, tỷ lệ dự phòng 3% được áp dụng trừ khi một giai đoạn tiếp theo được bổ sung thông qua hàm `addPhase` do Timelock kiểm soát. Theo bản triển khai đã triển khai, OBN không có nguồn cung tối đa cố định.
 
 Hai hệ quả theo sau. Thứ nhất, **phát thải tỷ lệ với K, không phải với S**: token không được stake không tạo ra gì. Thứ hai, vì phần thưởng chỉ được mint tại *các sự kiện nhận thưởng* (nạp, rút, nhận thưởng), phần thưởng chưa nhận chỉ là một bút toán kế toán (`accRewardPerShare × balance − rewardDebt`) — chúng không tồn tại dưới dạng token cho đến khi được thực hiện.
 
@@ -234,7 +238,7 @@ Tại mỗi lần thực hiện, `_mintSlices` chia phần thưởng gộp đang
 
 Lưu ý rằng **không có dòng phát thải nào chảy vào ngân quỹ**: cả hai phần còn lại đều cấp cho các kho do quản trị kiểm soát. Cho đến khi được xử lý hằng năm, cả hai dòng đều nằm trong ký quỹ của kho (G ở §4.2) — bên ngoài lượng lưu hành có thể giao dịch.
 
-Ngoài ra, khoản phân bổ genesis 10% của quỹ từ thiện được triển khai thông qua `charityFundBootstrap`/`depositForWithLock`, stake token *thay mặt cho chính ví của mỗi tổ chức phi lợi nhuận* với `lockedAmount` được đặt bằng khoản nạp — một **khóa vĩnh viễn** (khóa chỉ có thể tăng, không bao giờ giảm). Do đó, các vị thế bootstrap đóng góp vào K mãi mãi, đảm bảo mỗi pool có dòng phần thưởng cơ sở cho tổ chức phi lợi nhuận của mình và không bao giờ có thể bị bán tháo.
+Ngoài ra, khoản phân bổ genesis 10% của quỹ từ thiện được triển khai thông qua `charityFundBootstrap`/`depositForWithLock`, stake token *thay mặt cho chính ví của mỗi tổ chức phi lợi nhuận* với `lockedAmount` được đặt bằng khoản nạp. Tổ chức phi lợi nhuận không thể rút một vị thế bị khóa thông qua đường rút thông thường, và hàm đặt khóa chỉ có thể tăng khóa, không bao giờ giảm. Các đường buộc rút và di chuyển bootstrap của chủ sở hữu vẫn khả dụng (§5.2.6). Do đó, các vị thế bootstrap tạo cho K một nền tảng bền vững, và cho mỗi pool một dòng phần thưởng cơ sở đến tổ chức phi lợi nhuận của mình, chừng nào chúng còn nằm trong ký quỹ; chúng không phải là nguồn cung vĩnh viễn không thể tiếp cận.
 
 ### 4.5 Vòng phản hồi tham gia–khóa
 
@@ -254,11 +258,11 @@ Cơ chế này có một lực đối nghịch. Phát thải mang tính lạm ph
 
 > **dF/dt ≈ e·K·[0.88·(1−r) + 0.10 + 0.02·(1−β)·δ] − dK/dt**
 
-trong đó *e* là tỷ lệ phát thải hiện tại, *r* là tỷ lệ phần thưởng của người stake được stake lại, *β* là tỷ lệ các dòng kho cuối cùng bị đốt trong Giai đoạn 1, và *δ* ≤ 1 là hệ số trễ phản ánh việc hai dòng kho 1% chỉ đi vào lượng lưu hành sau khi chu kỳ hằng năm phân phối chúng (lượng đã đốt không bao giờ đi vào; việc chuyển kỳ hoãn thêm thời điểm đi vào). Lượng lưu hành thu hẹp (dF/dt < 0) bất cứ khi nào **lượng stake mới ròng vượt quá phần phát thải không được stake lại**. Các đặc điểm cấu trúc đẩy theo hướng đó — lịch trình phát thải giảm dần 10% → 1.25% trong khi mức chấp nhận được kỳ vọng sẽ tăng; những người nhận phi lợi nhuận là người bán vì sứ mệnh nhưng dòng vào của họ chỉ bằng 10% phát thải; mặc định đốt loại bỏ vĩnh viễn kho chung; các khóa bootstrap không bao giờ rời đi — nhưng điều kiện này mang tính thực nghiệm, không được bảo đảm. Do đó, tuyên bố được bảo vệ ở đây có giới hạn chính xác: *giao thức được thiết kế để tăng trưởng tham gia thu hẹp lượng lưu hành một cách cơ học và tạo ra các điều kiện hỗ trợ giá token, trong điều kiện các yếu tố khác không đổi; nó không và không thể bảo đảm giá tăng, vốn cũng phụ thuộc vào nhu cầu ngoại sinh.*
+trong đó *e* là tỷ lệ phát thải hiện tại, *r* là tỷ lệ phần thưởng của người stake được stake lại, *β* là tỷ lệ các dòng kho cuối cùng bị đốt trong Giai đoạn 1, và *δ* ≤ 1 là hệ số trễ phản ánh việc hai dòng kho 1% chỉ đi vào lượng lưu hành sau khi chu kỳ hằng năm phân phối chúng (lượng đã đốt không bao giờ đi vào; việc chuyển kỳ hoãn thêm thời điểm đi vào). Lượng lưu hành thu hẹp (dF/dt < 0) bất cứ khi nào **lượng stake mới ròng vượt quá phần phát thải không được stake lại**. Các đặc điểm cấu trúc đẩy theo hướng đó — lịch trình phát thải giảm dần 10% → 1.25% trong khi mức chấp nhận được kỳ vọng sẽ tăng; những người nhận phi lợi nhuận là người bán vì sứ mệnh nhưng dòng vào của họ chỉ bằng 10% phát thải; mặc định đốt loại bỏ vĩnh viễn kho chung; các khóa bootstrap chặn việc rút thông thường các khoản stake hạt giống — nhưng điều kiện này mang tính thực nghiệm, không được bảo đảm. Do đó, tuyên bố được bảo vệ ở đây có giới hạn chính xác: *giao thức được thiết kế để tăng trưởng tham gia thu hẹp lượng lưu hành một cách cơ học và tạo ra các điều kiện hỗ trợ giá token, trong điều kiện các yếu tố khác không đổi; nó không và không thể bảo đảm giá tăng, vốn cũng phụ thuộc vào nhu cầu ngoại sinh.*
 
 ### 4.7 Cho đi không hy sinh, phát biểu lại
 
-Thiết kế kinh tế giải quyết trực tiếp vấn đề của Chương 3. Ngưỡng tham gia không còn là "khoản thặng dư tôi có thể chấp nhận mất" mà là "số vốn tôi sẵn sàng gửi lại." Hộ gia đình không bao giờ có thể quyên góp $500 có thể stake $500, giữ nguyên, rút ra khi khẩn cấp, và trong lúc đó liên tục hướng 10% lợi suất mà khoản stake tạo ra — những đóng góp thực, do giao thức thực thi, được ghi nhận công khai — đến một tổ chức phi lợi nhuận đã được xác minh. Việc cho đi trở thành một *quyết định phân bổ tài sản* thay vì một *sự hy sinh tiêu dùng*. Đó là câu trả lời của thiết kế cho sự sụp đổ tham gia: không phải khuyên nhủ mọi người cho nhiều hơn, mà là loại bỏ lý do cấu trúc khiến họ ngừng cho đi.
+Thiết kế kinh tế giải quyết trực tiếp vấn đề của Chương 3. Ngưỡng tham gia không còn là "khoản thặng dư tôi có thể chấp nhận mất" mà là "số vốn tôi sẵn sàng gửi lại." Hộ gia đình không bao giờ có thể quyên góp $500 thay vào đó có thể đưa $500 vào OBN và stake số đó, giữ quyền yêu cầu đối với các token đã stake, rút chúng ra khi khẩn cấp, và trong lúc đó liên tục hướng 10% lợi suất mà khoản stake tạo ra — những đóng góp thực, do giao thức thực thi, được ghi nhận công khai — đến một tổ chức phi lợi nhuận đã được xác minh. Thứ được rút ra là cùng số lượng token; giá trị thị trường của chúng có thể khác với $500 ban đầu, và việc rút vẫn tùy thuộc vào các điều kiện của hợp đồng và các giả định về bảo mật (Chương 7). Việc cho đi trở thành một *quyết định phân bổ tài sản* thay vì một *sự hy sinh tiêu dùng*. Đó là câu trả lời của thiết kế cho sự sụp đổ tham gia: không phải khuyên nhủ mọi người cho nhiều hơn, mà là loại bỏ lý do cấu trúc khiến họ ngừng cho đi.
 
 ---
 
@@ -286,14 +290,14 @@ Tất cả hợp đồng nhắm đến Solidity ^0.8.28, xây dựng trên OpenZ
 
 Hợp đồng staking là hợp đồng lớn nhất và quan trọng nhất trong hệ thống: đây là minter OBN duy nhất, bên lưu ký toàn bộ vốn gốc đã stake (K ở §4.2) và là oracle quyền biểu quyết cho quản trị. Nó chạy phía sau một proxy UUPS tại một địa chỉ ổn định.
 
-#### 5.2.1 Hằng số — tỷ lệ chia bất biến
+#### 5.2.1 Hằng số — tỷ lệ chia do bản triển khai thực thi
 
 ```solidity
 STAKER_BPS = 8800; CHARITY_BPS = 1000; CHARITY_FUND_BPS = 100; TREASURY_BPS = 100;
 TOTAL_BPS = 10000; FALLBACK_EMISSION_BPS = 300;
 ```
 
-Tỷ lệ chia 88/10/1/1 là `constant` — được biên dịch vào bytecode, không thể thay đổi nếu không có nâng cấp implementation đầy đủ qua timelock. Hai phần 100-bps được mint đến các địa chỉ lưu trong các biến lưu trữ `treasury` và `charityFund`; **trong cấu hình đã triển khai, các biến đó lần lượt giữ `TheOffering` (0xc75B…E341) và `ExtendOliveBranch` (0xE1Bb…6d8B)** — các định danh mang tính lịch sử, và người nhận thực tế của cả hai dòng 1% là hai kho quản trị (§5.3, §5.4). `FALLBACK_EMISSION_BPS` là mức sàn vĩnh viễn 3% được áp dụng sau khi lịch trình giai đoạn đã xác định kết thúc (§4.3).
+Tỷ lệ chia 88/10/1/1 là `constant` — được biên dịch vào bytecode, không thể thay đổi nếu không có nâng cấp implementation đầy đủ qua timelock. Hai phần 100-bps được mint đến các địa chỉ lưu trong các biến lưu trữ `treasury` và `charityFund`; **trong cấu hình đã triển khai, các biến đó lần lượt giữ `TheOffering` (0xc75B…E341) và `ExtendOliveBranch` (0xE1Bb…6d8B)** — các định danh mang tính lịch sử, và người nhận thực tế của cả hai dòng 1% là hai kho quản trị (§5.3, §5.4). `FALLBACK_EMISSION_BPS` là tỷ lệ dự phòng 3% được áp dụng sau khi lịch trình giai đoạn đã xác định kết thúc, cho đến khi một giai đoạn được bổ sung có hiệu lực hoặc một bản nâng cấp được ủy quyền thay đổi quy tắc này (§4.3).
 
 #### 5.2.2 Bố cục lưu trữ
 
@@ -305,7 +309,7 @@ Theo thứ tự slot và có ý nghĩa sống còn với nâng cấp (hợp đ�
 - **Kế toán người dùng:** `userAmount[pid][user]`, `userRewardDebt[pid][user]` — mô hình bộ tích lũy/reward-debt (§5.2.3).
 - **Bộ tích lũy:** `accRewardPerShare[pid]` (tỷ lệ 1e12), `lastRewardTime[pid]`.
 - **Toàn cục:** `globalTotalStaked`.
-- **Khóa:** `lockedAmount[pid][user]` — sổ cái khóa vĩnh viễn (§4.4).
+- **Khóa:** `lockedAmount[pid][user]` — sổ cái khóa bootstrap (§4.4).
 - **Thống kê:** `totalClaimedByUser`, `totalDepositedByUser`, `totalWithdrawnByUser`, tổng nạp/rút/charity đã mint theo từng pool, `uniqueStakersByPool`, `uniqueStakersGlobal`, `activePoolCount[user]`, `stakedSince[user]`, `cumulativeStakeSeconds[user]` (được giữ lại qua các lần hủy stake hoàn toàn — một hồ sơ thâm niên vĩnh viễn).
 - **Vòng đời:** `poolRemoved[pid]` (vô hiệu hóa nạp), `poolFullyRemoved[pid]` (gạch khỏi lá phiếu quản trị — chỉ được đặt bởi `removePool`, không bao giờ bởi `shutdownPool`).
 - **Theo dõi đóng góp:** `charityContributedByUserInPool[pid][user]` và `totalCharityContributedByUser[user]` — tổng đóng góp trọn đời có thể quy cho từng người tham gia, *Bản ghi* on-chain theo Điều VI của Hiến chương.
@@ -330,23 +334,25 @@ Việc chia thành 88/10/1/1 chỉ diễn ra khi thực hiện bên trong `_mint
 
 #### 5.2.5 Bootstrap quỹ từ thiện và việc đóng băng tự stake
 
-`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — chỉ `charityFund` hoặc `charityFundOperator` (một Safe vận hành) mới có thể gọi, chỉ cho chính ví từ thiện của pool, và được định tuyến qua `_enforceCharitySelfStakePolicy`, cho phép **đúng một** khoản nạp bootstrap bị khóa cho mỗi tổ chức từ thiện của pool: ví từ thiện phải có số dư bằng không, bên gọi phải được ủy quyền và khoản nạp phải bị khóa. Mọi hình thức tự stake khác của tổ chức phi lợi nhuận trong pool đều bị từ chối ("charity self-stake disabled"). Lý do: một tổ chức phi lợi nhuận stake vào chính pool của mình sẽ chuyển phần từ thiện 10% trở lại cho chính nó, tạo thành vòng quay gia tăng trọng số quản trị; việc đóng băng giới hạn vị thế của tổ chức phi lợi nhuận trong một khoản bootstrap minh bạch duy nhất, bị khóa vĩnh viễn.
+`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — chỉ `charityFund` hoặc `charityFundOperator` (một Safe vận hành) mới có thể gọi, chỉ cho chính ví từ thiện của pool, và được định tuyến qua `_enforceCharitySelfStakePolicy`, cho phép **đúng một** khoản nạp bootstrap bị khóa cho mỗi tổ chức từ thiện của pool: ví từ thiện phải có số dư bằng không, bên gọi phải được ủy quyền và khoản nạp phải bị khóa. Mọi hình thức tự stake khác của tổ chức phi lợi nhuận trong pool đều bị từ chối ("charity self-stake disabled"). Lý do: một tổ chức phi lợi nhuận stake vào chính pool của mình sẽ chuyển phần từ thiện 10% trở lại cho chính nó, tạo thành vòng quay gia tăng trọng số quản trị; việc đóng băng giới hạn vị thế của tổ chức phi lợi nhuận trong một khoản bootstrap minh bạch duy nhất, bị khóa.
 
-`setLockedAmount(pid, user, amount)` — charityFund hoặc operator (operator chỉ giới hạn cho địa chỉ từ thiện của pool) **chỉ có thể tăng** khóa, không bao giờ giảm, và không bao giờ vượt quá số dư của người dùng. Theo cấu trúc, khóa chỉ đi một chiều.
+`setLockedAmount(pid, user, amount)` — charityFund hoặc operator (operator chỉ giới hạn cho địa chỉ từ thiện của pool) **chỉ có thể tăng** khóa, không bao giờ giảm, và không bao giờ vượt quá số dư của người dùng. Theo đường đặt khóa này, khóa chỉ đi một chiều. Các đường buộc rút và di chuyển bootstrap được ủy quyền riêng (§5.2.6) vẫn có thể kết thúc hoặc di chuyển vị thế bên dưới.
 
 #### 5.2.6 Các hàm quản trị (tất cả đều phía sau `onlyOwner` do timelock sở hữu)
 
 - **`addPool(charityWallet)`** — tạo pool cho một tổ chức phi lợi nhuận; khởi tạo đồng hồ tích lũy của nó.
 - **`shutdownPool(pid)`** — chặn các khoản nạp *mới*; việc nhận thưởng và rút vẫn tiếp tục để người dùng luôn có thể thoát. Các pool đã đóng vẫn đủ điều kiện trên lá phiếu quản trị.
 - **`removePool(pid)`** — chỉ khi `totalStaked == 0`; xóa các khoản charity tích lũy cũ, đặt `poolFullyRemoved` (gạch tổ chức phi lợi nhuận khỏi các lá phiếu tương lai) và trỏ lại ví từ thiện của pool về địa chỉ `treasury` (TheOffering) để mọi khoản mint còn sót không bao giờ bị mắc kẹt tại address(0).
-- **Đóng một pool** — Khi một tổ chức phi lợi nhuận rời đi, pool của tổ chức đó bị đóng: các khoản stake mới bị chặn, trong khi những người đang stake vẫn có thể rút stake và nhận thưởng, và các khoản stake còn lại tiếp tục sinh thưởng theo tỷ lệ chia thông thường 88/10/1/1. Trước khi pool bị xóa, mọi người stake còn lại đều được cưỡng chế thoát: `forceExitUserToSelf` trả từng khoản stake, cùng phần thưởng đang chờ, về ví của chính người stake đó và không thể gửi đi nơi nào khác. Khoản stake hạt giống bị khóa của tổ chức được trả về Quỹ dự trữ hạt giống phi lợi nhuận. Chỉ khi đó, khi không còn gì được stake, pool mới bị xóa.
+- **Đóng một pool** — Khi một tổ chức phi lợi nhuận rời đi, pool của tổ chức đó bị đóng: các khoản stake mới bị chặn, trong khi những người đang stake vẫn có thể rút stake và nhận thưởng, và các khoản stake còn lại tiếp tục sinh thưởng theo tỷ lệ chia thông thường 88/10/1/1. Trước khi pool bị xóa, mọi người stake còn lại đều được cưỡng chế thoát: `forceExitUserToSelf` trả từng khoản stake, cùng phần thưởng đang chờ, về ví của chính người stake đó và không thể gửi đi nơi nào khác. Khoản stake hạt giống bị khóa của tổ chức được dự định trả về Quỹ dự trữ hạt giống phi lợi nhuận. Không có hàm đơn lẻ nào làm việc này: buộc rút khoản hạt giống sẽ trả tiền về ví của chính tổ chức phi lợi nhuận, nên trước tiên chủ sở hữu phải chuyển vị thế hạt giống sang một ví dự trữ bằng `migrateBootstrap` (bên dưới) rồi buộc rút vị thế đó tại ví này. Chỉ khi đó, khi không còn gì được stake, pool mới bị xóa.
 - **`updateCharityWallet(pid, newWallet)`** — luân chuyển ví phi lợi nhuận bị xâm phạm hoặc đã di chuyển.
 - **`migrateBootstrap(pid, old, new)`** — di chuyển toàn bộ vị thế bootstrap (số dư, reward debt, khóa) giữa các địa chỉ phi lợi nhuận một cách nguyên tử, xuyên suốt các checkpoint quyền biểu quyết ở cả hai phía, kèm bằng chứng on-chain rằng phần thưởng đang chờ được bảo toàn trong phạm vi 1 wei (`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). Hợp đồng xác minh rằng `old` là ví từ thiện hiện tại của pool và đang nắm giữ một vị thế; hợp đồng không xác minh rằng vị thế đó là khoản stake hạt giống của một tổ chức phi lợi nhuận. Do đó, khi kết hợp với `updateCharityWallet`, chủ sở hữu có thể di chuyển vị thế của bất kỳ người stake nào trong pool đó. Cả hai hàm tồn tại để một ví phi lợi nhuận bị xâm phạm có thể được thay thế và khoản stake hạt giống của nó được chuyển theo cùng, và cả hai đều chỉ dành cho chủ sở hữu: chúng chỉ có thể được gọi bởi OperatorSafe (2 trên 3) hành động thông qua Timelock 24 giờ, vì vậy mọi thao tác như vậy đều công khai on-chain trong ít nhất một ngày trước khi có thể được thực thi.
-- **`addPhase(start, end, bps)`** — bổ sung các giai đoạn phát thải; phải liên tiếp với giai đoạn cuối. Đây cũng là đòn bẩy của quản trị đối với tỷ lệ dự phòng 3%.
+- **`addPhase(start, end, bps)`** — bổ sung các giai đoạn phát thải; một giai đoạn mới không thể bắt đầu trước khi giai đoạn cuối cùng kết thúc, và hợp đồng không đặt giới hạn trên cho tỷ lệ của nó. Đây là phương tiện của chủ sở hữu Timelock để thay thế tỷ lệ dự phòng 3%.
 - **`forceExitUserToSelf(pid, user, claimRewards)`** — khẩn cấp: trả toàn bộ vốn gốc của người dùng *về chính người dùng đó* (không bao giờ về quản trị viên), tùy chọn thực hiện phần thưởng, bỏ qua khóa. Hàm này không thể tịch thu; chỉ có thể buộc hoàn trả.
 - **`sweep(token, amount)`** — thu hồi các ERC-20 bị gửi nhầm về địa chỉ `treasury`, **loại trừ rõ ràng token staking** ("Cannot sweep staking token") để hàm này không bao giờ có thể chạm vào K.
 - **`migrateV93(newTreasury, newCharityFund, newOperator)`** — hàm kết nối một lần, được thực thi nguyên tử cùng với việc triển khai implementation qua `upgradeToAndCall` thông qua timelock. Nó đặt `treasury` → TheOffering, `charityFund` → ExtendOliveBranch và `charityFundOperator` → Safe vận hành; ghi `upgradeBlock` làm mốc genesis cho các checkpoint quyền biểu quyết; và tự vô hiệu hóa vĩnh viễn (`_migrationExecuted`). Bản nâng cấp V9.3.1 đã thêm `initializeV931(executor)`, một reinitializer một lần riêng biệt, đặt `version` thành "9.3.1" và đặt executor tự động nhận thưởng; sau đó `setAutoClaimExecutor(executor)` có thể thay đổi executor này, và địa chỉ không sẽ tạm dừng tự động hóa.
 - **`upgradeTo(newImpl, data)` / `setVersion`** — lộ trình nâng cấp UUPS tương thích với việc lên lịch qua timelock.
+
+Các hạn chế ở trên mô tả các hàm có thể gọi và các bước kiểm tra ủy quyền của bản triển khai đã triển khai. Chúng không phải là những ràng buộc bất biến đối với mọi bản triển khai có thể có trong tương lai: lộ trình nâng cấp UUPS do Timelock kiểm soát vẫn là một giả định rõ ràng về sự tin cậy trong quản trị.
 
 #### 5.2.7 Quyền biểu quyết có checkpoint
 
@@ -380,6 +386,8 @@ Quản trị: `setApprovedNonprofit(addr, bool)`, `setGovernance(addr)`, `emerge
 ### 5.5 `AnnualGovernanceV2` — quản trị hằng năm (AnnualGovernanceV2.sol)
 
 Mục này mô tả AnnualGovernanceV2, bản triển khai đang hoạt động phía sau proxy AnnualGovernance hiện có kể từ đợt nâng cấp ngày 7 tháng 10 năm 2026 (khối Base 52283807). Các hợp đồng đang hoạt động chưa được bên thứ ba kiểm toán bảo mật; các đợt rà soát trước đây của chính nhóm trong `governance-operations` mô tả các phiên bản trước, không phải bản triển khai đang hoạt động.
+
+**Tình trạng triển khai và vận hành.** Các hợp đồng quản trị hằng năm đã được triển khai, nhưng tính đến ngày 11 tháng 12 năm 2026, chưa có chu kỳ hằng năm nào được tiến hành. Chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027. Ngày đó là một kế hoạch vận hành, không phải thời điểm bắt đầu do hợp đồng thực thi: OperatorSafe, với vai trò `voteAdmin`, phải khởi động chu kỳ một cách rõ ràng.
 
 #### 5.5.1 Cộng đồng quyết định điều gì
 
@@ -443,9 +451,11 @@ Giai đoạn 2 chọn tổng có trọng số cao nhất, khi hòa thì giải q
 | Bên tham gia | Thẩm quyền trong thiết kế hiện tại |
 |---|---|
 | Cử tri đủ điều kiện đã đăng ký | Quyết định hai kết quả phân bổ hằng năm bằng trọng số snapshot |
-| Safe voteAdmin | Khởi động chu kỳ; không thể thay lá phiếu bằng danh sách tự chọn hoặc ghi đè kết quả kiểm phiếu qua hàm khởi động |
+| OperatorSafe với vai trò `voteAdmin` | Trực tiếp khởi động chu kỳ; không thể thay lá phiếu bằng danh sách tự chọn hoặc ghi đè kết quả kiểm phiếu qua hàm khởi động |
+| OperatorSafe với vai trò `charityFundOperator` | Trực tiếp thực hiện các khoản stake bootstrap cho tổ chức phi lợi nhuận |
+| OperatorSafe với vai trò proposer, executor và canceller của Timelock | Lên lịch các thao tác, thực thi chúng khi đã sẵn sàng và hủy các thao tác đã lên lịch; đồng thời quản lý các vai trò của Timelock |
 | Bất kỳ bên gọi nào | Chuẩn bị các lô lá phiếu xác định và thực thi kết quả khi đủ điều kiện |
-| Chủ sở hữu Timelock | Thay đổi voteAdmin, quản lý cấu hình phi lợi nhuận và quản trị kho, hủy trước khi tất toán Giai đoạn 1 và cho phép các nâng cấp được phép |
+| Timelock với tư cách chủ sở hữu hợp đồng | Thông qua các thao tác đã lên lịch: thay đổi voteAdmin, quản lý cấu hình phi lợi nhuận và quản trị kho, hủy trước khi tất toán Giai đoạn 1 và cho phép các nâng cấp được phép |
 
 Cử tri hằng năm không có được quyền quản trị của Timelock. Governance và Assembly chặn nâng cấp của chính chúng trong các chu kỳ đang hoạt động, nhưng các phụ thuộc staking, token và kho vẫn giữ các giả định tin cậy quản trị của chúng. Không thể hủy chu kỳ qua `cancelCycle` sau khi Giai đoạn 1 thực thi; hạn chế này không loại bỏ quyền khẩn cấp của kho hoặc đảm bảo tất toán không gián đoạn.
 
@@ -465,7 +475,13 @@ Các tham chiếu triển khai là proxy AnnualGovernance `0x1135d5fEA8098b09b4E
 
 ### 5.6 `OBNTimeLock` — độ trễ hiến định (OBNTimeLock.sol)
 
-Một lớp con tối giản của `TimelockController(minDelay, proposers, executors, admin)` từ OpenZeppelin, được triển khai với độ trễ tối thiểu 24 giờ. Nó sở hữu mọi hợp đồng có thể nâng cấp (token, staking, governance, lens và Assembly) và giữ vai trò `timelockOwner` trong cả hai kho. Sự ngắn gọn chính là điểm mấu chốt: toàn bộ sự phức tạp nằm trong bản triển khai OZ đã được kiểm chứng qua thực chiến, và các hành động do chủ sở hữu kiểm soát được liệt kê ở đây — nâng cấp, quản trị pool, thay đổi danh sách trắng, kết nối quản trị, thu hồi khẩn cấp — phải được lên lịch công khai và trải qua trọn một ngày giám sát trước khi thực thi. Khởi động chu kỳ là một quyền voteAdmin riêng; chuẩn bị và tất toán không cần cấp phép. Những hành động đó không yêu cầu một thao tác Timelock 24 giờ mới.
+Một lớp con tối giản của `TimelockController(minDelay, proposers, executors, admin)` từ OpenZeppelin, được triển khai với độ trễ tối thiểu 24 giờ. Nó sở hữu mọi hợp đồng có thể nâng cấp (token, staking, governance, lens và Assembly) và giữ vai trò `timelockOwner` trong cả hai kho. Sự ngắn gọn chính là điểm mấu chốt: toàn bộ sự phức tạp nằm trong bản triển khai OZ đã được kiểm chứng qua thực chiến, và các hành động do chủ sở hữu kiểm soát được liệt kê ở đây — nâng cấp, quản trị pool, thay đổi danh sách trắng, kết nối quản trị, thu hồi khẩn cấp — phải được lên lịch công khai và trải qua trọn một ngày giám sát trước khi thực thi.
+
+Theo cấu hình vai trò được xác minh on-chain vào ngày 10 tháng 12 năm 2026, OperatorSafe 2-of-3 nắm giữ các vai trò proposer, executor và canceller. Vai trò executor trước đây mở cho bất kỳ bên gọi nào (được cấp cho `address(0)`) đã bị thu hồi vào ngày đó, nên chỉ OperatorSafe mới có thể thực thi một thao tác đã sẵn sàng (Hồ sơ executor của Timelock, ngày 10 tháng 12 năm 2026; xem Nguồn của giao thức).
+
+OperatorSafe cũng nắm giữ thẩm quyền vận hành trực tiếp không cần thao tác Timelock mới: stake bootstrap cho tổ chức phi lợi nhuận với vai trò `charityFundOperator`, khởi động các chu kỳ hằng năm với vai trò `voteAdmin`, và quản lý các vai trò của Timelock. Vì Safe và bản thân Timelock có thể thay đổi các vai trò đó, việc chỉ Safe được thực thi là một biện pháp kiểm soát quản trị hiện tại, không phải một hạn chế bất biến.
+
+Việc chuẩn bị lá phiếu và tất toán hằng năm tách biệt với việc thực thi của Timelock: bất kỳ bên gọi nào cũng có thể gọi các hàm `AnnualGovernanceV2` liên quan khi các điều kiện do hợp đồng xác định đã được đáp ứng. Việc giới hạn executor của Timelock không giới hạn đường không cần cấp phép đó, và cũng không chuyển thẩm quyền nâng cấp giao thức cho các cử tri hằng năm.
 
 ### 5.7 `TeamVesting` — người nội bộ được gắn kết (TeamVesting.sol)
 
@@ -488,11 +504,13 @@ Một hợp đồng **chỉ xem thuần túy**, có thể nâng cấp UUPS, do t
 
 ```mermaid
 flowchart TD
-    Safe[OperatorSafe] -->|"quản trị theo lịch"| TL["OBNTimeLock: độ trễ 24 giờ"]
-    Safe -->|"bắt đầu chu kỳ với vai trò voteAdmin"| Gov[AnnualGovernanceV2]
+    Safe["OperatorSafe: 2-of-3"] -->|"lên lịch và thực thi sau độ trễ"| TL["OBNTimeLock: độ trễ tối thiểu 24 giờ"]
+    Safe -->|"trực tiếp quản lý các vai trò Timelock"| TL
+    Safe -->|"trực tiếp bắt đầu chu kỳ với vai trò voteAdmin"| Gov[AnnualGovernanceV2]
     TL -->|"sở hữu"| Gov
     TL -->|"sở hữu"| Assembly[OliveAssembly]
     TL -->|"sở hữu"| Staking[OBNStakingPools]
+    Safe -->|"trực tiếp stake bootstrap với vai trò charityFundOperator"| Staking
     TL -->|"sở hữu"| Token[OBNToken]
     TL -->|"sở hữu"| Lens[OBNStakingLens]
     TL -->|"quản trị"| Offering[TheOffering]
@@ -516,6 +534,8 @@ flowchart TD
     Lens -->|"truy vấn phân tích"| Staking
 ```
 
+*Độ trễ 24 giờ áp dụng cho các thao tác Timelock đã lên lịch, mà theo cấu hình được xác minh vào ngày 10 tháng 12 năm 2026 chỉ OperatorSafe mới có thể thực thi. Các vai trò trực tiếp của Safe và việc chuẩn bị cùng tất toán lá phiếu hằng năm không cần cấp phép là những đường ủy quyền riêng biệt. Cử tri hằng năm quyết định hai khoản phân bổ phần thưởng chung; họ không cho phép các nâng cấp giao thức.*
+
 ---
 
 ## Chương 6 — Kiến trúc bảo mật và thiết kế thể chế
@@ -526,13 +546,13 @@ flowchart TD
 - **Bảo vệ reentrancy** trên mọi đường người dùng thay đổi trạng thái trong staking và mint NFT.
 - **SafeERC20** cho mọi chuyển động token; `Math.mulDiv` cho mọi phép tính tỷ lệ (tích trung gian đầy đủ độ rộng, không có điểm gãy về tràn số hay độ chính xác).
 - **Tối thiểu hóa lưu ký:** phần thưởng được mint trực tiếp đến người nhận cuối cùng; hợp đồng staking chỉ giữ vốn gốc, và `sweep` của quản trị viên rõ ràng không thể chạm vào token staking.
-- **Cơ chế một chiều:** minter token chỉ đặt một lần; khóa chỉ tăng; `migrateV93` tự vô hiệu hóa; số lượng loại bị đóng băng; commit–reveal chỉ dùng một lần.
+- **Cơ chế một chiều:** minter token chỉ đặt một lần; khóa chỉ tăng qua đường đặt khóa; `migrateV93` tự vô hiệu hóa; số lượng loại bị đóng băng; commit–reveal chỉ dùng một lần.
 - **Bỏ phiếu theo snapshot trước khi bắt đầu** (khối − 1) cùng với stake có checkpoint và đăng ký NFT ngăn các thay đổi điều kiện trong cùng khối được tính; mỗi ví bỏ tối đa một phiếu có trọng số cho mỗi giai đoạn, với các sự kiện được ghi lại. Điều này không thiết lập danh tính người duy nhất hoặc ngăn mọi hình thức vay mượn qua snapshot.
 - **Kỷ luật nâng cấp:** UUPS với `_disableInitializers()` trong mọi constructor; bản đồ lưu trữ được ghi lại và kế toán gap; lệnh cấm on-chain đối với việc nâng cấp governance hoặc OliveAssembly giữa chu kỳ.
 
 ### 6.2 Phòng thủ thể chế
 
-Hiến chương đóng vai trò hiến pháp của hệ thống, và các hợp đồng hiện thực hóa các điều khoản của nó gần như từng khoản: sự đồng ý và khả năng thu hồi (`withdraw` không phạt), tính tách biệt giữa quyền sở hữu và quyền định hướng lợi suất (chính staking), trách nhiệm giải trình của người nhận (danh sách trắng và xác thực lá phiếu), quản trị kho chung (chu kỳ hai giai đoạn với mặc định giảm phát) và khả năng xác minh (bề mặt sự kiện và thống kê, bao gồm theo dõi đóng góp trọn đời theo từng người dùng). Thẩm quyền được cố ý phân tán: timelock có thể quản trị nhưng không thể tịch thu (`forceExitUserToSelf` trả cho *người dùng*); quản trị viên bỏ phiếu có thể khởi động chu kỳ nhưng không thể quyết định chúng; quản trị có thể di chuyển kho chung nhưng chỉ dọc theo hai đường đã được cho phép trước; và một khi Giai đoạn 1 thực thi, không ai — kể cả timelock — có thể hủy chu kỳ qua `cancelCycle`. Quyền khẩn cấp của kho và các nâng cấp phụ thuộc vẫn là những giả định tin cậy riêng biệt, như được trình bày chi tiết trong §5.5.5.
+Hiến chương đóng vai trò hiến pháp của hệ thống, và các hợp đồng hiện thực hóa các điều khoản của nó gần như từng khoản: sự đồng ý và khả năng thu hồi (`withdraw` không phạt), tính tách biệt giữa quyền sở hữu và quyền định hướng lợi suất (chính staking), trách nhiệm giải trình của người nhận (danh sách trắng và xác thực lá phiếu), quản trị kho chung (chu kỳ hai giai đoạn với mặc định giảm phát) và khả năng xác minh (bề mặt sự kiện và thống kê, bao gồm theo dõi đóng góp trọn đời theo từng người dùng). Thẩm quyền được cố ý phân tán. Theo bản triển khai staking đã triển khai, hàm buộc rút của chủ sở hữu trả cho *người dùng* và hàm thu hồi token loại trừ token staking; đường thay thế ví (`updateCharityWallet` cùng với `migrateBootstrap`, §5.2.6) có thể di chuyển một vị thế trong một pool, và đường này cũng phải trải qua độ trễ công khai 24 giờ. OperatorSafe lên lịch và thực thi các thao tác có độ trễ của chủ sở hữu và tách biệt nắm giữ các vai trò vận hành trực tiếp của mình (§5.6). Quản trị viên bỏ phiếu có thể khởi động chu kỳ nhưng không thể quyết định chúng; quản trị có thể di chuyển kho chung nhưng chỉ dọc theo hai đường đã được cho phép trước; bất kỳ bên gọi nào cũng có thể tất toán một giai đoạn khi các điều kiện của nó được đáp ứng; và một khi Giai đoạn 1 thực thi, không ai — kể cả timelock — có thể hủy chu kỳ qua `cancelCycle`. Đây là các biện pháp bảo vệ của bản triển khai hiện tại, không phải sự loại bỏ sự tin cậy trong quản trị: các nâng cấp được ủy quyền, việc quản lý vai trò của Timelock và quyền khẩn cấp của kho vẫn là một phần trong các giả định bảo mật của giao thức (§5.5.5, Chương 7).
 
 ---
 
@@ -544,6 +564,8 @@ Hiến chương đóng vai trò hiến pháp của hệ thống, và các hợp 
 4. **Tập trung hóa danh sách trắng.** Việc xác minh tổ chức phi lợi nhuận hiện đi qua chủ sở hữu timelock. Điều IV của Hiến chương đòi hỏi khả năng xác minh *độc lập*; một sổ đăng ký chứng thực phi tập trung (xem các CDR về sổ đăng ký lợi ích công chuẩn của dự án) là phương án kế thừa dự kiến.
 5. **Khái quát hóa thực nghiệm.** Dữ liệu tham gia chủ yếu của Hoa Kỳ; lý thuyết ngưỡng hy sinh cần được kiểm định với các bảng dữ liệu về tham gia cho đi ở những nền kinh tế khác, và cuối cùng với dữ liệu nhóm on-chain của chính OBN — giao thức, trong số nhiều điều khác, là một thử nghiệm tự nhiên về việc liệu loại bỏ mất mát vốn gốc có làm tăng sự tham gia hay không.
 6. **Tư thế pháp lý.** Phân tích trong Chương 4 mang tính kinh tế, không phải một ý kiến về luật chứng khoán; việc phân phối và tiếp thị token phải được đánh giá theo luật áp dụng một cách độc lập với luận văn này.
+7. **Rủi ro hợp đồng thông minh và quản trị.** Cho đi không hy sinh có nghĩa là vốn gốc đã gửi không phải là nguồn dự định của khoản đóng góp từ thiện; nó không có nghĩa là staking không có rủi ro. Người tham gia vẫn chịu rủi ro từ lỗi triển khai, lỗ hổng bảo mật, các nâng cấp hợp đồng được ủy quyền, việc khóa quản trị bị xâm phạm, các thay đổi trong cấu hình kiểm soát truy cập và rủi ro giá thị trường. Các hợp đồng đang hoạt động chưa được bên thứ ba kiểm toán bảo mật (§5.5). Độ trễ của Timelock và yêu cầu đa chữ ký giảm thiểu một số rủi ro quản trị; chúng không loại bỏ được các rủi ro đó.
+8. **Lịch sử vận hành quản trị.** Cơ chế quản trị hằng năm đã được triển khai, nhưng tính đến ngày 11 tháng 12 năm 2026 chưa có chu kỳ hằng năm nào được tiến hành; chu kỳ đầu tiên dự kiến vào ngày 9 tháng 9 năm 2027. Hiệu quả thực tế của nó — mức độ tham gia, chuẩn bị lá phiếu, tính liên tục của việc tất toán và hành vi phân bổ của cộng đồng — vẫn cần được đánh giá trong quá trình vận hành thực tế.
 
 ---
 
@@ -553,7 +575,7 @@ Tiền luôn là một công nghệ thực thi; câu hỏi của mỗi thời đ
 
 Sự thu gọn đó đến đúng vào thời điểm lịch sử cần nó. Dữ liệu không hề mơ hồ: sự tham gia cho đi của người Mỹ đã giảm từ hai phần ba số hộ gia đình xuống dưới một nửa trong một thế hệ, số nhà tài trợ giảm mỗi năm trong khi số tiền kỷ lục tập trung vào ngày càng ít bàn tay, và nhà tài trợ nhỏ — xương sống công dân của khu vực này — là nhóm biến mất nhanh nhất. Nguyên nhân được bảo vệ ở đây mang tính cấu trúc: việc cho đi luôn đòi hỏi hy sinh vốn gốc, và nhóm dân số đủ khả năng chịu sự hy sinh đó đã thu hẹp.
 
-Olive Branch Network trả lời bằng một cơ chế thay vì một lời khuyên nhủ. Người tham gia stake và giữ vốn của mình; giao thức mint phát thải giảm dần, tỷ lệ với sự tham gia và chia không thể đảo ngược mỗi phần thưởng đã thực hiện theo 88/10/1/1 giữa người stake, tổ chức phi lợi nhuận được chọn và hai kho quản trị; kho chung bị đốt theo mặc định trừ khi cộng đồng chủ động bỏ phiếu biến nó thành quà tặng; và mỗi người tham gia bổ sung thắt chặt lượng lưu hành bằng cách chuyển vốn gốc vào ký quỹ trơ — nên hành động tham gia đồng thời là hành động cho đi và hành động thu hẹp nguồn cung. Các hợp đồng được đặc tả trong Chương 5 hiện thực hóa điều này bằng một kiến trúc bảo mật có chủ đề là *cơ chế một chiều*: minter đặt một lần, khóa chỉ tăng, phiếu bầu không thể hủy sau khi thực thi và quản trị viên có thể trả tiền cho người dùng nhưng không bao giờ lấy đi.
+Olive Branch Network trả lời bằng một cơ chế thay vì một lời khuyên nhủ. Người tham gia stake mà không phải từ bỏ vốn gốc làm nguồn của một khoản quyên góp; giao thức đã triển khai mint phát thải tỷ lệ với sự tham gia theo lịch trình giảm dần trong mười năm rồi chuyển về mức dự phòng 3%, và chia mỗi phần thưởng đã thực hiện theo 88/10/1/1 giữa người stake, tổ chức phi lợi nhuận được chọn và hai kho quản trị; kho chung bị đốt theo mặc định trừ khi các cử tri đủ điều kiện chủ động bỏ phiếu biến nó thành quà tặng; và mỗi khoản nạp bổ sung từ lượng lưu hành chuyển vốn gốc vào ký quỹ hợp đồng — nên hành động tham gia đồng thời là hành động cho đi và hành động thu hẹp nguồn cung, tùy thuộc vào động lực phát thải và rút được hình thức hóa trong Chương 4. Các hợp đồng được đặc tả trong Chương 5 hiện thực hóa điều này thông qua các hàm quản trị bị ràng buộc, các chuyển đổi trạng thái có thể quan sát công khai, quản trị có checkpoint, ủy quyền đa chữ ký và các nâng cấp có độ trễ. Các biện pháp bảo vệ này giảm sự kiểm soát tùy ý; chúng không loại bỏ các giả định về bảo mật và quản trị vốn có trong một giao thức có thể nâng cấp.
 
 Tuyên bố sâu sắc nhất của luận văn này cũng là tuyên bố đơn giản nhất: lòng rộng lượng không nên đòi hỏi sự hy sinh, và lần đầu tiên trong lịch sử tiền tệ, nó không cần phải như vậy.
 
@@ -611,7 +633,9 @@ Tuyên bố sâu sắc nhất của luận văn này cũng là tuyên bố đơn
 - Sách trắng OBN — [WHITEPAPER.md](WHITEPAPER.vi.md)
 - Các hợp đồng cốt lõi — [`obn-project/contracts/`](../obn-project/contracts/): `OBNToken.sol`, `StakingPoolsV931.sol`, `MonthlyAutoClaimUpgradeable.sol`, `TheOffering.sol`, `ExtendOliveBranch.sol`, `AnnualGovernanceV2.sol`, `OliveAssembly.sol`, `OBNTimeLock.sol`, `TeamVesting.sol`, `OliveNFT.sol`, `OBNStakingLens.sol`
 - Hiến chương OBN v0.1 và *The Philosophy of Olive Branch Network* — các tài liệu quản trị của giao thức
+- Hồ sơ executor của Timelock (ngày 10 tháng 12 năm 2026) — thực thi tại khối Base 68654276 và kiểm tra trạng thái đã hoàn tất (finalized) tại khối 68667967: [`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`](../governance-operations/2026-12-10-timelock-executor-safe-only-record.json)
+- Sổ tay vận hành executor của Timelock — [`governance-operations/runbooks/timelock_executor_runbook.md`](../governance-operations/runbooks/timelock_executor_runbook.md)
 
 ---
 
-*Ban đầu được soạn vào tháng 7 năm 2026. Các phần về quản trị được sửa đổi ngày 14 tháng 10 năm 2026 dựa trên mã nguồn AnnualGovernanceV2 và OliveAssembly cùng hồ sơ kho mã nguồn về đợt kích hoạt ngày 7 tháng 10 (khối Base 52283807, chain ID 8453). Bản sửa đổi này ghi lại hành vi của hợp đồng, không phải trạng thái hiện tại của một chu kỳ bỏ phiếu cụ thể.*
+*Ban đầu được soạn vào tháng 7 năm 2026. Các phần về quản trị được sửa đổi ngày 14 tháng 10 năm 2026 dựa trên mã nguồn AnnualGovernanceV2 và OliveAssembly cùng hồ sơ kho mã nguồn về đợt kích hoạt ngày 7 tháng 10 (khối Base 52283807, chain ID 8453). Bản sửa đổi này ghi lại hành vi của hợp đồng, không phải trạng thái hiện tại của một chu kỳ bỏ phiếu cụ thể. Bản sửa đổi về độ chính xác kỹ thuật ngày 11 tháng 12 năm 2026: cách diễn đạt về rủi ro đối với vốn gốc, khả năng nâng cấp, cấu hình chỉ Safe được thực thi Timelock và tình trạng vận hành của quản trị.*

@@ -24,9 +24,9 @@ OBN 引入了一个贡献层,质押活动会在其中产生与用户所支持事
 
 **核心理念:** OBN 围绕 **Proof-of-Contribution** 构建:在这种模式下,用户不仅通过质押资本来证明参与,还通过持续帮助将价值输送给现实世界的公益事业来证明参与。每一次质押、领取和公益奖励流都会成为链上贡献层的一部分。
 
-**机制:** 用户将 OBN 质押到各公益组织专属的资金池。释放分配比例已硬编码:88% 归质押者,10% 直接归公益组织,1% 归 ExtendOliveBranch(年度公益分配),1% 归 TheOffering(年度销毁或捐赠投票)。
+**机制:** 用户将 OBN 质押到各公益组织专属的资金池。释放分配比例固定于已部署的质押合约中:88% 归质押者,10% 直接归公益组织,1% 归 ExtendOliveBranch(年度公益分配),1% 归 TheOffering(年度销毁或捐赠投票)。
 
-**设计保证:**
+**已部署合约的设计特性:**
 
 - 合约层面固定的四方分配(88/10/1/1)
 - 在任一时刻,所有资金池的每枚代币 APR 相同(资金池 APR 按设计趋于一致)
@@ -36,6 +36,8 @@ OBN 引入了一个贡献层,质押活动会在其中产生与用户所支持事
 - 单一铸造者:在 setMinterOnce 之后,只有质押合约可以铸造 OBN
 - 基于时间戳的释放阶段,采用 10 年递减计划,之后采用 3% 的后备奖励率
 - 公益组织自质押防护、资金池生命周期管理、原子化引导迁移、紧急强制退出控制
+
+这些特性描述的是已部署状态下的合约。Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 均可升级,因此经授权的升级可能改变这些特性。质押存在风险;第 8.4 节列出了相关风险和信任假设。
 
 **治理与可升级性:** Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 均为 Timelock 拥有的 UUPS 代理。AnnualGovernanceV2 自 2026 年 10 月 7 日起上线:NFT 注册和快照质押量决定年度分配的平方根投票权。更广泛的 DAO 控制仍是未来的治理步骤。尚未运行过任何年度周期;首个周期计划于 2027 年 9 月 9 日开始。
 
@@ -113,18 +115,18 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 - `setMinterOnce(address minterAddr)` 设置唯一一个铸造者(质押合约),且只能调用一次
 - 调用 `setMinterOnce` 后,除非升级合约,否则无法更改铸造者
 - 只有铸造者可以调用 `mint(to, amount)` 来分发质押奖励
-- 这一硬编码约束消除了临时增发风险,并确保代币供应可预测
+- 在这一约束下,新的 OBN 只会作为质押奖励被创造。OBN 没有最大供应量:供应量随质押奖励增长,且只有在代币被销毁时才会减少
 
-**升级门控:** `_authorizeUpgrade` 限于所有者的 UUPS(引导阶段后将由 DAO 控制)。
+**升级门控:** `_authorizeUpgrade` 限于所有者的 UUPS,该所有者即 Timelock。DAO 控制是未来的步骤。
 
-**投票委托:** 用户可通过 `delegate(delegatee)` 指定其投票权(ERC20Votes 模式)。
+**投票委托:** 用户可通过 `delegate(delegatee)` 指定其代币投票权(ERC20Votes 模式)。年度投票不使用这种委托;年度投票的投票权来自已质押的 OBN 和 NFT 注册(第 3.6 节)。
 
 **为什么采用这种结构?**
-一次性分配消除了初始供应量的歧义。唯一的铸造者消除了临时增发风险。ERC20Votes 使代币与 DAO 控制相匹配,并支持未来的治理。可销毁性为未来的集成提供了自愿的消耗机制。Permit 支持(EIP-2612)通过省去单独的授权交易来改善用户体验。
+一次性分配消除了初始供应量的歧义。唯一的铸造者将发行限制为质押奖励。ERC20Votes 使代币为未来基于代币的治理做好准备。可销毁性为未来的集成提供了自愿的消耗机制。Permit 支持(EIP-2612)通过省去单独的授权交易来改善用户体验。
 
 ### 3.2 OBNStakingPools(时间戳阶段、按资金池核算、UUPS)
 
-**硬编码的奖励分配(BPS):**
+**奖励分配(已部署实现中的常量,BPS):**
 
 - STAKER_BPS = 8_800 → 88% 归用户
 - CHARITY_BPS = 1_000 → 10% 归慈善钱包(直接,按操作)
@@ -140,9 +142,9 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 - 第 4–6 年:5.00% 奖励率(质押者获得 4.40%)
 - 第 6–8 年:2.50% 奖励率(质押者获得 2.20%)
 - 第 8–10 年:1.25% 奖励率(质押者获得 1.10%)
-- 第 10 年之后:3.00% 后备奖励率(质押者获得 2.64%),直至添加新阶段
+- 第 10 年之后(自 2035 年 9 月 4 日起):3.00% 后备奖励率(质押者获得 2.64%),直至添加新阶段
 
-奖励率是质押金额的年化百分比,按分配前计算,且不含复利。Timelock 所有者可以连续追加未来阶段;之前的阶段保持不可变。
+奖励率是质押金额的年化百分比,按分配前计算,且不含复利。Timelock 所有者可以通过 `addPhase` 追加未来阶段。新阶段不能在上一个阶段结束之前开始,因此前十年无法通过这种方式更改;合约未对新阶段的奖励率设定上限,并且如果新阶段的开始时间晚于上一个阶段的结束时间,其间的空档期不会产生奖励。现有阶段若不升级合约则无法修改。
 
 **各资金池 APR 相同:** 根据构造,每枚代币的 APR 仅取决于当前有效阶段,与你选择哪个资金池无关。
 
@@ -173,8 +175,8 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 **慈善机制:**
 
 - 奖励的 10% 按每次用户操作(领取、存入、提取)直接铸造到该资金池的 charityWallet
-- 1% 持续累积到 ExtendOliveBranch;社区每个周期投票决定由哪个经批准的公益组织接收该周期的固定分配额
-- 1% 持续累积到 TheOffering;社区每个周期投票决定销毁周期开始时确定的分配额或将其捐赠给 ExtendOliveBranch
+- 1% 在同一操作中铸造到 ExtendOliveBranch;社区每个周期投票决定由哪个经批准的公益组织接收该周期的固定分配额
+- 1% 在同一操作中铸造到 TheOffering;社区每个周期投票决定销毁周期开始时确定的分配额或将其捐赠给 ExtendOliveBranch
 - 没有全局 TVL 缓冲;分配按操作进行,以实现原子执行
 
 #### 3.2.2 资金池生命周期管理
@@ -189,17 +191,17 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 - `removePool(pid)` — 资金池完全为空(totalStaked == 0)后软删除
 - 不重新索引 PID;向后兼容
-- **金库安全:** 如果移除前累积了遗留 charity,则转入资金池的 charityWallet;如果钱包为零地址,则转向 treasury
-- 防止用户在移除后领取时损失奖励
+- **金库安全:** 如果移除前累积了遗留 charity,则转入资金池的 charityWallet;随后移除操作会将资金池的 charityWallet 指向 treasury 地址(TheOffering)
+- 防止此后为已移除资金池铸造的数额滞留
 
 #### 3.2.3 公益组织自质押防护
 
-**政策:** 公益组织只能接收恰好一笔永久锁定的引导存款。所有其他自质押均被阻止。
+**政策:** 公益组织只能接收恰好一笔锁定的引导存款。所有其他自质押均被阻止。
 
 **执行:** `_enforceCharitySelfStakePolicy` 函数检查:
 
 - 受益人是否为该资金池的慈善钱包?
-- 如果是,这笔存款是否来自 charityFund,且已锁定,且其当前余额为零?
+- 如果是,调用者是否为 `charityFund` 或 `charityFundOperator`,且这笔存款已锁定,且其当前余额为零?
 - 如果全部为真,则允许(首次引导)。否则拒绝。
 
 **理由:** 防止公益组织意外或恶意自质押,这可能破坏资金池奖励动态或引发攻击。
@@ -225,6 +227,8 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 **目的:** 实现公益组织头寸的无缝转移(例如地址泄露、钱包轮换),且不会损失或滞留奖励。
 
+**检查的局限:** 合约会验证 `oldNonprofit` 是该资金池当前的慈善钱包且持有头寸,但不会验证该头寸是否为公益组织的种子。结合 `updateCharityWallet`(第 3.2.6 节),所有者因此可以将该资金池中任何质押者的头寸转移到另一个地址。这两个函数都仅限所有者调用:只能由 OperatorSafe(2-of-3)通过 24 小时 Timelock 调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
+
 #### 3.2.5 紧急强制退出
 
 **函数:** `forceExitUserToSelf(pid, user, claimRewards)`(仅所有者,nonReentrant)
@@ -233,10 +237,10 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 - 无视锁定,强制用户退出资金池
 - 立即将本金退还给用户
-- 可选择将待领奖励铸造给用户
+- 可选择将待领奖励铸造给用户;若不选择该选项,用户的待领奖励将被放弃
 - 清除锁定、奖励债务和活跃质押者计数器
 
-**用例:** 在用户需要恢复资金的资金池移除场景中的紧急治理控制;在资金池关闭后使用。
+**用例:** 在用户需要恢复资金的资金池移除场景中仅限所有者的紧急控制;在资金池关闭后使用。
 
 #### 3.2.6 慈善钱包更新
 
@@ -248,14 +252,15 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 #### 3.2.7 锁定管理
 
-**函数:** `setLockedAmount(pid, user, amount)`(仅 charityFund)
+**函数:** `setLockedAmount(pid, user, amount)`(`charityFund` 或 `charityFundOperator`;operator 只能锁定该资金池自身的慈善钱包)
 
 **规则:**
 
-- 只能增加或保持不变;绝不能减少
+- 通过此函数,锁定只能增加或保持不变;绝不能减少
 - 不能超过用户余额
 - 余额降至锁定数额以下时,锁定自动缩减
 - 仅用于引导存款
+- 锁定只能通过所有者操作结束:强制退出(第 3.2.5 节)会解除锁定,引导迁移(第 3.2.4 节)会将其转移到新地址
 
 **可观测性:**
 
@@ -291,7 +296,7 @@ TheOffering 是协议的年度销毁或捐赠金库。质押合约将 1% 的 tre
 
 **访问控制:** `timelockOwner`(Timelock)控制包括 `emergencySweep` 在内的管理功能。`governance`(AnnualGovernance)是唯一有权调用 `burn()` 或 `sendToExtend()` 的地址。`governance` 地址初始化为 `address(0)`,并通过 Timelock 使用 `setGovernance()` 连接到 AnnualGovernance。
 
-**不可升级:** TheOffering 作为无代理的标准合约部署。构造函数参数(`obn` 代币地址、`timelockOwner`)不可变。如需替换,Timelock 必须部署新合约并在质押代理上调用 `setTreasury(newAddress)` 以重新定向释放。
+**不可升级:** TheOffering 作为无代理的标准合约部署。构造函数参数(`obn` 代币地址、`extendOliveBranch`、`timelockOwner`)不可变。如需替换,必须部署新的金库并升级质押合约以重新定向释放:已部署的质押实现中没有任何更改其 `treasury` 地址的函数。
 
 ### 3.5 ExtendOliveBranch(不可升级)
 
@@ -303,7 +308,9 @@ ExtendOliveBranch 是协议的年度公益分配金库。质押合约将 1% 的 
 
 **分配:** `distributeFromGovernance(to, amount)` 只能由 `governance` 地址调用。金库不会在此路径上重复白名单检查:AnnualGovernanceV2 在准备选票批次时验证每个接收方,并且只向被选中的选票成员付款。
 
-**不可升级:** 与 TheOffering 相同的不可变性保证。构造函数参数(`obn`、`timelockOwner`)不可变。
+**Timelock 权力:** 除治理路径外,Timelock 还可以通过 `distribute` 直接向经批准的公益组织付款(强制执行白名单),并可以通过 `emergencySweep` 转移金库的全部余额。两者都是需排期的 Timelock 操作,在可以执行之前至少公开 24 小时。
+
+**不可升级:** 与 TheOffering 一样,以无代理方式部署。构造函数参数(`obn`、`timelockOwner`)不可变,重新定向 `charityFund` 释放份额同样需要升级质押合约。
 
 ### 3.6 AnnualGovernanceV2(上线实现;现有 UUPS 代理)
 
@@ -346,9 +353,9 @@ OBNStakingLens 是专用的只读分析合约。它是前端、仪表板和链�
 - `getPoolStats(pid)` — 每个资金池的统计数据:慈善钱包、质押数额、质押者数量、累积器状态
 - `getUserPoolView(pid, user)` — 用户专属质押数据:余额、锁定、待领奖励、活跃状态
 - `getPoolAPR(pid)` — 资金池质押者份额的当前 APR
-- `pendingCharityFor(pid, user)` — 可归属于用户的待定公益贡献估算
+- `pendingCharityFor(pid)` — 每个资金池已累积但尚未铸造的遗留 charity 数额
 
-**访问控制:** `owner`(Timelock)控制升级。Lens 作为只读调用者从质押代理读取数据,自身不持有可变状态。
+**访问控制:** `owner`(Timelock)控制升级。Lens 作为只读调用者从质押代理读取数据,不持有资金;它存储的唯一值是质押代理地址。
 
 **初始化:** `initialize(stakingPools, timelock)` — 设置质押代理地址和 Timelock 所有者。
 
@@ -368,7 +375,7 @@ OBNStakingLens 是专用的只读分析合约。它是前端、仪表板和链�
 
 ### 4.2 递减的释放支持可持续性
 
-**抛压衰减:** 随着时间推移,更低的发行量降低结构性抛压。
+**抛压衰减:** 奖励率在前十年逐步下调,从而在此期间降低结构性抛压。从第 10 年起,除非添加新阶段,否则适用 3% 的后备奖励率。
 
 **事业驱动的需求:** 协议在用户、公益组织和网络长期可信度之间建立持续的一致性。
 
@@ -382,15 +389,15 @@ OBNStakingLens 是专用的只读分析合约。它是前端、仪表板和链�
 
 用户获得 88%,直接公益资金占 10%,其余 2% 累积到 ExtendOliveBranch 和 TheOffering — 每项都通过社区治理投票每年处理一次。
 
-将治理累积流各保持在 1% 可确保协议保持精简,并以用户和慈善为中心。两条流都不能被悄悄改道;两者都通过 AnnualGovernance 在链上透明治理。
+将治理累积流各保持在 1% 可确保协议保持精简,并以用户和慈善为中心。两者都通过 AnnualGovernance 在链上处理。Timelock 保留对两个金库的管理权力(第 3.4、3.5 和 8.4 节);对这些权力的任何使用在可以执行之前都会公开至少 24 小时。
 
 ### 4.4 年度治理流(1% + 1%)
 
 两条 1% 释放流都由 AnnualGovernance 治理,且各有明确的目的。V2 在周期开始时确定两笔余额;第 2 阶段仅加上该周期的 GIVE 转账。之后收到的资金留待下一周期。
 
-**ExtendOliveBranch(释放的 1%):** 在每个年度周期内持续累积 OBN。在每个周期结束时,质押者在 AnnualGovernance 第 2 阶段投票选择由哪个经批准的公益资金池接收固定周期分配额。这为社区提供了一种透明、定期的机制,将协议层面的资源导向特定事业。
+**ExtendOliveBranch(释放的 1%):** 在每个年度周期内持续累积 OBN。在每个周期结束时,符合资格的已注册质押者在 AnnualGovernance 第 2 阶段投票选择由哪个经批准的公益资金池接收固定周期分配额。这为社区提供了一种透明、定期的机制,将协议层面的资源导向特定事业。
 
-**TheOffering(释放的 1%):** 持续累积 OBN。在每个周期结束时,质押者在 AnnualGovernance 第 1 阶段投票,在两种结果中选择:BURN 周期初分配额(永久通缩),或将其 GIVE 给 ExtendOliveBranch(增加该周期的公益分配)。这项投票赋予社区对供应政策的持续控制权 — 随着协议 TVL 和年度累积增长,这一决定将愈发重要。
+**TheOffering(释放的 1%):** 持续累积 OBN。在每个周期结束时,符合资格的已注册质押者在 AnnualGovernance 第 1 阶段投票,在两种结果中选择:BURN 周期初分配额(永久通缩),或将其 GIVE 给 ExtendOliveBranch(增加该周期的公益分配)。这项投票让社区对这 1% 的释放拥有定期的发言权 — 随着协议 TVL 和年度累积增长,这一决定将愈发重要。它并不决定释放计划。
 
 完整的奖励结构:
 
@@ -418,7 +425,7 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 
 ### 5.2 年度治理流与公益种子储备
 
-**公益种子储备:** 300M OBN 的分配用于资助永久质押的公益种子,每份 1M OBN。它独立于持续的质押释放和年度治理分配。储备核算见第 11 节。
+**公益种子储备:** 300M OBN 的分配用于资助锁定的公益种子质押,每份 1M OBN。它独立于持续的质押释放和年度治理分配。储备核算见第 11 节。
 
 **ExtendOliveBranch(持续释放的 1%):** 持续累积。AnnualGovernance 第 2 阶段投票选择由哪个经批准的公益组织接收固定周期分配额。这是协议的年度定向贡献机制。
 
@@ -430,17 +437,17 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 - **公益种子储备**从已分配的持仓中资助引导质押。
 - **1% + 1% 年度治理流**是通过社区投票每年处理的持续释放。
 
-### 5.3 永久锁定(仅限引导;只增不减)
+### 5.3 引导锁定(只增不减)
 
-**政策:** 管理员只能增加 lockedAmount,绝不能减少;如果用户余额降至存储的锁定数额以下,锁定将自动缩减。
+**政策:** 通过锁定设置函数,lockedAmount 只能增加,绝不能减少;如果用户余额降至存储的锁定数额以下,锁定将自动缩减。锁定不等于销毁:所有者仍可通过强制退出或引导迁移结束或转移被锁定的头寸(第 3.2.4 和 3.2.5 节)。
 
-**目的:** 纯粹用于引导机制。锁定确保种子本金无法提取,同时让受益人从第一天起赚取收益。这维护了 TVL 的完整性,并防止种子代币被立即抛售。
+**目的:** 纯粹用于引导机制。锁定确保公益组织无法提取种子本金,同时让受益人从第一天起赚取收益。这维护了 TVL 的完整性,并防止种子代币被立即抛售。
 
-**用户质押默认不锁定;** 用户始终可以提取其未锁定余额。
+**用户质押默认不锁定;** 根据已部署的合约,用户可以随时提取其未锁定余额,无需任何费用、罚金或等待期。
 
-### 5.4 没有释放控制器
+### 5.4 释放控制
 
-阶段完全规定了发行量;不存在外部的"速率旋钮"。DAO 可以在预先通知(timelock)后连续追加未来阶段。
+五个阶段完全规定了前十年的发行量;在此期间不存在单独的"速率旋钮"。从第 10 年起适用 3% 的后备奖励率,直至 Timelock 所有者在 24 小时公开延迟后通过 `addPhase` 追加阶段。合约未对追加阶段的奖励率设定上限。目前尚无 DAO;未来的 DAO 可能接管这项权力(第 12.3 节)。
 
 ---
 
@@ -467,9 +474,9 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 
 **机制:**
 
-1. 治理或授权执行者(`charityFund` 地址,设置为 ExtendOliveBranch)调用 `charityFundBootstrap(pid, amount, beneficiary)` 或在适用时使用 `depositForWithLock(pid, amount, beneficiary)`。
-2. 引导 OBN 被质押并为该公益组织的资金池/受益人永久锁定。
-3. 锁定防止提取种子本金,消除立即抛售的风险,同时头寸持续赚取收益。
+1. OperatorSafe 以 `charityFundOperator` 身份直接调用 `charityFundBootstrap(pid, amount, beneficiary)` 或 `depositForWithLock(pid, amount, beneficiary)`,无 Timelock 延迟。合约也接受 `charityFund` 地址(ExtendOliveBranch)作为调用者,但该金库没有任何发起此调用的函数。
+2. 引导 OBN 被质押并为该公益组织的资金池/受益人锁定。
+3. 锁定防止公益组织提取种子本金,消除立即抛售的风险,同时头寸持续赚取收益。
 4. 公益组织同时受益于其锁定引导头寸的质押者份额收益,以及流向 charityWallet 的资金池 10% 慈善分配。
 
 **报告:** 每次引导都在链上透明,并纳入定期公开披露。
@@ -482,7 +489,7 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 
 在资金池关闭并从协议中移除之前,应将用户质押和待领奖励退还给用户。
 
-**关闭资金池.** 当某个公益组织退出时,其资金池将被关闭:新的质押被阻止,现有质押者仍可解除质押并领取奖励,留在池中的质押继续按通常的 88/10/1/1 比例获得奖励。在移除资金池之前,会对每一位剩余的质押者执行强制退出:`forceExitUserToSelf` 将每笔质押连同待领奖励退还到该质押者自己的钱包,且不能发送到任何其他地址。该公益组织被锁定的种子质押将退回公益种子储备。只有在池中不再有任何质押之后,资金池才会被移除。
+**关闭资金池.** 当某个公益组织退出时,其资金池将被关闭:新的质押被阻止,现有质押者仍可解除质押并领取奖励,留在池中的质押继续按通常的 88/10/1/1 比例获得奖励。在移除资金池之前,会对每一位剩余的质押者执行强制退出:`forceExitUserToSelf` 将每笔质押连同待领奖励退还到该质押者自己的钱包,且不能发送到任何其他地址。该公益组织被锁定的种子质押理应退回公益种子储备。没有任何单一函数能完成这一操作:对种子执行强制退出会将其支付到该公益组织自己的钱包,因此所有者必须先通过 `migrateBootstrap`(第 3.2.4 节)将种子头寸转移到储备钱包,然后在那里对其执行强制退出。只有在池中不再有任何质押之后,资金池才会被移除。
 
 OBN 是路由和质押协议,而不是注册公益组织或认证机构。用户应自行核实组织并咨询税务专业人士。
 
@@ -492,7 +499,7 @@ OBN 是路由和质押协议,而不是注册公益组织或认证机构。用户
 
 ### 7.1 UUPS 代理与权限
 
-Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 的升级需要 Timelock 所有者授权。OperatorSafe 通过 24 小时 Timelock 安排管理变更。AnnualGovernance 和 OliveAssembly 还会在活跃周期内拒绝升级。
+Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 的升级需要 Timelock 所有者授权。2-of-3 OperatorSafe 通过 24 小时 Timelock 安排并执行管理变更;只有该 Safe 可以执行已就绪的操作,该 Safe 还负责管理 Timelock 的角色。AnnualGovernance 和 OliveAssembly 还会在活跃周期内拒绝升级。
 
 年度分配合约已在 NFT 注册、平方根投票模型下上线,但尚未运行过任何周期;首个周期计划于 2027 年 9 月 9 日开始。voteAdmin Safe 启动周期;无需许可的调用者准备选票并执行结果。这不会将协议升级权限转移给年度投票者。更广泛的 DAO 控制仍是未来的步骤。
 
@@ -513,14 +520,14 @@ Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 的升级需要 Time
 - 添加资金池(`addPool(charityWallet)`)
 - 从公益种子储备或授权的社区资金来源执行引导质押
 - 通过 voteAdmin Safe 启动 AnnualGovernance 周期;AnnualGovernanceV2 通过无需许可的批次得出选票成员,而不是通过酌情挑选
-- 连续追加未来阶段(`addPhase`)
+- 追加未来阶段(`addPhase`)
 - 关闭或移除资金池
 - TheOffering 和 ExtendOliveBranch 的支出和使用报告
 - 公益组织入驻、下架、替换和迁移的标准
 
 ### 7.3 治理
 
-治理可以管理纳入哪些公益组织,但默认假设应是 OBN 始终以公益资金池为中心。
+由 Timelock 所有者(目前为 OperatorSafe)决定纳入哪些公益组织。默认假设应是 OBN 始终以公益资金池为中心。
 
 ### 7.4 AnnualGovernance
 
@@ -531,7 +538,7 @@ AnnualGovernance 是 OBN 定期社区决策的链上机制,为 TheOffering 和 E
 每个周期在 voteAdmin 开启时开始。第 1 阶段和第 2 阶段依次进行。
 
 - **第 1 阶段(销毁或捐赠):** 符合资格的已注册质押者对 TheOffering 的周期初分配额投票。BURN 永久减少供应量。GIVE 将该分配额转入 ExtendOliveBranch,增加该周期的公益分配。
-- **第 2 阶段(选择公益组织):** 质押者投票选择由哪个经批准的公益资金池接收 ExtendOliveBranch 的固定周期分配额。选票批次扫描符合条件的资金池 ID,并依据通过 `setApprovedNonprofit` 在 ExtendOliveBranch 中维护的白名单验证其慈善钱包。
+- **第 2 阶段(选择公益组织):** 符合资格的已注册质押者投票选择由哪个经批准的公益资金池接收 ExtendOliveBranch 的固定周期分配额。选票批次扫描符合条件的资金池 ID,并依据通过 `setApprovedNonprofit` 在 ExtendOliveBranch 中维护的白名单验证其慈善钱包。
 
 **平票处理:**
 
@@ -574,7 +581,7 @@ AnnualGovernance 是 UUPS 代理。随着 DAO 走向成熟,Timelock 可以将其
 
 **金库兜底:** 滞留的奖励被转向 treasury 而不是丢失。
 
-**紧急控制:** 强制退出使治理能够在紧急情况下帮助用户恢复资金。
+**紧急控制:** 强制退出使所有者能够在紧急情况下帮助用户恢复资金。
 
 ### 8.3 设计权衡
 
@@ -582,9 +589,22 @@ AnnualGovernance 是 UUPS 代理。随着 DAO 走向成熟,Timelock 可以将其
 
 按操作的慈善铸造是原子的,但要求每次操作都进行铸造(Gas 权衡)。
 
-追加阶段会集中一部分裁量权;timelock + DAO 投票可缓解这一点。
+追加阶段会将一部分裁量权集中在 Timelock 所有者手中。24 小时公开延迟提供了预先通知;目前没有针对此事的 DAO 投票。
 
 AnnualGovernance 每个周期通过透明、负责的社区投票处理 TheOffering 和 ExtendOliveBranch 的余额。
+
+### 8.4 风险与信任假设
+
+OBN 的设计使公益资金来自新铸造的奖励,而非用户的质押本金。这是关于贡献来源的说明,并不是对损失的保证。
+
+- **智能合约风险:** 合约可能存在缺陷。上线合约尚未经过第三方安全审计。
+- **升级风险:** Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 位于 Timelock 拥有的 UUPS 代理之后。经授权的升级可能改变本文描述的任何规则,包括奖励分配、锁定和提取。
+- **管理密钥:** 2-of-3 OperatorSafe 负责排期、执行和取消 Timelock 操作,管理 Timelock 的角色,并直接以 `charityFundOperator` 和 `voteAdmin` 身份行事。24 小时延迟和双签名要求降低了这一风险,但并未消除它。当前的角色配置本身也可由该 Safe 更改。
+- **所有者对头寸的权力:** 所有者可以强制退出某个头寸,将本金退还到质押者自己的钱包,并可能放弃待领奖励(第 3.2.5 节);还可以通过 `updateCharityWallet` 和 `migrateBootstrap` 在资金池内转移头寸(第 3.2.4 节)。
+- **金库权力:** Timelock 可以清扫任一金库的余额,从 ExtendOliveBranch 直接向经批准的公益组织付款,并替换任一金库的治理地址(第 3.4 和 3.5 节)。
+- **市场风险:** 质押本金和奖励均为 OBN。其市场价值可能下跌,因此提取相同数量代币的用户所持有的价值可能低于其质押时的价值。OBN 没有最大供应量。
+- **活性:** 年度周期需要有人发送启动、准备和结算交易。月度自动领取依赖于自动化服务的运行。
+- **公益组织风险:** OBN 不对公益组织进行认证(第 6.4 节)。
 
 ---
 
@@ -653,7 +673,7 @@ OBN 应发布定期公开报告,内容涵盖:
 4. **赚取奖励** — 用户获得释放中的质押者部分。
 5. **产生贡献** — 当用户与资金池交互时,所选公益组织收到协议规定的份额。
 6. **建立 Proof-of-Contribution** — 用户贡献可以跨资金池并随时间追踪。
-7. **随时提取未锁定本金** — 引导锁定不适用于普通用户质押。
+7. **随时提取未锁定本金** — 引导锁定不适用于普通用户质押。合约不收取费用,也不设等待期;代币的市场价值可能与质押时不同(第 8.4 节)。
 8. **对 TheOffering 投票** — 在周期开始前,在 OliveAssembly 中注册一枚 OliveNFT 并质押至少 1 OBN。符合资格的钱包在第 1 阶段投票决定 TheOffering 的固定分配额是被销毁还是发送给 ExtendOliveBranch。
 9. **对 ExtendOliveBranch 投票** — 然后相同的合格钱包投票决定由哪个经批准的公益组织接收 ExtendOliveBranch 的固定周期分配额。
 
@@ -737,8 +757,8 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)`(仅 charityFund)
-- `charityFundBootstrap(pid, amount, beneficiary)`(仅 charityFund)
+- `depositForWithLock(pid, amount, beneficiary)`(`charityFund` 或 `charityFundOperator`)
+- `charityFundBootstrap(pid, amount, beneficiary)`(`charityFund` 或 `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
@@ -760,7 +780,7 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)`(仅 charityFund)
+- `setLockedAmount(pid, user, amount)`(`charityFund` 或 `charityFundOperator`)
 - `setVersion(newVersion)`(仅所有者)
 - `upgradeTo(newImplementation, data)`(仅所有者,与治理兼容)
 
@@ -787,7 +807,7 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `setMinterOnce(minter)`(仅所有者,一次)
 - `mint(to, amount)`(仅铸造者)
 - 标准 ERC20:`transfer`、`approve`、`transferFrom`
-- `permitAndCall` 支持(EIP-2612)
+- `permit(owner, spender, value, deadline, v, r, s)` — 通过签名授权(EIP-2612)
 - `burn(amount)` — 自愿销毁
 - `delegate(delegatee)` — 投票委托(ERC20Votes)
 
@@ -807,7 +827,7 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 
 **视图:**
 
-- `vestedAmount(timestamp)` — 某时间点的归属总额
+- `vestedAmount()` — 截至目前的归属总额
 - `claimableNow()` — 当前可领取数额
 - `timeUntilCliff()` — 悬崖期倒计时
 - `timeUntilNextRelease()` — 下次释放倒计时
@@ -919,7 +939,7 @@ OBN 试图证明,贡献可以直接内嵌于资产本身。
 
 这就是 Proof-of-Contribution。
 
-协议的核心刻意保持简单:用户质押到公益资金池,奖励由合约分配,一部分释放被输送到现实世界的事业。硬编码的奖励分配让系统保持诚实。ExtendOliveBranch 为社区提供了一种定期引导额外公益资金的方式。TheOffering 为质押者提供了每年的选择:销毁供应,或向公益组织延伸更多价值。
+协议的核心刻意保持简单:用户质押到公益资金池,奖励由合约分配,一部分释放被输送到现实世界的事业。写入合约的奖励分配让系统保持诚实。ExtendOliveBranch 为社区提供了一种定期引导额外公益资金的方式。TheOffering 为质押者提供了每年的选择:销毁供应,或向公益组织延伸更多价值。
 
 OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
@@ -970,7 +990,7 @@ OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
 **要点说明:**
 
-- OBNToken 和 OBNStakingPools 使用 UUPS 代理模式进行由治理控制的升级
+- OBNToken、OBNStakingPools、AnnualGovernance、OBNStakingLens 和 OliveAssembly 使用 UUPS 代理模式进行由 Timelock 控制的升级
 - TeamVesting 和 OBNTimeLock 按设计不可升级
 - TheOffering 和 ExtendOliveBranch 按设计不可升级
 - 升级和所有者函数都通过 OBNTimeLock(24 小时延迟),由 2-of-3 OPERATOR_SAFE 排期并执行;只有该 Safe 可以执行已就绪的操作
@@ -980,6 +1000,6 @@ OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
 **版本:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2 治理修订版
 
-**日期:** 2026 年 10 月 13 日
+**日期:** 2026 年 10 月 13 日(措辞修订于 2026 年 12 月 10 日和 11 日)
 
 **规范代码库:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
