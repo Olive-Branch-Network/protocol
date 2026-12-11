@@ -137,4 +137,92 @@ function executeOne({ target, calldata, label, pid }) {
   return { outFile };
 }
 
-module.exports = { scheduleOne, executeOne, buildSafeJson, writeJson, outDir };
+/**
+ * Generate a Timelock schedule Safe JSON for one operation made of several ordered calls.
+ * calls: [{ target, calldata }]. The whole operation executes atomically: if one call
+ * reverts, none of them takes effect.
+ * Returns { salt, opId, outFile }.
+ */
+function scheduleMany({ calls, label, slug }) {
+  if (!Array.isArray(calls) || calls.length === 0) throw new Error("❌ no calls to schedule");
+  const salt    = "0x" + crypto.randomBytes(32).toString("hex");
+  const targets = calls.map((c) => c.target);
+  const values  = calls.map(() => BigInt(0));
+  const datas   = calls.map((c) => c.calldata);
+  const opId    = computeOpId(targets, values, datas, salt);
+
+  const scheduleData = iface.encodeFunctionData("scheduleBatch", [
+    targets, values, datas, PREDECESSOR, salt, addrs.TIMELOCK_DELAY,
+  ]);
+
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const outFile = path.join(outDir(), `${dateStr}-${slug}-schedule.json`);
+
+  writeJson(outFile, buildSafeJson(
+    `OBN ${label} — Timelock schedule`,
+    `Timelock.scheduleBatch (${calls.length} calls): ${label}. opId: ${opId}`,
+    addrs.TIMELOCK,
+    scheduleData,
+  ));
+
+  console.log(`\n✅ Schedule Safe JSON: ${outFile}`);
+  console.log(`   Import into Safe Transaction Builder, sign with 2-of-3, execute.`);
+  console.log(`\n📋 Save for execute step (needed in 24h):`);
+  console.log(`   export SALT="${salt}"`);
+  console.log(`   export OP_ID="${opId}"`);
+  console.log(`\n   Monitor: OP_ID=${opId} node scripts/governance/timelock_countdown.js`);
+
+  return { salt, opId, outFile };
+}
+
+/**
+ * Generate the Timelock execute Safe JSON for an operation made by scheduleMany.
+ * Verifies the opId against the same calls before writing. Returns { outFile }.
+ */
+function executeMany({ calls, label, slug }) {
+  if (!Array.isArray(calls) || calls.length === 0) throw new Error("❌ no calls to execute");
+  const salt = process.env.SALT;
+  const opId = process.env.OP_ID;
+
+  if (!salt || !/^0x[a-fA-F0-9]{64}$/.test(salt))
+    throw new Error("❌ SALT env var missing or invalid — copy it from the schedule step");
+  if (!opId || !/^0x[a-fA-F0-9]{64}$/.test(opId))
+    throw new Error("❌ OP_ID env var missing or invalid — copy it from the schedule step");
+
+  const targets  = calls.map((c) => c.target);
+  const values   = calls.map(() => BigInt(0));
+  const datas    = calls.map((c) => c.calldata);
+  const computed = computeOpId(targets, values, datas, salt);
+
+  if (computed.toLowerCase() !== opId.toLowerCase())
+    throw new Error(
+      `❌ opId mismatch — parameters don't match the schedule step.\n` +
+      `   Computed: ${computed}\n` +
+      `   Expected: ${opId}\n` +
+      `   Check that all arguments are identical to the schedule step.`
+    );
+  console.log(`✅ opId verified: ${opId}`);
+
+  const executeData = iface.encodeFunctionData("executeBatch", [
+    targets, values, datas, PREDECESSOR, salt,
+  ]);
+
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const outFile = path.join(outDir(), `${dateStr}-${slug}-execute.json`);
+
+  writeJson(outFile, buildSafeJson(
+    `OBN ${label} — Timelock execute`,
+    `Timelock.executeBatch (${calls.length} calls): ${label}. opId: ${opId}`,
+    addrs.TIMELOCK,
+    executeData,
+  ));
+
+  console.log(`\n✅ Execute Safe JSON: ${outFile}`);
+  console.log(`   Import into Safe Transaction Builder, sign with 2-of-3, execute.`);
+
+  return { outFile };
+}
+
+module.exports = {
+  scheduleOne, executeOne, scheduleMany, executeMany, computeOpId, buildSafeJson, writeJson, outDir,
+};
