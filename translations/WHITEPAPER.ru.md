@@ -1002,4 +1002,4 @@ OBN построен не вокруг извлечения. Он построе
 
 **Дата:** 13 октября 2026 года (уточнения формулировок 10 и 11 декабря 2026 года)
 
-**Канонический репозиторий:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**Канонический репозиторий:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

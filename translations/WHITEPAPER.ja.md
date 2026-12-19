@@ -1002,4 +1002,4 @@ OBN は搾取を中心に作られていません。整合を中心に作られ�
 
 **日付:** 2026年10月13日(文言修正 2026年12月10日・11日)
 
-**正式リポジトリ:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**正式リポジトリ:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

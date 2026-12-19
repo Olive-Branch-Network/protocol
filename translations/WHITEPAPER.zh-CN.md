@@ -1002,4 +1002,4 @@ OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
 **日期:** 2026 年 10 月 13 日(措辞修订于 2026 年 12 月 10 日和 11 日)
 
-**规范代码库:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**规范代码库:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)
