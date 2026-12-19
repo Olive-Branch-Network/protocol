@@ -1002,4 +1002,4 @@ Use o proxy de staking para depósitos, resgates, saques e alterações de conse
 
 **Data:** 13 de outubro de 2026 (correções de redação em 10 e 11 de dezembro de 2026)
 
-**Repositório canônico:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**Repositório canônico:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

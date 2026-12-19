@@ -1002,4 +1002,4 @@ Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi s�
 
 **Ngày:** 13 tháng 10 năm 2026 (chỉnh sửa câu chữ ngày 10 và 11 tháng 12 năm 2026)
 
-**Kho mã nguồn chuẩn:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**Kho mã nguồn chuẩn:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

@@ -998,4 +998,4 @@ Use the staking proxy for deposits, claims, withdrawals, and consent changes. `M
 
 **Date:** October 13, 2026 (wording corrections December 10 and 11, 2026)
 
-**Canonical Repository:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**Canonical Repository:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

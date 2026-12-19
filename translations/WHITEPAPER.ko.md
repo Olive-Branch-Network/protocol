@@ -1002,4 +1002,4 @@ OBN은 추출을 중심으로 만들어지지 않았습니다. 일치를 중심�
 
 **날짜:** 2026년 10월 13일(문구 수정 2026년 12월 10일 및 11일)
 
-**공식 리포지토리:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**공식 리포지토리:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

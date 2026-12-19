@@ -1002,4 +1002,4 @@ OBN दोहन पर नहीं बना है। यह संरेख�
 
 **तिथि:** 13 अक्टूबर 2026 (शब्दों में सुधार 10 और 11 दिसंबर 2026)
 
-**मानक रिपॉज़िटरी:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**मानक रिपॉज़िटरी:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

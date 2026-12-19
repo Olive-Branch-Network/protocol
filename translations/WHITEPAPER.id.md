@@ -1002,4 +1002,4 @@ Gunakan proxy staking untuk deposit, klaim, penarikan, dan perubahan persetujuan
 
 **Tanggal:** 13 Oktober 2026 (koreksi redaksional 10 dan 11 Desember 2026)
 
-**Repositori kanonis:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**Repositori kanonis:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

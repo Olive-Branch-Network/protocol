@@ -1004,6 +1004,6 @@ OBN محاولة لإثبات أن المساهمة يمكن بناؤها مبا
 
 **التاريخ:** 13 أكتوبر 2026 (تصحيحات في الصياغة في 10 و11 ديسمبر 2026)
 
-**المستودع المرجعي:** [github.com/jdmaverick369/olive-branch-network](https://github.com/jdmaverick369/olive-branch-network)
+**المستودع المرجعي:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)
 
 </div>

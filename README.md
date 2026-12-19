@@ -190,7 +190,7 @@ OBNToken and OBNStakingPools use the UUPS proxy pattern with governance-controll
 - [`liquidity-operations/`](liquidity-operations/) contains liquidity procedures and operational materials.
 - [`.archive/`](.archive/) contains superseded or historical project materials retained for reference.
 
-The Olive Branch Network application is maintained in a private repository. Earlier versions of its source were published here under `obn-frontend/`, last at commit [`d162194`](https://github.com/jdmaverick369/olive-branch-network/tree/d162194ca/obn-frontend); those versions remain available under the MIT License in this repository's history.
+The Olive Branch Network application is maintained in a private repository. Earlier versions of its source were published here under `obn-frontend/`, last at commit [`d162194`](https://github.com/Olive-Branch-Network/protocol/tree/d162194ca/obn-frontend); those versions remain available under the MIT License in this repository's history.
 
 ---
 
@@ -208,8 +208,8 @@ Olive Branch Network follows an open-protocol, private-product model.
 ## For Developers
 
 ```bash
-git clone https://github.com/jdmaverick369/olive-branch-network.git
-cd olive-branch-network/obn-project
+git clone https://github.com/Olive-Branch-Network/protocol.git
+cd protocol/obn-project
 npm install
 npx hardhat compile
 npx hardhat test
