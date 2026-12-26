@@ -1,0 +1,137 @@
+{
+  "purpose": "Starting state for the v9.3.2 lock argument (read-only)",
+  "chainId": 8453,
+  "proxy": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+  "block": 75013548,
+  "blockHash": "0x5204bd1334ce022823e0523dbae9750797fcffcd9b771c141d8f0ff0269430e5",
+  "blockTime": "2026-12-25T10:04:45.000Z",
+  "version": "9.3.1",
+  "owner": "0x86396526286769ace21982E798Df5eef2389f51c",
+  "charityFundOperator": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+  "globalTotalStaked": "212199815.5298997",
+  "candidates": {
+    "indexCursor": 74666038,
+    "pairsFromIndex": 347,
+    "depositEventsAfterTheIndex": 35,
+    "walletsInThoseEvents": 1,
+    "lockEventsSinceBlock": "not run",
+    "lockEvents": "not run",
+    "pairsEverLocked": "not run",
+    "pairsRead": 348
+  },
+  "pools": [
+    {
+      "pid": 0,
+      "nonprofitWallet": "0x750ef1d7a0b4ab1c97b7a623d7917cceb5ea779c",
+      "poolTotal": "8897239.059537",
+      "sumOfPositionsRead": "8897239.059537",
+      "positionsWithAStake": 35,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 1,
+      "nonprofitWallet": "0xe04063602b8b6b5d3526e6af873d2a4777e12d92",
+      "poolTotal": "8250992.0",
+      "sumOfPositionsRead": "8250992.0",
+      "positionsWithAStake": 20,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 2,
+      "nonprofitWallet": "0xab739d4f2b44f3f4ed8236070a8f97119eaed4ab",
+      "poolTotal": "7290140.93",
+      "sumOfPositionsRead": "7290140.93",
+      "positionsWithAStake": 18,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 3,
+      "nonprofitWallet": "0x998f25be40241ca5d8f5fcaf3591b5ed06ef3be7",
+      "poolTotal": "8140322.1433",
+      "sumOfPositionsRead": "8140322.1433",
+      "positionsWithAStake": 27,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 4,
+      "nonprofitWallet": "0x891432ab6414efff5d986e14848ecd1e6b2961ae",
+      "poolTotal": "10121241.84",
+      "sumOfPositionsRead": "10121241.84",
+      "positionsWithAStake": 29,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 5,
+      "nonprofitWallet": "0x0a60e17d5c98d491809cd8a15370c53806eec1ec",
+      "poolTotal": "59870510.2925",
+      "sumOfPositionsRead": "59870510.2925",
+      "positionsWithAStake": 30,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 6,
+      "nonprofitWallet": "0x532fb5d00f40ced99b16d1e295c77cda2eb1bb4f",
+      "poolTotal": "8440731.23",
+      "sumOfPositionsRead": "8440731.23",
+      "positionsWithAStake": 23,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 7,
+      "nonprofitWallet": "0x92ee2370b56dc32794a6cd72585dc01d4288d314",
+      "poolTotal": "12778249.7125",
+      "sumOfPositionsRead": "12778249.7125",
+      "positionsWithAStake": 30,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 8,
+      "nonprofitWallet": "0x718a03c0b38889d57224b5a4ec853953f7b1aa18",
+      "poolTotal": "20375262.3220327",
+      "sumOfPositionsRead": "20375262.3220327",
+      "positionsWithAStake": 89,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 9,
+      "nonprofitWallet": "0xa23fa5a73c6366f6a829ac1f452a24efdc5ecff7",
+      "poolTotal": "7745646.00003",
+      "sumOfPositionsRead": "7745646.00003",
+      "positionsWithAStake": 28,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 10,
+      "nonprofitWallet": "0x859d4d3096928048de53cf256a640abd428f9bc9",
+      "poolTotal": "60289480.0",
+      "sumOfPositionsRead": "60289480.0",
+      "positionsWithAStake": 19,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    }
+  ],
+  "positionsWithALock": 11,
+  "locksThatAreNotAFullyLockedNonprofitWallet": [],
+  "checks": {
+    "everyPoolComplete": true,
+    "poolTotalsEqualGlobal": true,
+    "noLockAboveBalance": true,
+    "everyLockIsANonprofitWalletLockedInFull": true,
+    "everyLockAppearsInTheEventHistory": "not run"
+  },
+  "passed": true,
+  "endpoints": {
+    "calls": "mainnet.base.org",
+    "logs": "base-rpc.publicnode.com"
+  }
+}

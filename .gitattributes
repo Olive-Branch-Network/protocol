@@ -1,0 +1,4 @@
+# Solidity sources are checked out with LF on every machine: the compiler puts a hash of the
+# source text into the bytecode (the metadata), so a build must not depend on the line endings
+# of the checkout. Git already stores them with LF.
+*.sol text eol=lf

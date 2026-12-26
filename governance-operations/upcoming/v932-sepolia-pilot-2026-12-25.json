@@ -1,0 +1,664 @@
+{
+  "network": "Base Sepolia (84532)",
+  "date": "2026-12-25",
+  "build": {
+    "contract": "OBNStakingPoolsV932",
+    "runtimeHash": "0x302ed547c4fa7e26a47f6ba5428235acc8072f40116650b832f228f6230ff17b",
+    "bytes": 23674,
+    "lensRuntimeHash": "0x7643fc1c84c2bb383a47041088579c4ceb4a91eab97a96e2c728d8171cbc29dd"
+  },
+  "pilot": {
+    "stakingProxy": "0x94c1ca0eD9bEeb7C65C8E45f4bfd438de57De087",
+    "note": "September 2026 pilot deployment; owner, fund operator, fund and treasury are one test key; no Timelock or Safe"
+  },
+  "failedTransactions": [
+    {
+      "step": "walletDust",
+      "transaction": "0x8334fd9933068c7e29edfa36e51fc1fdbaa8abf2ca9c7d8b61d1959d58f0a03e",
+      "block": 76314906,
+      "why": "out of gas: sent with the exact estimate 407,637, made in the same second the pool was added; one second later the call needs 411,053. Nothing changed on chain; sent again with a margin."
+    }
+  ],
+  "steps": {
+    "deployStaking": {
+      "status": "confirmed",
+      "transaction": "0xb2458d7b173bf0d41dfd8d2b0ffdf1bcb9ab2753a174ba9dc68201229e70ee4c",
+      "block": 76314604,
+      "gasUsed": "5199325",
+      "contractAddress": "0x30fE48aD4AfEA513aCDe00c820082ad6ca4A4ec4"
+    },
+    "deployLens": {
+      "status": "confirmed",
+      "transaction": "0xad0b03faa2c106880cc38762c46f9d0759df6c18aefeece4b958aeafc40bc283",
+      "block": 76314609,
+      "gasUsed": "2281248",
+      "contractAddress": "0xa5AF44CB8fbB62478c1F14594608cca5633D0eE8"
+    },
+    "upgradeLens": {
+      "status": "confirmed",
+      "transaction": "0x55694bbe6ac2e5cb5eff1d6a238d8a1e9ecc74e57acf71b5353ffb316a15d544",
+      "block": 76314634,
+      "gasUsed": "37357"
+    },
+    "upgradeStaking": {
+      "status": "confirmed",
+      "transaction": "0x6205723bd695946973cd5ecc9b10823270fdce27edb9bc1495ad59cf2365e307",
+      "block": 76314643,
+      "gasUsed": "47959"
+    },
+    "adjustStakes": {
+      "status": "confirmed",
+      "transaction": "0x1f576decd442e877799f037a49eb540c64327be2f708e5ad6f6f57afccd0317e",
+      "block": 76314868,
+      "gasUsed": "501395"
+    },
+    "walletPoolAdd": {
+      "status": "confirmed",
+      "transaction": "0xc024e5a29ab81fd6d0905703654f716c3ed30f575ddfe7b78fe19957ae4ba04b",
+      "block": 76314901,
+      "gasUsed": "84090"
+    },
+    "walletDust": {
+      "status": "confirmed",
+      "transaction": "0xbb912f791b38b23eddba93297bb0e20b666f37ee8f24687004329b5496b8bcf4",
+      "block": 76315257,
+      "gasUsed": "373644"
+    },
+    "walletUnseededExit": {
+      "status": "confirmed",
+      "transaction": "0x5707a91fed46fb490b84cd0a3cf9cc82a71561011245c9c91ceacae359687b5f",
+      "block": 76315267,
+      "gasUsed": "223248"
+    },
+    "walletUnseededChange": {
+      "status": "confirmed",
+      "transaction": "0x6d6798ad03b790cd6a8957cf9d699e078cbf181305df86a95255c253df08464b",
+      "block": 76315292,
+      "gasUsed": "44750"
+    },
+    "walletSeedApprove": {
+      "status": "confirmed",
+      "transaction": "0x351f5c873a6cdab54048cbd0c3b02c435b969da392c449a14a6887ae13f20993",
+      "block": 76315298,
+      "gasUsed": "51013"
+    },
+    "walletSeed": {
+      "status": "confirmed",
+      "transaction": "0x9c72a51b340d08818a5552a7f29148eed99fcd3fb9dd3d801879d3c2fdfe86ff",
+      "block": 76315307,
+      "gasUsed": "322667"
+    },
+    "walletMigrateExit": {
+      "status": "confirmed",
+      "transaction": "0xacef33b0c6b32eb15897f1346f2db67b0e6574892bbcd6b853cbe39fd5024cf7",
+      "block": 76315320,
+      "gasUsed": "76320"
+    },
+    "walletMigrate": {
+      "status": "confirmed",
+      "transaction": "0x6d4a998dd8fd731a0a9415197aba64e341a0e897e192c384b5e6be05767a1135",
+      "block": 76315330,
+      "gasUsed": "450969"
+    },
+    "walletShutdown": {
+      "status": "confirmed",
+      "transaction": "0x3364890a8a4d0c4cd0751e5f12197df1f4abf1a16902f5548e00eda1af1744bc",
+      "block": 76315338,
+      "gasUsed": "54850"
+    },
+    "walletSeedExit": {
+      "status": "confirmed",
+      "transaction": "0xdac391413f44f792b427017cad11576344f40a559768dc1eaf5eae27fcb288e8",
+      "block": 76315363,
+      "gasUsed": "382352"
+    },
+    "walletPoolRemove": {
+      "status": "confirmed",
+      "transaction": "0xec7639ba67a7f85a49b706e2f3259b5e2b43acffc8562337e51ccc0c81a8f24c",
+      "block": 76315374,
+      "gasUsed": "69846"
+    },
+    "rollback1": {
+      "status": "confirmed",
+      "transaction": "0x2c5f79d354b2caf9288aa29270605be0cc2cc997fd8bd392210549ff2cbbe163",
+      "block": 76315435,
+      "gasUsed": "46710"
+    },
+    "rollbackMove": {
+      "status": "confirmed",
+      "transaction": "0x527c9afb0e6b4048566f3829cba1b3e2ad89ca0c6e1a8e9995ab73295b9c5e37",
+      "block": 76315444,
+      "gasUsed": "423983"
+    },
+    "rollbackOptOut": {
+      "status": "confirmed",
+      "transaction": "0x7fccb22bf86de71d1a790142de64f405fb3ecde3e14d37f657f2df08918701f3",
+      "block": 76315453,
+      "gasUsed": "40369"
+    },
+    "return1": {
+      "status": "confirmed",
+      "transaction": "0xa56c1e3cca89a4573a7bf17c8486ee9c6e3537b2dae2956c79cf06e221667653",
+      "block": 76315612,
+      "gasUsed": "67659"
+    },
+    "returnRegister": {
+      "status": "confirmed",
+      "transaction": "0x374e0126b1888188d77610e065c4b7f05ac05d7f35ca0832f9899fc48b804946",
+      "block": 76315642,
+      "gasUsed": "47167"
+    },
+    "returnSync": {
+      "status": "confirmed",
+      "transaction": "0xc7cac4bb383c46f7324389ec356ce2608b25cd5ada5041754fc62c4b826ae7bb",
+      "block": 76315651,
+      "gasUsed": "410014"
+    },
+    "returnOptIn": {
+      "status": "confirmed",
+      "transaction": "0x631182e625aa0dcab0c902e93c589f2e855b540c05c549899fd96ca97e187357",
+      "block": 76315683,
+      "gasUsed": "117320"
+    },
+    "rollback2": {
+      "status": "confirmed",
+      "transaction": "0x6717d8ed81b43302d17eff04b89d2cfc93108c81fde12672266b043da98504db",
+      "block": 76315700,
+      "gasUsed": "46710"
+    },
+    "return2NoCallData": {
+      "status": "confirmed",
+      "transaction": "0xfaffad668e23c1651ca09797e1902e95c830ed6c674828129f5654f8db17fb19",
+      "block": 76315710,
+      "gasUsed": "38537"
+    },
+    "reactivate2": {
+      "status": "confirmed",
+      "transaction": "0xa20218e327a770cd945fc4ae4b22d19c8477c9237357c5099d087dc6732883d6",
+      "block": 76315738,
+      "gasUsed": "56514"
+    }
+  },
+  "results": {
+    "candidate": {
+      "before": {
+        "stakingImplementation": "0x22C00552B879dc81467e580768a6f8683327C540",
+        "upgradeMonth": "24323"
+      },
+      "stakingImplementation": "0x30fE48aD4AfEA513aCDe00c820082ad6ca4A4ec4",
+      "lensImplementation": "0xa5AF44CB8fbB62478c1F14594608cca5633D0eE8",
+      "runtimeHash": "0x302ed547c4fa7e26a47f6ba5428235acc8072f40116650b832f228f6230ff17b",
+      "runtimeBytes": 23674,
+      "lensRuntimeHash": "0x7643fc1c84c2bb383a47041088579c4ceb4a91eab97a96e2c728d8171cbc29dd",
+      "deployedCodeIsTheReviewedBuild": true,
+      "version": "9.3.2",
+      "upgradeMonth": "24324",
+      "listedWallets": 3,
+      "recordedPools": [
+        1,
+        2,
+        50
+      ],
+      "hasAdjustStakes": true
+    },
+    "featuresWork": {
+      "adjust": {
+        "wallet": "0xB299D584E9a7185AeF4E0b07c537c9eB10Bb2842",
+        "from": 0,
+        "a": 1,
+        "b": 3,
+        "y": "250000000000000000000",
+        "poolsBefore": [
+          0,
+          2
+        ],
+        "refused": {
+          "emptyLists": "BadArrays",
+          "unequalLists": "BadArrays",
+          "zeroChange": "Error: Cannot stake 0",
+          "moreThanStaked": "Error: Exceeds staked",
+          "smallestInteger": "Panic: 17"
+        },
+        "transaction": "0x1f576decd442e877799f037a49eb540c64327be2f708e5ad6f6f57afccd0317e",
+        "block": 76314868,
+        "gasUsed": "501395",
+        "pids": [
+          0,
+          1,
+          3,
+          1,
+          3
+        ],
+        "changes": [
+          "-500000000000000000000",
+          "250000000000000000000",
+          "250000000000000000000",
+          "-250000000000000000000",
+          "250000000000000000000"
+        ],
+        "events": [
+          "Withdraw 0 500000000000000000000",
+          "Deposit 1 250000000000000000000",
+          "Deposit 3 250000000000000000000",
+          "Withdraw 1 250000000000000000000",
+          "Deposit 3 250000000000000000000"
+        ],
+        "rewardPaidToTheWallet": "92084080000000",
+        "poolsAfter": [
+          0,
+          2,
+          3
+        ],
+        "totalStakedUnchanged": true,
+        "recordEqualsBalances": true
+      },
+      "walletPool": 50,
+      "wallets": {
+        "unseeded": {
+          "pid": 50,
+          "from": "0xd984b3Dd9807149Df54B2FDfDBA26a40dE2F588a",
+          "to": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7",
+          "oneWeiStakedForTheNewWalletBy": "0xB299D584E9a7185AeF4E0b07c537c9eB10Bb2842",
+          "standaloneChange": "WalletStaked",
+          "twoCalls": [
+            "forceExitUserToSelf(50, 0x82F4dd1D47Ee365B47bA645D4EB28887895092D7, true)",
+            "updateCharityWallet(50, 0x82F4dd1D47Ee365B47bA645D4EB28887895092D7)"
+          ],
+          "changedIn": "0x6d6798ad03b790cd6a8957cf9d699e078cbf181305df86a95255c253df08464b",
+          "poolWalletAfter": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7"
+        },
+        "refused": {
+          "standaloneChangeOfASeededPool": "WalletStaked",
+          "changeToAWalletThatStakesInThePool": "WalletStaked",
+          "moveAnOrdinaryStakersPosition": "Error: oldNonprofit not pool charity",
+          "moveByAnyoneButTheOwner": "OwnableUnauthorizedAccount",
+          "nonprofitWalletStakesMore": "Error: charity self-stake disabled",
+          "nonprofitWalletWithdrawsItsLockedStake": "Error: amount exceeds unlocked",
+          "outsiderDepositsForTheNonprofitWallet": "Error: charity self-stake disabled"
+        },
+        "migration": {
+          "pid": 50,
+          "from": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7",
+          "to": "0x5F763bE4942525972f1639D835BD72916451C117",
+          "transaction": "0x6d4a998dd8fd731a0a9415197aba64e341a0e897e192c384b5e6be05767a1135",
+          "gasUsed": "450969",
+          "stakeAndLockMoved": "1000000000000000000000",
+          "poolTotalUnchanged": true,
+          "paidToTheOldWalletByTheMove": "0"
+        },
+        "closure": {
+          "pid": 50,
+          "stakeReturnedTo": "0x5F763bE4942525972f1639D835BD72916451C117",
+          "returned": "1000000000000000000000",
+          "removedIn": "0xec7639ba67a7f85a49b706e2f3259b5e2b43acffc8562337e51ccc0c81a8f24c",
+          "poolWalletAfterRemoval": "0x0482191001971B1AE13A6CeE6a801a5f05bfF316"
+        }
+      }
+    },
+    "features": {
+      "phaseBound": {
+        "above": "BpsTooHigh",
+        "atTheBound": "ok",
+        "notTheOwner": "OwnableUnauthorizedAccount"
+      },
+      "adjustStakes": {
+        "wallet": "0xB299D584E9a7185AeF4E0b07c537c9eB10Bb2842",
+        "from": 0,
+        "a": 1,
+        "b": 3,
+        "y": "250000000000000000000",
+        "poolsBefore": [
+          0,
+          2
+        ],
+        "refused": {
+          "emptyLists": "BadArrays",
+          "unequalLists": "BadArrays",
+          "zeroChange": "Error: Cannot stake 0",
+          "moreThanStaked": "Error: Exceeds staked",
+          "smallestInteger": "Panic: 17"
+        },
+        "transaction": "0x1f576decd442e877799f037a49eb540c64327be2f708e5ad6f6f57afccd0317e",
+        "block": 76314868,
+        "gasUsed": "501395",
+        "pids": [
+          0,
+          1,
+          3,
+          1,
+          3
+        ],
+        "changes": [
+          "-500000000000000000000",
+          "250000000000000000000",
+          "250000000000000000000",
+          "-250000000000000000000",
+          "250000000000000000000"
+        ],
+        "events": [
+          "Withdraw 0 500000000000000000000",
+          "Deposit 1 250000000000000000000",
+          "Deposit 3 250000000000000000000",
+          "Withdraw 1 250000000000000000000",
+          "Deposit 3 250000000000000000000"
+        ],
+        "rewardPaidToTheWallet": "92084080000000",
+        "poolsAfter": [
+          0,
+          2,
+          3
+        ],
+        "totalStakedUnchanged": true,
+        "recordEqualsBalances": true
+      },
+      "walletRules": {
+        "unseeded": {
+          "pid": 50,
+          "from": "0xd984b3Dd9807149Df54B2FDfDBA26a40dE2F588a",
+          "to": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7",
+          "oneWeiStakedForTheNewWalletBy": "0xB299D584E9a7185AeF4E0b07c537c9eB10Bb2842",
+          "standaloneChange": "WalletStaked",
+          "twoCalls": [
+            "forceExitUserToSelf(50, 0x82F4dd1D47Ee365B47bA645D4EB28887895092D7, true)",
+            "updateCharityWallet(50, 0x82F4dd1D47Ee365B47bA645D4EB28887895092D7)"
+          ],
+          "changedIn": "0x6d6798ad03b790cd6a8957cf9d699e078cbf181305df86a95255c253df08464b",
+          "poolWalletAfter": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7"
+        },
+        "refused": {
+          "standaloneChangeOfASeededPool": "WalletStaked",
+          "changeToAWalletThatStakesInThePool": "WalletStaked",
+          "moveAnOrdinaryStakersPosition": "Error: oldNonprofit not pool charity",
+          "moveByAnyoneButTheOwner": "OwnableUnauthorizedAccount",
+          "nonprofitWalletStakesMore": "Error: charity self-stake disabled",
+          "nonprofitWalletWithdrawsItsLockedStake": "Error: amount exceeds unlocked",
+          "outsiderDepositsForTheNonprofitWallet": "Error: charity self-stake disabled"
+        },
+        "migration": {
+          "pid": 50,
+          "from": "0x82F4dd1D47Ee365B47bA645D4EB28887895092D7",
+          "to": "0x5F763bE4942525972f1639D835BD72916451C117",
+          "transaction": "0x6d4a998dd8fd731a0a9415197aba64e341a0e897e192c384b5e6be05767a1135",
+          "gasUsed": "450969",
+          "stakeAndLockMoved": "1000000000000000000000",
+          "poolTotalUnchanged": true,
+          "paidToTheOldWalletByTheMove": "0"
+        },
+        "closure": {
+          "pid": 50,
+          "stakeReturnedTo": "0x5F763bE4942525972f1639D835BD72916451C117",
+          "returned": "1000000000000000000000",
+          "removedIn": "0xec7639ba67a7f85a49b706e2f3259b5e2b43acffc8562337e51ccc0c81a8f24c",
+          "poolWalletAfterRemoval": "0x0482191001971B1AE13A6CeE6a801a5f05bfF316"
+        }
+      }
+    },
+    "moved": {
+      "from": 3,
+      "to": 1,
+      "amount": "500000000000000000000"
+    },
+    "rollback": {
+      "transaction": "0x2c5f79d354b2caf9288aa29270605be0cc2cc997fd8bd392210549ff2cbbe163",
+      "block": 76315435,
+      "implementation": "0xcCaa6A4Ae0a2E837233f69B81B5E2Cd1d8443467",
+      "version": "9.3.1",
+      "upgradeMonthAfter": "0",
+      "listedBefore": 3,
+      "lensWorksOnV931": true,
+      "lensFromRecord": false,
+      "moved": {
+        "wallet": "0xB299D584E9a7185AeF4E0b07c537c9eB10Bb2842",
+        "from": 3,
+        "to": 1,
+        "amount": "500000000000000000000"
+      },
+      "optedOut": "0xdD563EEDd8c932630858f0934E0DbAE418052872"
+    },
+    "v931ClaimedMovedPool": true,
+    "return": {
+      "transaction": "0xa56c1e3cca89a4573a7bf17c8486ee9c6e3537b2dae2956c79cf06e221667653",
+      "block": 76315612,
+      "implementation": "0x30fE48aD4AfEA513aCDe00c820082ad6ca4A4ec4",
+      "version": "9.3.2",
+      "upgradeMonthAfter": "24324",
+      "v931ClaimedMovedPoolInWindow": true,
+      "repeatOfThatPoolOnV932": "NoClaimableRewards",
+      "beforeRepair": {
+        "listed": 3,
+        "listedWithConsentOff": true,
+        "recordHasLeftPool": true,
+        "recordMissesNewPool": true,
+        "lensFromRecord": true,
+        "lensPools": [
+          0,
+          2,
+          3
+        ],
+        "actualPools": [
+          0,
+          1,
+          2
+        ]
+      },
+      "afterRepair": {
+        "recordsEqualBalances": true,
+        "listEqualsConsent": true,
+        "listed": 2
+      },
+      "listedAfterOptIn": 3
+    },
+    "suspend": {
+      "returnWithoutCallData": {
+        "version": "9.3.1",
+        "upgradeMonth": "0",
+        "autoClaim": "AutoClaimUnavailable",
+        "otherReadsWork": true
+      },
+      "afterReactivate": {
+        "version": "9.3.2",
+        "upgradeMonth": "24324",
+        "autoClaim": "NoClaimableRewards"
+      },
+      "transactions": {
+        "rollback": "0x6717d8ed81b43302d17eff04b89d2cfc93108c81fde12672266b043da98504db",
+        "returnNoCallData": "0xfaffad668e23c1651ca09797e1902e95c830ed6c674828129f5654f8db17fb19",
+        "reactivate": "0xa20218e327a770cd945fc4ae4b22d19c8477c9237357c5099d087dc6732883d6"
+      }
+    }
+  },
+  "workerRuns": [
+    {
+      "at": "2026-12-25T07:47:14.209Z",
+      "month": "24324",
+      "results": [
+        {
+          "calls": [
+            {
+              "user": "0x006204423823c348471c2385400f6e209009cccf",
+              "pools": 50
+            },
+            {
+              "user": "0xb299d584e9a7185aef4e0b07c537c9eb10bb2842",
+              "pools": 2
+            }
+          ],
+          "statuses": [
+            "complete"
+          ],
+          "proof": {
+            "transactionHash": "0xb6f4cd583b47c9a9ebd0dc4d6dea730b36c90997b85a0f18da0f636863e6a2e0",
+            "userOpHash": "0xefa5d2aa11992e26a0e83cbc407d911a67d7d1544965ae83433f397f86b80e37",
+            "innerSuccess": true,
+            "paymaster": "0x709A4bae3DB73a8E717AEfca13E88512f738b27f",
+            "actualGasUsed": "3079809",
+            "transactionGasUsed": "3012970",
+            "tokenTransfers": 58,
+            "calls": [
+              {
+                "user": "0x006204423823c348471c2385400f6e209009cccf",
+                "pools": 50,
+                "claimEvents": 50
+              },
+              {
+                "user": "0xb299d584e9a7185aef4e0b07c537c9eb10bb2842",
+                "pools": 2,
+                "claimEvents": 2
+              }
+            ]
+          },
+          "lastSendError": null
+        },
+        {
+          "calls": [
+            {
+              "user": "0xdd563eedd8c932630858f0934e0dbae418052872",
+              "pools": 1
+            }
+          ],
+          "statuses": [
+            "complete"
+          ],
+          "proof": {
+            "transactionHash": "0x372098904739621d6733977efb58dc5bfa01ae736afc8ef0011d61db19a3b2fb",
+            "userOpHash": "0xedae47e74c595a3c9c630d4377179a652ec5fbe9fe941721776476d12906305e",
+            "innerSuccess": true,
+            "paymaster": "0x709A4bae3DB73a8E717AEfca13E88512f738b27f",
+            "actualGasUsed": "388873",
+            "transactionGasUsed": "333922",
+            "tokenTransfers": 4,
+            "calls": [
+              {
+                "user": "0xdd563eedd8c932630858f0934e0dbae418052872",
+                "pools": 1,
+                "claimEvents": 1
+              }
+            ]
+          },
+          "lastSendError": null
+        }
+      ],
+      "eligiblePoolsAfter": 0
+    },
+    {
+      "at": "2026-12-25T07:49:35.963Z",
+      "month": "24324",
+      "results": [
+        {
+          "calls": [
+            {
+              "user": "0xb299d584e9a7185aef4e0b07c537c9eb10bb2842",
+              "pools": 3
+            }
+          ],
+          "statuses": [
+            "complete"
+          ],
+          "proof": {
+            "transactionHash": "0xbe0f75a729d602a50ebc1813f4c4857540c636e94761cca65147b29044258517",
+            "userOpHash": "0x6b64254ea90e862e3866072bcefbc000ba2ae0b5b1bc19478ed423864d3c8c4d",
+            "innerSuccess": true,
+            "paymaster": "0x709A4bae3DB73a8E717AEfca13E88512f738b27f",
+            "actualGasUsed": "530577",
+            "transactionGasUsed": "475335",
+            "tokenTransfers": 12,
+            "calls": [
+              {
+                "user": "0xb299d584e9a7185aef4e0b07c537c9eb10bb2842",
+                "pools": 3,
+                "claimEvents": 3
+              }
+            ]
+          },
+          "lastSendError": null
+        }
+      ],
+      "eligiblePoolsAfter": 0
+    },
+    {
+      "at": "2026-12-25T07:50:22.714Z",
+      "month": "24324",
+      "results": [],
+      "eligiblePoolsAfter": 0
+    }
+  ],
+  "statusAfter": {
+    "chainId": 84532,
+    "staking": "0x94c1ca0eD9bEeb7C65C8E45f4bfd438de57De087",
+    "version": "9.3.2",
+    "month": "24324",
+    "pools": 51,
+    "upgradeMonth": "24324",
+    "stakingImplementation": "0x30fe48ad4afea513acde00c820082ad6ca4a4ec4",
+    "runsTheFrozenBuild": true,
+    "lensImplementation": "0xa5af44cb8fbb62478c1f14594608cca5633d0ee8",
+    "lensIsTheFrozenBuild": true,
+    "round": "302ed547",
+    "stepsThisRound": [
+      "deployStaking",
+      "deployLens",
+      "upgradeLens",
+      "upgradeStaking",
+      "adjustStakes",
+      "walletPoolAdd",
+      "walletDust",
+      "walletUnseededExit",
+      "walletUnseededChange",
+      "walletSeedApprove",
+      "walletSeed",
+      "walletMigrateExit",
+      "walletMigrate",
+      "walletShutdown",
+      "walletSeedExit",
+      "walletPoolRemove",
+      "rollback1",
+      "rollbackMove",
+      "rollbackOptOut",
+      "return1",
+      "returnRegister",
+      "returnSync",
+      "returnOptIn",
+      "rollback2",
+      "return2NoCallData",
+      "reactivate2"
+    ],
+    "deployerEth": "0.00044801916014872",
+    "listedWallets": 3,
+    "wallets": [
+      {
+        "label": "singlePoolUser",
+        "enabled": true,
+        "nonce": "7",
+        "eligiblePools": 0,
+        "pids": [],
+        "record": {
+          "complete": true,
+          "stakedPools": 1
+        }
+      },
+      {
+        "label": "multiPoolUser",
+        "enabled": true,
+        "nonce": "3",
+        "eligiblePools": 0,
+        "pids": [],
+        "record": {
+          "complete": true,
+          "stakedPools": 3
+        }
+      },
+      {
+        "label": "maxBatchUser",
+        "enabled": true,
+        "nonce": "3",
+        "eligiblePools": 0,
+        "pids": [],
+        "record": {
+          "complete": true,
+          "stakedPools": 50
+        }
+      }
+    ],
+    "transactionsSubmitted": 0
+  }
+}

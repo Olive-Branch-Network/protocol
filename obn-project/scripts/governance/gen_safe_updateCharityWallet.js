@@ -4,14 +4,25 @@
 // updateCharityWallet only redirects where future 10% pool emissions go.
 // It does NOT move the genesis bootstrap stake — so it is ONLY valid for a pool
 // that hasn't been bootstrapped yet. For any pool that already has a genesis
-// stake, use gen_safe_migrateBootstrap.js instead, which moves the stake, lock,
-// and reward debt to the new wallet AND updates the charity wallet, atomically.
+// stake, the wallet change is the four-call batch the nonprofit portal writes
+// (governance-operations/runbooks/charity_wallet_runbook.md), which moves the stake, lock and
+// reward debt to the new wallet, updates the charity wallet and moves the Extend approval.
 // This script checks userAmount(pid, currentWallet) on-chain and refuses to run
 // if the pool is already bootstrapped — see governance-operations/runbooks/charity_wallet_runbook.md.
+// From V9.3.2 the contract refuses that call as well (WalletStaked).
+//
+// The operation has two calls, executed atomically in this order:
+//   1. forceExitUserToSelf(pid, newWallet, true)   returns any stake the new wallet holds in the
+//                                                  pool to that wallet, with its rewards
+//   2. updateCharityWallet(pid, newWallet)
+// From V9.3.2 a wallet that holds a stake in the pool cannot become its wallet, and anyone can
+// stake one wei for any address (depositFor). Without call 1, such a deposit made during the
+// 24 hours would make the operation revert when executed. Call 1 does nothing when the new
+// wallet holds no stake there.
 //
 // When to use which:
 //   updateCharityWallet  — pool not yet bootstrapped; nothing to migrate
-//   migrateBootstrap     — pool already bootstrapped: move stake + update charity wallet atomically
+//   the portal's batch   — pool already bootstrapped: move stake + update charity wallet atomically
 //
 // Usage:
 //   node scripts/governance/gen_safe_updateCharityWallet.js --action schedule --pid <N> --new 0xNEW
@@ -20,10 +31,20 @@
 const { ethers }   = require("ethers");
 const minimist     = require("minimist");
 const { getByPid } = require("./nonprofits");
-const { scheduleOne, executeOne } = require("./timelock_safe_helper");
+const { scheduleMany, executeMany } = require("./timelock_safe_helper");
 const addrs = require("./addresses");
 
-const ABI = ["function updateCharityWallet(uint256 pid, address newWallet) external"];
+const ABI = [
+  "function forceExitUserToSelf(uint256 pid, address user, bool claimRewards) external",
+  "function updateCharityWallet(uint256 pid, address newWallet) external",
+];
+
+/** The ordered calls of the operation: [{ target, calldata, description }]. */
+function buildCalls({ staking, pid, newWallet }) {
+  const iface = new ethers.Interface(ABI);
+  const call = (fn, args) => ({ target: staking, calldata: iface.encodeFunctionData(fn, args), description: `${fn}(${args.join(", ")})` });
+  return [call("forceExitUserToSelf", [pid, newWallet, true]), call("updateCharityWallet", [pid, newWallet])];
+}
 const STAKING_ABI = [
   "function userAmount(uint256 pid, address user) view returns (uint256)",
   "function getPoolInfo(uint256 pid) view returns (address charityWallet, uint256 totalStaked)",
@@ -76,24 +97,34 @@ async function main() {
       `❌ PID ${pid}'s current wallet (${onChainWallet}) already holds a bootstrap stake ` +
       `(${ethers.formatEther(existingStake)} OBN). updateCharityWallet cannot be used alone on an ` +
       `already-bootstrapped pool — it would strand that stake at the old wallet. ` +
-      `Use gen_safe_migrateBootstrap.js instead (moves the stake + updates the wallet atomically).`
+      `Use the nonprofit portal's four-call wallet migration instead (runbooks/charity_wallet_runbook.md).`
     );
   }
 
-  const calldata = new ethers.Interface(ABI).encodeFunctionData("updateCharityWallet", [pid, newWallet]);
-  const label    = `updateCharityWallet(pid=${pid}, new=${newWallet})`;
+  const calls = buildCalls({ staking: addrs.STAKING_PROXY, pid, newWallet });
+  const label = `updateCharityWallet(pid=${pid}, new=${newWallet})`;
+  const slug  = `updateCharityWallet-pid${pid}`;
+  const newWalletStake = await staking.userAmount(pid, newWallet);
 
   console.log(`\nPool:        PID ${pid}${np.name ? " — " + np.name : ""}`);
   console.log(`Current:     ${onChainWallet} (verified on-chain, matches nonprofits.js)`);
   console.log(`New wallet:  ${newWallet}`);
   console.log(`\n✅ Pool not yet bootstrapped (userAmount == 0) — safe to rewrite the charity wallet alone.`);
+  console.log(`   Calls, in order:`);
+  calls.forEach((c, i) => console.log(`     ${i + 1}. ${c.description}`));
+  if (newWalletStake > 0n)
+    console.log(`   ⚠️  The new wallet holds ${ethers.formatEther(newWalletStake)} OBN in this pool now. Call 1 returns it to that wallet, with its rewards.`);
 
   if (action === "schedule") {
-    scheduleOne({ target: addrs.STAKING_PROXY, calldata, label, pid });
+    scheduleMany({ calls, label, slug });
     console.log(`\n   After execution: remember to update nonprofits.js with the new wallet address.`);
   } else {
-    executeOne({ target: addrs.STAKING_PROXY, calldata, label, pid });
+    executeMany({ calls, label, slug });
   }
 }
 
-main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+module.exports = { buildCalls };
+
+if (require.main === module) {
+  main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+}

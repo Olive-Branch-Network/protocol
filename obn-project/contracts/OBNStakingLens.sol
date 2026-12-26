@@ -22,7 +22,6 @@ interface IStakingPoolsV93 {
     function uniqueStakersByPool(uint256 pid) external view returns (uint256);
     function accRewardPerShare(uint256 pid) external view returns (uint256);
     function lastRewardTime(uint256 pid) external view returns (uint256);
-    function charityAccrued(uint256 pid) external view returns (uint256);
     function globalTotalStaked() external view returns (uint256);
     function uniqueStakersGlobal() external view returns (uint256);
     function currentRewardsPerSecond() external view returns (uint256);
@@ -31,6 +30,16 @@ interface IStakingPoolsV93 {
     function TOTAL_BPS() external view returns (uint256);
     function getPastVotingPower(address user, uint256 blockNumber) external view returns (uint256);
     function checkpointCount(address user) external view returns (uint256);
+}
+
+// Monthly auto-claim and staked-pool reads. autoClaimWalletCount and stakedPools exist from
+// StakingPools v9.3.2 on.
+interface IAutoClaimView {
+    function stakedPools(address user, uint256 index) external view returns (bool complete, uint256 bits);
+    function autoClaimPreference(address user) external view returns (bool enabled, uint256 nonce);
+    function currentAutoClaimMonth() external view returns (uint256);
+    function lastAutoClaimMonth(uint256 pid, address user) external view returns (uint256);
+    function autoClaimWalletCount() external view returns (uint256);
 }
 
 /// @title OBNStakingLens
@@ -88,13 +97,10 @@ contract OBNStakingLens is Initializable, OwnableUpgradeable, UUPSUpgradeable {
             uint256 poolCount
         )
     {
-        uint256 len = stakingPools.poolLength();
-        for (uint256 i = 0; i < len; i++) {
-            uint256 amt = stakingPools.userAmount(i, userAddr);
-            if (amt > 0) {
-                poolCount++;
-                totalUserStaked += amt;
-            }
+        (uint256[] memory pids, ) = _stakedPids(userAddr);
+        poolCount = pids.length;
+        for (uint256 i = 0; i < poolCount; i++) {
+            totalUserStaked += stakingPools.userAmount(pids[i], userAddr);
         }
         return (
             totalUserStaked,
@@ -138,11 +144,76 @@ contract OBNStakingLens is Initializable, OwnableUpgradeable, UUPSUpgradeable {
         isActive = staked > 0;
     }
 
+    /// @notice Pools a wallet is staked in, ascending.
+    /// @return pids       The pool ids.
+    /// @return fromRecord True when read from the staking contract's own record (v9.3.2 on, once
+    ///                    the wallet's record is complete); false when every pool was checked.
+    function getStakedPools(address user) external view returns (uint256[] memory pids, bool fromRecord) {
+        return _stakedPids(user);
+    }
+
+    function _stakedPids(address user) internal view returns (uint256[] memory pids, bool fromRecord) {
+        uint256 len = stakingPools.poolLength();
+        pids = new uint256[](len);
+        uint256 n;
+        IAutoClaimView record = IAutoClaimView(address(stakingPools));
+        try record.stakedPools(user, 0) returns (bool complete, uint256 bits) {
+            if (complete) {
+                fromRecord = true;
+                for (uint256 first = 0; first < len; first += 240) {
+                    if (first != 0) (, bits) = record.stakedPools(user, first / 240);
+                    for (uint256 pid = first; bits != 0 && pid < len; pid++) {
+                        if (bits & 1 != 0) pids[n++] = pid;
+                        bits >>= 1;
+                    }
+                }
+            }
+        } catch {}
+        if (!fromRecord) {
+            for (uint256 i = 0; i < len; i++) {
+                if (stakingPools.userAmount(i, user) > 0) pids[n++] = i;
+            }
+        }
+        assembly { mstore(pids, n) } // shorten to the pools found
+    }
+
+    /// @notice Monthly auto-claim status for one wallet, in one call.
+    /// @return enabled       Whether the wallet has auto-claim on.
+    /// @return consentNonce  The wallet's current consent nonce.
+    /// @return month         Current claim month, encoded as year * 12 + month.
+    /// @return walletsOn     Wallets listed with auto-claim on; 0 before staking v9.3.2.
+    /// @return pids          Pools the wallet is staked in, ascending.
+    /// @return claimed       For each of those pools, whether it was auto-claimed this month.
+    function getAutoClaimStatus(address user)
+        external
+        view
+        returns (
+            bool enabled,
+            uint256 consentNonce,
+            uint256 month,
+            uint256 walletsOn,
+            uint256[] memory pids,
+            bool[] memory claimed
+        )
+    {
+        IAutoClaimView auto_ = IAutoClaimView(address(stakingPools));
+        (enabled, consentNonce) = auto_.autoClaimPreference(user);
+        month = auto_.currentAutoClaimMonth();
+        try auto_.autoClaimWalletCount() returns (uint256 count) { walletsOn = count; } catch {}
+
+        (pids, ) = _stakedPids(user);
+        claimed = new bool[](pids.length);
+        for (uint256 i = 0; i < pids.length; i++) {
+            claimed[i] = auto_.lastAutoClaimMonth(pids[i], user) == month;
+        }
+    }
+
     // ─── Pool-level views ──────────────────────────────────────────────────────
 
-    function pendingCharityFor(uint256 pid) external view returns (uint256) {
-        if (pid >= stakingPools.poolLength()) return 0;
-        return stakingPools.charityAccrued(pid);
+    /// @notice Legacy per-pool charity bucket. Always 0: charity is minted to the pool's wallet
+    ///         at claim time. Kept for ABI compatibility.
+    function pendingCharityFor(uint256) external pure returns (uint256) {
+        return 0;
     }
 
     function getPoolStats(uint256 pid)
@@ -164,7 +235,7 @@ contract OBNStakingLens is Initializable, OwnableUpgradeable, UUPSUpgradeable {
         uniqueStakers        = stakingPools.uniqueStakersByPool(pid);
         accPerShare          = stakingPools.accRewardPerShare(pid);
         lastTime             = stakingPools.lastRewardTime(pid);
-        accruedCharity       = stakingPools.charityAccrued(pid);
+        accruedCharity       = 0; // legacy bucket, always 0 (see pendingCharityFor)
         depositedAllTime     = stakingPools.totalDepositedByPool(pid);
         withdrawnAllTime     = stakingPools.totalWithdrawnByPool(pid);
         charityMintedAllTime = stakingPools.totalCharityMintedByPool(pid);

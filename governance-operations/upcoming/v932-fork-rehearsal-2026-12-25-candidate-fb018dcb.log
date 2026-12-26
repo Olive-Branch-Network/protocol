@@ -1,0 +1,20 @@
+[dotenv@17.2.1] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+
+
+  V9.3.2 mainnet-fork release rehearsal
+    candidate 0xfb018dcb169881360bac5dac51a5bd3d23abf5f0fce14f3a04644da06d0cc14b (23657 bytes, commit e3a348f478528e4197a0e7a4957d6c09d1b2972e); fork block 74666038 0xd22809a4a7ccb1c18bd24b56c34a125d311ac2812b28f3b6e9627b6df4869913 (2026-12-24T14:46:23.000Z)
+      fork block 74666039: 11 pools, 208 indexed stakers, 214 wallets compared
+      baseline (V9.3.1) branch captured
+      upgraded (V9.3.2) branch captured
+      records {"walletsWithStake":210,"synced":208,"syncCalls":5,"optedIn":22,"listedBeforeRegistration":1,"gas":{"registerAutoClaimWallets":1046552,"syncStakedPools":10421258}}
+      gas {"charityClaim":{"v931":225676,"v932":222923},"claimMultiple0(11)":{"v931":982313,"v932":736606},"claimMultiple1(11)":{"v931":982313,"v932":736606},"claimMultiple2(11)":{"v931":982313,"v932":736606},"partialWithdraw":{"v931":275627,"v932":273534},"ownerClaimFor":{"v931":200584,"v932":197831},"fund":{"v931":61504,"v932":61504},"approve":{"v931":51318,"v932":51318},"deposit0":{"v931":324623,"v932":345001},"deposit1":{"v931":226187,"v932":229344},"fundPermitWallet":{"v931":61492,"v932":61492},"permitDepositFirstStake":{"v931":361737,"v932":382027},"autoClaimOn":{"v931":78760,"v932":146376},"freshClaim":{"v931":266676,"v932":263923},"freshMulti":{"v931":295064,"v932":268135},"freshWithdraw":{"v931":294452,"v932":297591},"autoClaim":{"v931":1082913,"v932":798991}}
+      gas estimates {"permitDepositFirstStake":{"v931":392824,"v932":413366},"autoClaimOn":{"v931":79683,"v932":148663}}
+    ✔ upgrades through the exact Safe/Timelock batch with identical payouts for every live staker (741327ms)
+    ✔ honours a V9.3.1 auto-claim made earlier in the upgrade month (172ms)
+    ✔ rolls back to V9.3.1 and returns through the exact Timelock batches (1147ms)
+      24 December changes {"mixedMoveForALiveStaker":{"entries":7,"gasAsSingleCalls":1464667,"gasAsOneCall":673357,"firstStakeInAnotherPool":true},"failingLastEntryChangesNothing":true,"optedInWalletLeavesEveryPoolAndReturns":{"entries":14,"gasAsSingleCalls":3285089,"gasAsOneCall":1373909,"pools":11,"monthlyClaimAlreadyMadeOnMainnet":true},"nonprofitWalletCannotUnstakeOrAdd":true,"nonprofitWalletsWithoutVotingCheckpoint":["0x0A60e17d5c98D491809CD8A15370C53806EEc1ec"],"shutDownPool":{"entries":2,"gasAsSingleCalls":508557,"gasAsOneCall":384220}}
+    ✔ the changes of 24 December 2026 against live state: several pools in one call, the wallet-change rules, the phase bound (1746ms)
+
+
+  4 passing (12m)
+

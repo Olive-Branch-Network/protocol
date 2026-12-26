@@ -37,6 +37,14 @@ each shown by `obn-project/test/WalletMigrationGovernance.test.js`:
 
 If only the receiving address has to change, the answer is still the four-call migration below.
 
+From staking v9.3.2 the contract refuses the call as well: `updateCharityWallet` reverts with
+`WalletStaked` when the pool's current wallet holds a stake in the pool (every pool that has its starter
+stake) or when the new wallet does. On v9.3.1 the call goes through and leaves the starter stake at the
+old wallet. On v9.3.2 `updateCharityWallet` is only for a pool that has been added but not yet given its
+starter stake, and `gen_safe_updateCharityWallet.js` writes it as two calls: `forceExitUserToSelf(pid,
+newWallet, true)` first, so that one wei staked for the new wallet by anyone during the 24 hours cannot
+make the operation revert, then `updateCharityWallet(pid, newWallet)`.
+
 ---
 
 ## Wallet migration (four-call batch)
@@ -60,7 +68,7 @@ The portal runs the same checks and refuses when they fail.
 | Check | Function | Expected |
 |---|---|---|
 | Pool charity wallet | `getPoolInfo(pid)` | charityWallet == oldWallet |
-| Standard starter stake at the old wallet | `userAmount(pid, oldWallet)`, `lockedAmount(pid, oldWallet)` | balance >= 1,000,000 OBN and locked == exactly 1,000,000 OBN |
+| Standard starter stake at the old wallet | `userAmount(pid, oldWallet)`, `lockedAmount(pid, oldWallet)` | balance == exactly 1,000,000 OBN and locked == exactly 1,000,000 OBN |
 | No lock at the new wallet in this pool | `lockedAmount(pid, newWallet)` | == 0 |
 | Stake at the new wallet in this pool | `userAmount(pid, newWallet)` | any; if > 0 it is returned to the new wallet by call 1. Find out why before going on |
 | Pool not fully removed | `poolFullyRemoved(pid)` | false |
@@ -76,11 +84,12 @@ The portal names the case and asks for a separate confirmation for each recovery
 | Standard | pool live, old wallet approved in Extend, standard starter stake | approves |
 | Shutdown recovery | pool shut down (`poolRemoved`), not fully removed, standard starter stake still at the old wallet | approves after an explicit "shutdown recovery" confirmation |
 | Approval-removed recovery | the old wallet's Extend approval was already removed, standard starter stake still at the old wallet | approves after an explicit confirmation. Until the batch executes, no ballot can be prepared for anyone |
-| Abnormal position | balance below 1,000,000 or locked amount not exactly 1,000,000 | refuses, always |
+| Abnormal position | balance not exactly 1,000,000 or locked amount not exactly 1,000,000 | refuses, always |
 | Fully removed | `poolFullyRemoved` | refuses; the contract cannot migrate it |
 
-An abnormal position has no portal path on purpose. `migrateBootstrap` moves whatever sits at the old wallet;
-it does not establish that the position is a legitimate starter stake
+An abnormal position has no portal path on purpose. On staking v9.3.1 `migrateBootstrap` moves whatever sits at
+the old wallet; from v9.3.2 it refuses a position that is not locked in full (`NotBootstrap`). On neither version
+does it establish that the position is a legitimate starter stake
 (`obn-project/test/WalletMigrationGovernance.test.js`, "what the contract does not check"). Find out how the
 position came to differ first. Any batch for it needs its own written review by both signers and is outside this runbook.
 

@@ -18,6 +18,7 @@
 
 const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
+const { stakingUnderTest } = require("./helpers/stakingUnderTest");
 const { time, loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 const { buildCalls } = require("../scripts/governance/gen_safe_returnSeed");
 const { computeOpId } = require("../scripts/governance/timelock_safe_helper");
@@ -53,10 +54,11 @@ async function fixture() {
   await old.batchBootstrap([staker.address]);
 
   const New = await ethers.getContractFactory("OBNStakingPoolsV931");
-  const staking = await upgrades.upgradeProxy(old.target, New, {
+  const deployed = await upgrades.upgradeProxy(old.target, New, {
     call: { fn: "initializeV931", args: [executor.address] },
   });
-  expect(await staking.version()).to.equal("9.3.1");
+  expect(await deployed.version()).to.equal("9.3.1");
+  const staking = await stakingUnderTest(deployed); // V9.3.1, or V9.3.2 with STAKING_UNDER_TEST=V932
 
   const Timelock = await ethers.getContractFactory("OBNTimeLock");
   const timelock = await Timelock.deploy(DAY, [safe.address], [safe.address], ethers.ZeroAddress);

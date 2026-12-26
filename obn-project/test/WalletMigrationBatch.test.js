@@ -15,6 +15,7 @@
 
 const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
+const { stakingUnderTest } = require("./helpers/stakingUnderTest");
 const { time, loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 
 const V93 = "contracts/StakingPoolsV93.sol:OBNStakingPools";
@@ -48,10 +49,11 @@ async function fixture() {
   await old.batchBootstrap([staker.address]);
 
   const New = await ethers.getContractFactory("OBNStakingPoolsV931");
-  const staking = await upgrades.upgradeProxy(old.target, New, {
+  const deployed = await upgrades.upgradeProxy(old.target, New, {
     call: { fn: "initializeV931", args: [executor.address] },
   });
-  expect(await staking.version()).to.equal("9.3.1");
+  expect(await deployed.version()).to.equal("9.3.1");
+  const staking = await stakingUnderTest(deployed); // V9.3.1, or V9.3.2 with STAKING_UNDER_TEST=V932
 
   const Timelock = await ethers.getContractFactory("OBNTimeLock");
   const timelock = await Timelock.deploy(DAY, [safe.address], [safe.address], ethers.ZeroAddress);
@@ -229,19 +231,31 @@ describe("Wallet migration: four-call Timelock batch on StakingPoolsV931", funct
     expect(logsFrom(receipt, ctx.timelock, "CallExecuted")).to.have.length(4);
   });
 
-  it("a lock on the destination can be set only by the charity fund, and call 1 clears it", async function () {
+  // V9.3.1: the charity fund address alone can lock the destination's stake. V9.3.2: nobody can (the fund
+  // is no longer a caller; setLockedAmount and depositForWithLock are gone). Either way call 1 clears it.
+  it("a lock on the destination: only the charity fund on V9.3.1, nobody on V9.3.2, and call 1 clears it", async function () {
     const ctx = await loadFixture(fixture);
     const { staking, stranger, operator, fund, newWallet } = ctx;
     const op = await schedule(ctx, migrationCalls(ctx), "lock");
     await staking.connect(stranger).depositFor(PID, 1000n, newWallet.address);
-    await expect(staking.connect(stranger).setLockedAmount(PID, newWallet.address, 1000n))
-      .to.be.revertedWith("Only charityFund");
-    await expect(staking.connect(operator).setLockedAmount(PID, newWallet.address, 1000n))
-      .to.be.revertedWith("operator: only pool charity");
-    await expect(staking.connect(fund).depositForWithLock(PID, 1000n, newWallet.address))
+    await expect(staking.connect(operator).charityFundBootstrap(PID, 1000n, newWallet.address))
       .to.be.revertedWith("not pool charity");
-    await staking.connect(fund).setLockedAmount(PID, newWallet.address, 1000n);
-    expect(await staking.lockedAmount(PID, newWallet.address)).to.equal(1000n);
+    if (process.env.STAKING_UNDER_TEST === "V932") {
+      for (const gone of ["depositForWithLock", "setLockedAmount"]) expect(staking.interface.getFunction(gone), gone).to.equal(null);
+      const lock = new ethers.Interface(["function setLockedAmount(uint256,address,uint256)"]).encodeFunctionData("setLockedAmount", [PID, newWallet.address, 1000n]);
+      for (const who of [stranger, operator, fund]) await expect(who.sendTransaction({ to: staking.target, data: lock })).to.be.reverted;
+      await expect(staking.connect(fund).charityFundBootstrap(PID, 1000n, newWallet.address)).to.be.revertedWith("Only charityFund");
+      expect(await staking.lockedAmount(PID, newWallet.address)).to.equal(0n);
+    } else {
+      await expect(staking.connect(stranger).setLockedAmount(PID, newWallet.address, 1000n))
+        .to.be.revertedWith("Only charityFund");
+      await expect(staking.connect(operator).setLockedAmount(PID, newWallet.address, 1000n))
+        .to.be.revertedWith("operator: only pool charity");
+      await expect(staking.connect(fund).depositForWithLock(PID, 1000n, newWallet.address))
+        .to.be.revertedWith("not pool charity");
+      await staking.connect(fund).setLockedAmount(PID, newWallet.address, 1000n);
+      expect(await staking.lockedAmount(PID, newWallet.address)).to.equal(1000n);
+    }
     await time.increase(DAY);
     const before = await snapshot(ctx);
     const receipt = await (await execute(ctx, op)).wait();

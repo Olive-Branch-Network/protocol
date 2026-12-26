@@ -2,19 +2,28 @@
 // Generates Safe Transaction Builder JSON to schedule OR execute a
 // migrateBootstrap(pid, oldNonprofit, newNonprofit) call through the Timelock.
 //
-// Use when a nonprofit needs to rotate or replace their charity wallet.
+// NOT the way to change a nonprofit's wallet. That is the four-call batch the nonprofit portal
+// writes (governance-operations/runbooks/charity_wallet_runbook.md):
+//   forceExitUserToSelf(pid, new, true), migrateBootstrap(pid, old, new),
+//   setApprovedNonprofit(new, true), setApprovedNonprofit(old, false).
+// This script writes migrateBootstrap alone. Alone it leaves the new wallet unapproved in
+// ExtendOliveBranch (the next annual cycle cannot start, for every nonprofit), leaves the old
+// wallet approved, and can be made to revert at execution by anyone who stakes one wei for the
+// new wallet during the 24 hours. It therefore refuses to run unless --single-call is given,
+// for a case the runbook does not cover and the owner has decided on.
+//
 // migrateBootstrap is onlyOwner — owner is the Timelock — so it requires a full
 // Timelock proposal (schedule → 24h delay → execute) signed by OPERATOR_SAFE.
 //
 // Usage:
 //   # Step 1 — schedule (generates schedule JSON + prints env vars to copy):
 //   node scripts/governance/gen_safe_migrateBootstrap.js \
-//     --action schedule --pid 0 --old 0xOLD_WALLET --new 0xNEW_WALLET
+//     --action schedule --pid 0 --old 0xOLD_WALLET --new 0xNEW_WALLET --single-call
 //
 //   # Step 2 — execute (run after 24h, using env vars printed in step 1):
 //   SALT=0x... OP_ID=0x... \
 //   node scripts/governance/gen_safe_migrateBootstrap.js \
-//     --action execute --pid 0 --old 0xOLD_WALLET --new 0xNEW_WALLET
+//     --action execute --pid 0 --old 0xOLD_WALLET --new 0xNEW_WALLET --single-call
 //
 // Output:
 //   governance-operations/YYYY-MM-DD-migrateBootstrap-pidN-schedule.json
@@ -55,7 +64,7 @@ function writeJson(outFile, json) {
 }
 
 function main() {
-  const argv    = minimist(process.argv.slice(2));
+  const argv    = minimist(process.argv.slice(2), { string: ["old", "new", "action"], boolean: ["single-call"] });
   const action  = argv.action;
   if (action !== "schedule" && action !== "execute")
     throw new Error('❌ --action must be "schedule" or "execute"');
@@ -71,6 +80,20 @@ function main() {
   if (oldNonprofit.toLowerCase() === newNonprofit.toLowerCase())
     throw new Error("❌ --old and --new must be different addresses");
 
+  const ALONE =
+    "migrateBootstrap alone does not approve the new wallet in ExtendOliveBranch (the next annual cycle\n" +
+    "   cannot start, for every nonprofit), leaves the old wallet approved, and reverts at execution if\n" +
+    "   anyone has staked even one wei for the new wallet in that pool during the 24 hours.";
+  if (!argv["single-call"]) {
+    throw new Error(
+      "❌ Refused: a nonprofit wallet change is the four-call batch written by the nonprofit portal\n" +
+      "   (governance-operations/runbooks/charity_wallet_runbook.md), not this script.\n   " + ALONE + "\n" +
+      "   To return a starter stake when a pool closes, use gen_safe_returnSeed.js.\n" +
+      "   Only for a case the runbook does not cover, and that the owner has decided on: add --single-call."
+    );
+  }
+  console.log(`\n⚠️  --single-call: writing migrateBootstrap alone for PID ${pid}. This is not the approved wallet change.\n   ${ALONE}`);
+
   const poolIface     = new ethers.Interface(POOL_ABI);
   const timelockIface = new ethers.Interface(TIMELOCK_ABI);
 
@@ -81,7 +104,7 @@ function main() {
   const predecessor = ethers.ZeroHash;
 
   const dateStr = new Date().toISOString().slice(0, 10);
-  const outDir  = path.resolve(__dirname, "../../../governance-operations");
+  const outDir  = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.resolve(__dirname, "../../../governance-operations");
 
   if (action === "schedule") {
     const salt = "0x" + crypto.randomBytes(32).toString("hex");
