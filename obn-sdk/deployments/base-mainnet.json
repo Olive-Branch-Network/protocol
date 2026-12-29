@@ -1,7 +1,7 @@
 {
   "chainId": 8453,
   "network": "base",
-  "block": 52286680,
+  "block": 76642989,
   "contracts": {
     "OBNToken": {
       "address": "0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685",
@@ -14,17 +14,17 @@
     "OBNStakingPools": {
       "address": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
       "proxy": "ERC1967 (UUPS)",
-      "implementation": "0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f",
+      "implementation": "0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5",
       "abi": "abis/OBNStakingPools.json",
-      "source": "obn-project/contracts/StakingPoolsV931.sol:OBNStakingPoolsV931",
+      "source": "obn-project/contracts/StakingPoolsV932.sol:OBNStakingPoolsV932",
       "verifiedBy": "bytecode"
     },
     "OBNStakingLens": {
       "address": "0x2ae4df523040c0245a6F84342E4B06850c5bdb9b",
       "proxy": "ERC1967 (UUPS)",
-      "implementation": "0x361790d0Be4E3b961f02CF1873c36E927c5ebe5d",
+      "implementation": "0xD9E21bF7F5AA6591F1516330C89DcC8499Db4BE6",
       "abi": "abis/OBNStakingLens.json",
-      "source": "obn-project/contracts/OBNStakingLens.sol (pre-v9.3.2; frozen copy: contracts/test/OBNStakingLensV1.sol)",
+      "source": "obn-project/contracts/OBNStakingLens.sol:OBNStakingLens",
       "verifiedBy": "bytecode"
     },
     "AnnualGovernance": {
