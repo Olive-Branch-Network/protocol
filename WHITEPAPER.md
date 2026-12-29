@@ -28,7 +28,7 @@ This paper defines the protocol architecture, token economics, nonprofit pool mo
 - Equal APR per token across all pools at a given time (pool APRs normalize by design)
 - Proof-of-Contribution accounting through on-chain nonprofit funding flows and user contribution views
 - One charityWallet per pool; no "retire/active" flags on pools
-- Admin locks are increase-only and auto-shrink if balance falls; intended only for bootstrap
+- Locks are created only by nonprofit bootstrap deposits and auto-shrink if balance falls
 - Single minter: Only the staking contract can mint OBN after setMinterOnce
 - Timestamp-based emission phases with a 10-year declining schedule, then a 3% fallback rate
 - Nonprofit self-stake protection, pool lifecycle management, atomic bootstrap migration, emergency force-exit controls
@@ -140,7 +140,7 @@ The `charityFund` address routes to **ExtendOliveBranch** and the `treasury` add
 - Years 8–10: 1.25% reward rate (1.10% to stakers)
 - After year 10 (from September 4, 2035): 3.00% fallback reward rate (2.64% to stakers), until a new phase is added
 
-The reward rate is a yearly percentage of the staked amount, before the split, and does not include compounding. The Timelock owner may append future phases with `addPhase`. A new phase cannot start before the last one ends, so the first ten years cannot be changed this way; the contract sets no upper limit on a new phase's rate, and if a new phase starts later than the last one ends, no rewards accrue in the gap. Existing phases cannot be edited without a contract upgrade.
+The reward rate is a yearly percentage of the staked amount, before the split, and does not include compounding. The Timelock owner may append future phases with `addPhase`. A new phase cannot start before the last one ends, so the first ten years cannot be changed this way; a new phase's rate cannot exceed 1,000 basis points (10%) a year, and if a new phase starts later than the last one ends, no rewards accrue in the gap. Existing phases cannot be edited without a contract upgrade.
 
 **Equal APR per pool:** By construction, per-token APR depends only on the active phase, not on which pool you choose.
 
@@ -156,13 +156,18 @@ The reward rate is a yearly percentage of the staked amount, before the split, a
 - `depositFor(pid, amount, beneficiary)` — Stake on behalf of another address
 - `depositWithPermit(...)` — Stake with ERC20 Permit (no separate approval)
 - `withdraw(pid, amount)` — Withdraw unlocked balance
+- `adjustStakes(pids, changes)` — Stake into and withdraw from several pools in one transaction: each positive change is deposited and each negative change withdrawn, in the order given, under the same rules as `deposit` and `withdraw`; a zero or failing change reverts the whole call. Deposits need an existing token approval
 - `claim(pid)` — Claim pending rewards
 - `claimFor(pid, user)` — Owner-only claim on behalf of another address
 - `claimMultiple(pids[])` — Claim pending rewards from multiple pools in one transaction
 - `setAutoClaimEnabled(bool)` — Set the calling wallet's consent for all its pools
 - `autoClaimFor(pids[], user, month, consentNonce)` — Dedicated executor submits an authorized monthly batch
 
-Stakers can opt in on-chain to sponsored monthly autoclaim for all current and future pools held by their wallet. The automation account batches pools with positive claimable user rewards, up to 32 pools per transaction, and pays gas through the configured paymaster. The contract permits one successful automatic claim per pool per UTC calendar month. Rewards follow the same 88% / 10% / 1% / 1% split and go to the same recipients as manual claims. Users can disable consent at any time; deposits, withdrawals, and manual claims remain available. Autoclaim does not transfer principal, compound rewards, or change voting power.
+Stakers can opt in on-chain to sponsored monthly autoclaim for all current and future pools held by their wallet. The automation account batches pools with positive claimable user rewards, up to 32 pools per transaction, and pays gas through the configured paymaster. The contract permits one successful automatic claim per wallet and pool per UTC calendar month. Rewards follow the same 88% / 10% / 1% / 1% split and go to the same recipients as manual claims. Users can disable consent at any time; deposits, withdrawals, and manual claims remain available. Autoclaim does not transfer principal, compound rewards, or change voting power.
+
+From V9.3.2 the contract accepts up to 50 strictly ascending pool IDs in one automatic claim (`MAX_AUTO_CLAIM_POOLS`); the automation service keeps its limit of 32. Automatic claims are refused until a V9.3.2 activation (`initializeV932` or `reactivateV932`) has recorded the activation month, and any upgrade away from V9.3.2 clears that record. In the activation month, a pool already claimed automatically for a wallet under V9.3.1 is not claimed again for that wallet. After any rollback of the staking contract, the automation service keeps automatic claims off until the next UTC calendar month begins. `lastAutoClaimMonth` is exact only for the current month; the `MonthlyAutoClaimed` events are the complete claim history.
+
+In a claim over several pools (`claimMultiple` or `autoClaimFor`), the four shares are still calculated and rounded per pool, and each pool's 10% is minted to that pool's charityWallet. The staker's 88% and the two 1% shares are added up across the pools and minted once each per call. `Claim` and `CharityDistributed` events stay per pool; `TreasuryDistributed` and `CharityFundDistributed` report the totals of the call. Contribution records are still kept per user in each pool and per user across all pools.
 
 Consent changes invalidate previously queued requests. Re-enabling does not reset monthly limits. A UTC calendar month is not a rolling 30-day interval; manual claims do not consume the automatic allowance. A pool is eligible when the user share after integer rounding is positive, with no service-level minimum reward threshold. Sponsorship of the opt-in or opt-out transaction depends on wallet support. The owner-only `claimFor` remains independent of autoclaim consent. Deployment and activation status are recorded in Appendix B.
 
@@ -187,7 +192,7 @@ Autoclaim preferences are attached to staking addresses and kept separate from a
 
 - `removePool(pid)` — Soft-delete after pool is completely empty (totalStaked == 0)
 - No PID reindexing; backward compatible
-- **Treasury safety:** If legacy charity accrued before removal, it's flushed to the pool's charityWallet; removal then points the pool's charityWallet at the treasury address (TheOffering)
+- **Treasury safety:** Removal points the pool's charityWallet at the treasury address (TheOffering)
 - Prevents a later mint for the removed pool from being stranded
 
 #### 3.2.3 Nonprofit Self-Stake Protection
@@ -197,14 +202,14 @@ Autoclaim preferences are attached to staking addresses and kept separate from a
 **Enforcement:** The `_enforceCharitySelfStakePolicy` function checks:
 
 - Is the beneficiary the pool's charity wallet?
-- If yes, is the caller `charityFund` or `charityFundOperator` AND is the deposit locked AND is their current balance zero?
+- If yes, is the caller `charityFundOperator` AND is the deposit locked AND is their current balance zero?
 - If all true, allow it (first bootstrap). Otherwise, reject.
 
 **Rationale:** Prevents accidental or malicious self-stakes by nonprofits that could break pool reward dynamics or enable attacks.
 
 #### 3.2.4 Atomic Bootstrap Migration
 
-**Function:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**Function:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)` (owner-only, nonReentrant)
 
 **Atomic guarantees:**
 
@@ -218,12 +223,12 @@ Autoclaim preferences are attached to staking addresses and kept separate from a
 
 - oldNonprofit IS the pool's current charity wallet
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit has a non-zero stake
+- oldNonprofit has a positive stake locked in full
 - newNonprofit does not already have a stake in this pool
 
 **Purpose:** Enables seamless nonprofit position transfers (e.g., address compromise, wallet rotation) without reward loss or stranding.
 
-**Limits of the check:** The contract verifies that `oldNonprofit` is the pool's current charity wallet and holds a position. It does not verify that the position is a nonprofit's seed. Combined with `updateCharityWallet` (Section 3.2.6), the owner could therefore move any staker's position in that pool to another address. Both functions are owner-only: they can be called only by the OperatorSafe (2-of-3) acting through the 24-hour Timelock, so any such operation is public on-chain for at least a day before it can execute.
+**Limits of the check:** The function moves only a position that is locked in full and held by the pool's current charity wallet. Under V9.3.2 only a bootstrap deposit creates a lock, and `updateCharityWallet` (Section 3.2.6) cannot make a wallet that holds a stake in the pool its charity wallet, so an ordinary staker's position cannot be moved this way. The contract does not verify who controls `newNonprofit`. Both functions are owner-only: they can be called only by the OperatorSafe (2-of-3) acting through the 24-hour Timelock, so any such operation is public on-chain for at least a day before it can execute.
 
 #### 3.2.5 Emergency Force Exit
 
@@ -242,28 +247,28 @@ Autoclaim preferences are attached to staking addresses and kept separate from a
 
 **Function:** `updateCharityWallet(pid, newWallet)` (owner-only)
 
-**Allows:** Updating a pool's charity address (e.g., if compromised or rotating to new address).
+**Allows:** Updating a pool's charity address (e.g., if compromised or rotating to new address), only while neither the current nor the new address holds a stake in that pool. A charity wallet that holds the pool's bootstrap position changes through `migrateBootstrap` (Section 3.2.4).
 
 **Tracked via:** CharityWalletUpdated event.
 
 #### 3.2.7 Lock Management
 
-**Function:** `setLockedAmount(pid, user, amount)` (`charityFund` or `charityFundOperator`; the operator can lock only the pool's own charity wallet)
+**Function:** `charityFundBootstrap(pid, amount, beneficiary)` (`charityFundOperator` only) is the only call that creates a lock; it locks the whole deposit. V9.3.2 has no function that sets a lock directly.
 
 **Rules:**
 
-- Through this function a lock can only INCREASE or stay the same; never decrease
+- A lock is created only for the pool's current charity wallet, in a pool that is not shut down, while that wallet holds no stake in the pool
 - Cannot exceed user's balance
 - Locks auto-shrink if balance drops below lock amount
-- Intended only for bootstrap deposits
+- Ordinary deposits, including those made through `adjustStakes`, cannot create or raise a lock
 - A lock ends only through an owner action: a force exit (Section 3.2.5) releases it, and a bootstrap migration (Section 3.2.4) moves it to the new address
 
 **Observability:**
 
-Analytics reads are surfaced through **OBNStakingLens** (Section 3.7) — the canonical read layer for frontends and dashboards. Lock and balance reads remain on the staking contract directly:
+Analytics reads are surfaced through **OBNStakingLens** (Section 3.7) — the canonical read layer for frontends and dashboards. Pending rewards are read through the Lens; lock, balance, staking-time and contribution reads remain on the staking contract directly:
 
-- `pendingRewards(pid, user)` — Returns GROSS pending amount
-- `pendingRewardsMultiple(pids[], user)` — Returns pending amounts for multiple pools plus total
+- Lens `pendingRewards(pid, user)` — Returns GROSS pending amount
+- Lens `pendingRewardsMultiple(pids[], user)` — Returns pending amounts for multiple pools plus total
 - `unlockedBalance(pid, user)` — Returns balance minus lock
 - `stakeElapsed(user)` — Total staking seconds (persists across unstakes)
 - `charityContributedByUserInPool(pid, user)` — Total charity minted attributable to user in a pool
@@ -349,7 +354,9 @@ OBNStakingLens is a dedicated read-only analytics contract. It is the canonical 
 - `getPoolStats(pid)` — Per-pool statistics: charity wallet, staked amount, staker count, accumulator state
 - `getUserPoolView(pid, user)` — User-specific staking data: balance, lock, pending rewards, active status
 - `getPoolAPR(pid)` — Current APR for the staker share of a pool
-- `pendingCharityFor(pid)` — Legacy per-pool charity amount accrued but not yet minted
+- `pendingCharityFor(pid)` — Legacy per-pool charity bucket; always 0, kept for compatibility
+- `getStakedPools(user)` — The pools a wallet is staked in, read from the staking contract's record when that record is complete, otherwise by checking every pool
+- `getAutoClaimStatus(user)` — A wallet's auto-claim consent and nonce, the current claim month, the number of wallets listed with auto-claim on, the wallet's pools and which of them were auto-claimed this month
 
 **Access control:** `owner` (Timelock) controls upgrades. The Lens reads from the staking proxy as a view-only caller and holds no funds; the only value it stores is the staking proxy address.
 
@@ -433,9 +440,9 @@ This three-way distinction is important:
 - The **Nonprofit Seed Reserve** funds bootstrap stakes from allocated holdings.
 - The **1% + 1% annual governance streams** are ongoing emissions resolved annually through community votes.
 
-### 5.3 Bootstrap locks (increase-only)
+### 5.3 Bootstrap locks
 
-**Policy:** Through the lock-setting function, lockedAmount can only be increased and never decreased; locks auto-shrink if the user's balance drops below the stored lock. A lock is not a burn: the owner can still end or move a locked position through a force exit or a bootstrap migration (Sections 3.2.4 and 3.2.5).
+**Policy:** A lock is created only by a bootstrap deposit, which locks the whole deposit; no function can set or lower a lock directly, and locks auto-shrink if the user's balance drops below the stored lock. A lock is not a burn: the owner can still end or move a locked position through a force exit or a bootstrap migration (Sections 3.2.4 and 3.2.5).
 
 **Purpose:** Purely for the bootstrap mechanism. Locks ensure the nonprofit cannot withdraw the seeded principal while letting the beneficiary earn yield day one. This preserves TVL integrity and protects against immediate dumping of seeded tokens.
 
@@ -443,7 +450,7 @@ This three-way distinction is important:
 
 ### 5.4 Emission control
 
-The five phases fully specify issuance for the first ten years; there is no separate "rate knob" for that period. From year 10 the 3% fallback rate applies until the Timelock owner appends a phase with `addPhase`, after the 24-hour public delay. The contract sets no upper limit on an appended phase's rate. No DAO exists yet; a future DAO may take over this power (Section 12.3).
+The five phases fully specify issuance for the first ten years; there is no separate "rate knob" for that period. From year 10 the 3% fallback rate applies until the Timelock owner appends a phase with `addPhase`, after the 24-hour public delay. An appended phase's rate cannot exceed 1,000 basis points (10%) a year. No DAO exists yet; a future DAO may take over this power (Section 12.3).
 
 ---
 
@@ -470,7 +477,7 @@ Every charity page shows a clear "No Affiliation / Not Endorsed" banner by defau
 
 **Mechanism:**
 
-1. The OperatorSafe, acting as `charityFundOperator`, calls `charityFundBootstrap(pid, amount, beneficiary)` or `depositForWithLock(pid, amount, beneficiary)` directly, without a Timelock delay. The contract also accepts the `charityFund` address (ExtendOliveBranch) as caller, but that vault has no function that makes this call.
+1. The OperatorSafe, acting as `charityFundOperator`, calls `charityFundBootstrap(pid, amount, beneficiary)` directly, without a Timelock delay. No other address can make this call.
 2. The bootstrap OBN is staked and locked for that nonprofit's pool/beneficiary.
 3. The lock prevents the nonprofit from withdrawing the seeded principal, eliminating immediate dump risk while the position earns yield continuously.
 4. The nonprofit benefits from both the staker-share yield on its locked bootstrap position and the pool's 10% charity allocation routed to the charityWallet.
@@ -505,7 +512,7 @@ The annual allocation contracts are live under the NFT-registered, square-root v
 
 - Four-way split: 88% / 10% / 1% / 1%
 - 10-year emission schedule (changing every 2 years): 10% → 7.5% → 5% → 2.5% → 1.25% a year, then a 3% fallback rate
-- Admin lock semantics (increase-only, auto-shrink)
+- Lock semantics (bootstrap-only, auto-shrink)
 - Single-minter in OBNToken
 - Nonprofit self-stake policy
 - Bootstrap migration atomicity guarantees
@@ -596,7 +603,7 @@ OBN is designed so that nonprofit funding comes from newly minted rewards, not f
 - **Smart-contract risk:** The contracts may contain defects. The live contracts have not had a third-party security audit.
 - **Upgrade risk:** Token, Staking, AnnualGovernance, Lens, and OliveAssembly sit behind Timelock-owned UUPS proxies. An authorized upgrade could change any rule described in this paper, including the reward split, locks, and withdrawals.
 - **Administrative keys:** The 2-of-3 OperatorSafe schedules, executes, and cancels Timelock operations, administers the Timelock's roles, and acts directly as `charityFundOperator` and `voteAdmin`. The 24-hour delay and the two-signature requirement reduce this risk; they do not remove it. The current role setup can itself be changed by the Safe.
-- **Owner powers over positions:** The owner can force-exit a position, which returns the principal to the staker's own wallet and can forfeit pending rewards (Section 3.2.5), and can move a position within a pool through `updateCharityWallet` and `migrateBootstrap` (Section 3.2.4).
+- **Owner powers over positions:** The owner can force-exit any position, ignoring locks: the principal returns to the staker's own wallet, and pending rewards are forfeited unless the owner chooses to pay them out (Section 3.2.5). The owner can also move a nonprofit's locked bootstrap position to a new wallet with `migrateBootstrap`, which makes that wallet the pool's charity wallet (Section 3.2.4). That function moves only a position that is locked in full and held by the pool's current charity wallet; under V9.3.2 only a bootstrap deposit creates a lock, and `updateCharityWallet` changes a charity wallet only while neither the old nor the new wallet holds a stake in the pool (Section 3.2.6), so an ordinary staker's position cannot be moved. Each of these is an owner action, scheduled by the OperatorSafe through the Timelock and public on-chain for at least 24 hours before it can execute.
 - **Vault powers:** The Timelock can sweep either vault's balance, pay an approved nonprofit directly from ExtendOliveBranch, and replace either vault's governance address (Sections 3.4 and 3.5).
 - **Market risk:** Staked principal and rewards are OBN. Their market value can fall, so a user who withdraws the same number of tokens may hold less value than they staked. OBN has no maximum supply.
 - **Liveness:** Annual cycles need someone to send the start, preparation, and settlement transactions. Monthly autoclaim depends on the automation service running.
@@ -620,9 +627,9 @@ OBN is designed so that nonprofit funding comes from newly minted rewards, not f
 **OBNStakingLens (canonical analytics read layer):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -753,22 +760,25 @@ The Nonprofit Seed Reserve has a total allocation of **300M OBN**, with **50M OB
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` or `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` or `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — Calling wallet only; deposits each positive change and withdraws each negative change, in order; one zero or failing change reverts the whole call
+- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFundOperator` only)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — Calling wallet only
+- `registerAutoClaimWallets(users[])` — Open to anyone; lists each given wallet exactly when its auto-claim consent is on, without changing consent
+- `syncStakedPools(users[])` — Open to anyone; rewrites each given wallet's staked-pool record from its balances
 
 **Delegated execution:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Executor-only; requires current consent and month; 1–32 strictly ascending pool IDs
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Executor-only; requires current consent and month and an activated V9.3.2; 1–50 strictly ascending pool IDs (the automation service sends at most 32)
 
 **Admin mutations:**
 
 - `claimFor(pid, user)` (owner-only; independent of autoclaim consent)
 - `setAutoClaimExecutor(executor)` (owner-only; zero pauses automation)
-- `initializeV931(executor)` (owner-only, one-time reinitializer during upgrade)
+- `initializeV932()` (owner-only, one-time reinitializer called through `upgradeToAndCall` at activation; sets the version string to 9.3.2 and records the activation month, keeping the executor and every wallet's consent)
+- `reactivateV932()` (owner-only; called through `upgradeToAndCall` when the proxy returns to V9.3.2 after a rollback; same effect as `initializeV932()`)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -776,18 +786,17 @@ The Nonprofit Seed Reserve has a total allocation of **300M OBN**, with **50M OB
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (`charityFund` or `charityFundOperator`)
-- `setVersion(newVersion)` (owner-only)
-- `upgradeTo(newImplementation, data)` (owner-only, governance-compatible)
+- `upgradeToAndCall(newImplementation, data)` (owner-only; UUPS upgrade)
 
 **Views:**
 
-- `pendingRewards(pid, user)` — GROSS pending amount
-- `pendingRewardsMultiple(pids[], user)` — Pending amounts for multiple pools plus total
 - `autoClaimExecutor()` — Authorized automation smart account
 - `autoClaimPreference(user)` — Consent and consent nonce
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — Wallets listed with auto-claim on; a wallet whose consent changed while older code was live is listed correctly once `registerAutoClaimWallets` has run for it
 - `currentAutoClaimMonth()` — UTC year × 12 + month (January = 1)
-- `lastAutoClaimMonth(pid, user)` — Last successful automatic claim month
+- `lastAutoClaimMonth(pid, user)` — Last successful automatic claim month; exact for the current month only
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — `(complete, bits)` for pools `index × 240` to `index × 240 + 239`; the bits are reliable only when `complete` is true
 - `unlockedBalance(pid, user)` — Available to withdraw
 - `stakeElapsed(user)` — Total staking seconds
 - `poolLength()` — Number of pools
@@ -909,6 +918,7 @@ Read-only analytics layer; holds no funds. Recreates display/analytics views rem
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — A wallet's pools, and its monthly auto-claim status (Section 3.7)
 - `getVotingPower(user, snapshotBlock)` — Raw checkpointed staking power, without NFT eligibility or square-root weighting; use AnnualGovernanceV2's `getVotingPowerForCycle` for annual voting
 
 **Admin:**
@@ -963,15 +973,15 @@ And every year, the community decides how far to extend the olive branch.
 
 ## Appendix B — Deployed Contracts (Base Mainnet)
 
-This reference describes V9.3.1 staking behavior and the AnnualGovernanceV2 upgrade activated on October 7, 2026 (Base block 52283807). The governance revision does not change the staking version. Deployment transactions, proxy activation, and service activation are tracked in the [operational release record](governance-operations/2026-09-24-staking-v931-autoclaim-record.json).
+This reference describes V9.3.2 staking behavior, activated on December 29, 2026 (Base block 76603073, transaction [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d)) together with an OBNStakingLens upgrade in one Timelock operation. It also describes the AnnualGovernanceV2 upgrade, activated separately on October 7, 2026 (Base block 52283807). Deployment transactions, proxy activation, and service activation are tracked in the [V9.3.2 release record](governance-operations/2026-12-29-staking-v932-execution-record.json); the earlier V9.3.1 release is tracked in its [operational release record](governance-operations/2026-09-24-staking-v931-autoclaim-record.json).
 
-Use the staking proxy for deposits, claims, withdrawals, and consent changes. `MonthlyAutoClaimUpgradeable` is compiled into the V9.3.1 implementation and is not separately deployed.
+Use the staking proxy for deposits, claims, withdrawals, and consent changes. `MonthlyAutoClaimUpgradeableV2` and `StakedPoolsIndex` are compiled into the V9.3.2 implementation and are not separately deployed.
 
 | Contract | Type | Address | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -994,8 +1004,8 @@ Use the staking proxy for deposits, claims, withdrawals, and consent changes. `M
 
 ---
 
-**Version:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2 governance revision
+**Version:** 9.3.2 Proof-of-Contribution / AnnualGovernanceV2 governance revision
 
-**Date:** October 13, 2026 (wording corrections December 10 and 11, 2026)
+**Date:** December 29, 2026 (V9.3.2 staking revision; previous revision October 13, 2026, with wording corrections December 10 and 11, 2026)
 
 **Canonical Repository:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

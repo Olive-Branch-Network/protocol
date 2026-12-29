@@ -2,7 +2,7 @@
 
 [English](../WHITEPAPER.md) · [Tiếng Việt](WHITEPAPER.vi.md) · [한국어](WHITEPAPER.ko.md) · [日本語](WHITEPAPER.ja.md) · [简体中文](WHITEPAPER.zh-CN.md) · [हिन्दी](WHITEPAPER.hi.md) · [العربية](WHITEPAPER.ar.md) · [Русский](WHITEPAPER.ru.md) · **Deutsch** · [Português](WHITEPAPER.pt.md) · [Español](WHITEPAPER.es.md) · [Bahasa Indonesia](WHITEPAPER.id.md)
 
-> Diese Übersetzung dient lediglich der besseren Lesbarkeit. Maßgeblich ist die englische Fassung ([WHITEPAPER.md](../WHITEPAPER.md)); bei Abweichungen hat die englische Fassung Vorrang. Die Übersetzung wurde mit KI-Unterstützung auf Basis der Revision `3c740d855` erstellt und noch nicht von einem professionellen Übersetzer geprüft. Vertragsnamen, Funktionsnamen und Adressen bleiben auf Englisch.
+> Diese Übersetzung dient lediglich der besseren Lesbarkeit. Maßgeblich ist die englische Fassung ([WHITEPAPER.md](../WHITEPAPER.md)); bei Abweichungen hat die englische Fassung Vorrang. Die Übersetzung wurde mit KI-Unterstützung erstellt, auf den Stand der englischen Fassung vom 29. Dezember 2026 gebracht und noch nicht von einem professionellen Übersetzer geprüft. Vertragsnamen, Funktionsnamen und Adressen bleiben auf Englisch.
 
 ## Zweck
 
@@ -32,7 +32,7 @@ Dieses Dokument definiert die Protokollarchitektur, die Token-Ökonomie, das Mod
 - Gleicher APR pro Token in allen Pools zu jedem Zeitpunkt (Pool-APRs gleichen sich konstruktionsbedingt an)
 - Proof-of-Contribution-Buchführung über On-Chain-Finanzierungsflüsse und Beitragsansichten der Nutzer
 - Eine charityWallet pro Pool; keine "retire/active"-Flags auf Pools
-- Admin-Sperren können nur erhöht werden und schrumpfen automatisch, wenn das Guthaben sinkt; nur für den Bootstrap vorgesehen
+- Sperren entstehen nur durch Bootstrap-Einzahlungen gemeinnütziger Organisationen und schrumpfen automatisch, wenn das Guthaben sinkt
 - Einziger Minter: Nach setMinterOnce kann nur der Staking-Vertrag OBN minten
 - Zeitstempelbasierte Emissionsphasen mit einem über 10 Jahre abnehmenden Zeitplan, danach eine Auffangrate von 3%
 - Schutz vor Selbst-Staking gemeinnütziger Organisationen, Pool-Lebenszyklusverwaltung, atomare Bootstrap-Migration, Kontrollen für erzwungenen Notausstieg
@@ -144,7 +144,7 @@ Die Adresse `charityFund` leitet an **ExtendOliveBranch** und die Adresse `treas
 - Jahre 8–10: 1.25% Belohnungsrate (1.10% für Staker)
 - Nach Jahr 10 (ab dem 4. September 2035): 3.00% Auffang-Belohnungsrate (2.64% für Staker), bis eine neue Phase hinzugefügt wird
 
-Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der Aufteilung und enthält keinen Zinseszins. Der Timelock als Eigentümer kann mit `addPhase` künftige Phasen anfügen. Eine neue Phase kann nicht vor dem Ende der letzten beginnen, sodass die ersten zehn Jahre auf diesem Weg nicht geändert werden können; der Vertrag setzt keine Obergrenze für die Rate einer neuen Phase, und beginnt eine neue Phase später, als die letzte endet, laufen in der Lücke keine Belohnungen auf. Bestehende Phasen können ohne ein Vertrags-Upgrade nicht bearbeitet werden.
+Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der Aufteilung und enthält keinen Zinseszins. Der Timelock als Eigentümer kann mit `addPhase` künftige Phasen anfügen. Eine neue Phase kann nicht vor dem Ende der letzten beginnen, sodass die ersten zehn Jahre auf diesem Weg nicht geändert werden können; die Rate einer neuen Phase darf 1,000 Basispunkte (10%) pro Jahr nicht überschreiten, und beginnt eine neue Phase später, als die letzte endet, laufen in der Lücke keine Belohnungen auf. Bestehende Phasen können ohne ein Vertrags-Upgrade nicht bearbeitet werden.
 
 **Gleicher APR pro Pool:** Konstruktionsbedingt hängt der APR pro Token nur von der aktiven Phase ab, nicht davon, welchen Pool Sie wählen.
 
@@ -160,13 +160,18 @@ Die Belohnungsrate ist ein jährlicher Prozentsatz des gestakten Betrags vor der
 - `depositFor(pid, amount, beneficiary)` — Im Namen einer anderen Adresse staken
 - `depositWithPermit(...)` — Mit ERC20 Permit staken (ohne separate Genehmigung)
 - `withdraw(pid, amount)` — Nicht gesperrtes Guthaben abheben
+- `adjustStakes(pids, changes)` — In einer Transaktion in mehrere Pools staken und aus mehreren Pools abheben: Jede positive Änderung wird eingezahlt und jede negative Änderung abgehoben, in der angegebenen Reihenfolge und nach denselben Regeln wie bei `deposit` und `withdraw`; eine Änderung von null oder eine fehlschlagende Änderung macht den gesamten Aufruf rückgängig. Einzahlungen erfordern eine bestehende Token-Genehmigung
 - `claim(pid)` — Ausstehende Belohnungen beanspruchen
 - `claimFor(pid, user)` — Beanspruchung im Namen einer anderen Adresse, nur für den Eigentümer
 - `claimMultiple(pids[])` — Ausstehende Belohnungen aus mehreren Pools in einer Transaktion beanspruchen
 - `setAutoClaimEnabled(bool)` — Zustimmung der aufrufenden Wallet für alle ihre Pools festlegen
 - `autoClaimFor(pids[], user, month, consentNonce)` — Dedizierter Executor reicht einen autorisierten monatlichen Stapel ein
 
-Staker können sich on-chain für das gesponserte monatliche Autoclaim für alle aktuellen und künftigen Pools ihrer Wallet entscheiden. Das Automatisierungskonto bündelt Pools mit positiven beanspruchbaren Nutzerbelohnungen, bis zu 32 Pools pro Transaktion, und zahlt Gas über den konfigurierten Paymaster. Der Vertrag erlaubt eine erfolgreiche automatische Beanspruchung pro Pool und UTC-Kalendermonat. Belohnungen folgen derselben Aufteilung 88% / 10% / 1% / 1% und gehen an dieselben Empfänger wie bei manuellen Beanspruchungen. Nutzer können die Zustimmung jederzeit deaktivieren; Einzahlungen, Abhebungen und manuelle Beanspruchungen bleiben verfügbar. Autoclaim überträgt kein Kapital, reinvestiert keine Belohnungen und ändert keine Stimmkraft.
+Staker können sich on-chain für das gesponserte monatliche Autoclaim für alle aktuellen und künftigen Pools ihrer Wallet entscheiden. Das Automatisierungskonto bündelt Pools mit positiven beanspruchbaren Nutzerbelohnungen, bis zu 32 Pools pro Transaktion, und zahlt Gas über den konfigurierten Paymaster. Der Vertrag erlaubt eine erfolgreiche automatische Beanspruchung pro Wallet, Pool und UTC-Kalendermonat. Belohnungen folgen derselben Aufteilung 88% / 10% / 1% / 1% und gehen an dieselben Empfänger wie bei manuellen Beanspruchungen. Nutzer können die Zustimmung jederzeit deaktivieren; Einzahlungen, Abhebungen und manuelle Beanspruchungen bleiben verfügbar. Autoclaim überträgt kein Kapital, reinvestiert keine Belohnungen und ändert keine Stimmkraft.
+
+Ab V9.3.2 akzeptiert der Vertrag bis zu 50 streng aufsteigende Pool-IDs in einer automatischen Beanspruchung (`MAX_AUTO_CLAIM_POOLS`); der Automatisierungsdienst behält sein Limit von 32 bei. Automatische Beanspruchungen werden abgelehnt, bis eine V9.3.2-Aktivierung (`initializeV932` oder `reactivateV932`) den Aktivierungsmonat festgehalten hat, und jedes Upgrade weg von V9.3.2 löscht diesen Eintrag. Im Aktivierungsmonat wird ein Pool, der für eine Wallet bereits unter V9.3.1 automatisch beansprucht wurde, für diese Wallet nicht erneut beansprucht. Nach jedem Rollback des Staking-Vertrags lässt der Automatisierungsdienst automatische Beanspruchungen ausgeschaltet, bis der nächste UTC-Kalendermonat beginnt. `lastAutoClaimMonth` ist nur für den aktuellen Monat exakt; die `MonthlyAutoClaimed`-Ereignisse sind die vollständige Beanspruchungshistorie.
+
+Bei einer Beanspruchung über mehrere Pools (`claimMultiple` oder `autoClaimFor`) werden die vier Anteile weiterhin pro Pool berechnet und gerundet, und die 10% jedes Pools werden an die charityWallet dieses Pools gemintet. Die 88% des Stakers und die beiden 1%-Anteile werden über die Pools hinweg addiert und pro Aufruf jeweils einmal gemintet. `Claim`- und `CharityDistributed`-Ereignisse bleiben pro Pool; `TreasuryDistributed` und `CharityFundDistributed` melden die Summen des Aufrufs. Beitragsaufzeichnungen werden weiterhin pro Nutzer in jedem Pool und pro Nutzer über alle Pools hinweg geführt.
 
 Änderungen der Zustimmung machen zuvor eingereihte Anfragen ungültig. Eine erneute Aktivierung setzt die Monatslimits nicht zurück. Ein UTC-Kalendermonat ist kein rollierendes 30-Tage-Intervall; manuelle Beanspruchungen verbrauchen das automatische Kontingent nicht. Ein Pool ist berechtigt, wenn der Nutzeranteil nach ganzzahliger Rundung positiv ist; es gibt keine Mindestbelohnung auf Dienstebene. Das Sponsoring der Opt-in- oder Opt-out-Transaktion hängt von der Wallet-Unterstützung ab. Das nur dem Eigentümer vorbehaltene `claimFor` bleibt von der Autoclaim-Zustimmung unabhängig. Bereitstellungs- und Aktivierungsstatus sind in Anhang B festgehalten.
 
@@ -191,7 +196,7 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 - `removePool(pid)` — Weiches Löschen, nachdem der Pool vollständig leer ist (totalStaked == 0)
 - Keine Neuindizierung der PID; abwärtskompatibel
-- **Treasury-Sicherheit:** Wenn vor der Entfernung noch Alt-Charity aufgelaufen ist, wird sie an die charityWallet des Pools geleitet; anschließend richtet die Entfernung die charityWallet des Pools auf die treasury-Adresse (TheOffering) aus
+- **Treasury-Sicherheit:** Die Entfernung richtet die charityWallet des Pools auf die treasury-Adresse (TheOffering) aus
 - Verhindert, dass ein späterer Mint für den entfernten Pool festhängt
 
 #### 3.2.3 Schutz vor Selbst-Staking gemeinnütziger Organisationen
@@ -201,14 +206,14 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 **Durchsetzung:** Die Funktion `_enforceCharitySelfStakePolicy` prüft:
 
 - Ist der Begünstigte die Charity-Wallet des Pools?
-- Falls ja: Ist der Aufrufer `charityFund` oder `charityFundOperator` UND ist die Einzahlung gesperrt UND ist das aktuelle Guthaben null?
+- Falls ja: Ist der Aufrufer `charityFundOperator` UND ist die Einzahlung gesperrt UND ist das aktuelle Guthaben null?
 - Wenn alles zutrifft, erlauben (erster Bootstrap). Andernfalls ablehnen.
 
 **Begründung:** Verhindert versehentliches oder böswilliges Selbst-Staking gemeinnütziger Organisationen, das die Belohnungsdynamik des Pools stören oder Angriffe ermöglichen könnte.
 
 #### 3.2.4 Atomare Bootstrap-Migration
 
-**Funktion:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**Funktion:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)` (nur Eigentümer, nonReentrant)
 
 **Atomare Garantien:**
 
@@ -222,12 +227,12 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 - oldNonprofit IST die aktuelle Charity-Wallet des Pools
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit hat einen Stake ungleich null
+- oldNonprofit hat einen positiven Stake, der vollständig gesperrt ist
 - newNonprofit hat noch keinen Stake in diesem Pool
 
 **Zweck:** Ermöglicht nahtlose Übertragungen von Positionen gemeinnütziger Organisationen (z. B. bei Adresskompromittierung oder Wallet-Rotation) ohne Verlust oder Festhängen von Belohnungen.
 
-**Grenzen der Prüfung:** Der Vertrag prüft, dass `oldNonprofit` die aktuelle Charity-Wallet des Pools ist und eine Position hält. Er prüft nicht, ob die Position der Seed einer gemeinnützigen Organisation ist. In Kombination mit `updateCharityWallet` (Abschnitt 3.2.6) könnte der Eigentümer daher die Position jedes beliebigen Stakers in diesem Pool auf eine andere Adresse verschieben. Beide Funktionen sind dem Eigentümer vorbehalten: Sie können nur vom OperatorSafe (2-of-3) über das 24-Stunden-Timelock aufgerufen werden, sodass jede solche Operation mindestens einen Tag lang on-chain öffentlich ist, bevor sie ausgeführt werden kann.
+**Grenzen der Prüfung:** Die Funktion verschiebt nur eine Position, die vollständig gesperrt ist und von der aktuellen Charity-Wallet des Pools gehalten wird. Unter V9.3.2 erzeugt nur eine Bootstrap-Einzahlung eine Sperre, und `updateCharityWallet` (Abschnitt 3.2.6) kann keine Wallet, die einen Stake im Pool hält, zur Charity-Wallet dieses Pools machen, sodass die Position eines gewöhnlichen Stakers auf diesem Weg nicht verschoben werden kann. Der Vertrag prüft nicht, wer `newNonprofit` kontrolliert. Beide Funktionen sind dem Eigentümer vorbehalten: Sie können nur vom OperatorSafe (2-of-3) über das 24-Stunden-Timelock aufgerufen werden, sodass jede solche Operation mindestens einen Tag lang on-chain öffentlich ist, bevor sie ausgeführt werden kann.
 
 #### 3.2.5 Erzwungener Notausstieg
 
@@ -246,28 +251,28 @@ Autoclaim-Einstellungen sind an Staking-Adressen gebunden und von künftigen Ide
 
 **Funktion:** `updateCharityWallet(pid, newWallet)` (nur Eigentümer)
 
-**Ermöglicht:** Die Aktualisierung der Charity-Adresse eines Pools (z. B. bei Kompromittierung oder Rotation auf eine neue Adresse).
+**Ermöglicht:** Die Aktualisierung der Charity-Adresse eines Pools (z. B. bei Kompromittierung oder Rotation auf eine neue Adresse), nur solange weder die aktuelle noch die neue Adresse einen Stake in diesem Pool hält. Eine Charity-Wallet, die die Bootstrap-Position des Pools hält, wird über `migrateBootstrap` (Abschnitt 3.2.4) geändert.
 
 **Nachverfolgt über:** Ereignis CharityWalletUpdated.
 
 #### 3.2.7 Sperrverwaltung
 
-**Funktion:** `setLockedAmount(pid, user, amount)` (`charityFund` oder `charityFundOperator`; der Operator kann nur die eigene Charity-Wallet des Pools sperren)
+**Funktion:** `charityFundBootstrap(pid, amount, beneficiary)` (nur `charityFundOperator`) ist der einzige Aufruf, der eine Sperre erzeugt; er sperrt die gesamte Einzahlung. V9.3.2 hat keine Funktion, die eine Sperre direkt setzt.
 
 **Regeln:**
 
-- Über diese Funktion kann eine Sperre nur ERHÖHT oder beibehalten werden; niemals verringert
+- Eine Sperre wird nur für die aktuelle Charity-Wallet des Pools erzeugt, in einem Pool, der nicht stillgelegt ist, und nur solange diese Wallet keinen Stake im Pool hält
 - Darf das Guthaben des Nutzers nicht übersteigen
 - Sperren schrumpfen automatisch, wenn das Guthaben unter den Sperrbetrag fällt
-- Nur für Bootstrap-Einzahlungen vorgesehen
+- Gewöhnliche Einzahlungen, einschließlich solcher über `adjustStakes`, können keine Sperre erzeugen oder erhöhen
 - Eine Sperre endet nur durch eine Aktion des Eigentümers: Ein erzwungener Ausstieg (Abschnitt 3.2.5) hebt sie auf, und eine Bootstrap-Migration (Abschnitt 3.2.4) überträgt sie auf die neue Adresse
 
 **Beobachtbarkeit:**
 
-Analyseabfragen werden über **OBNStakingLens** (Abschnitt 3.7) bereitgestellt — die kanonische Leseschicht für Frontends und Dashboards. Sperr- und Guthabenabfragen bleiben direkt am Staking-Vertrag:
+Analyseabfragen werden über **OBNStakingLens** (Abschnitt 3.7) bereitgestellt — die kanonische Leseschicht für Frontends und Dashboards. Ausstehende Belohnungen werden über Lens abgefragt; Sperr-, Guthaben-, Staking-Zeit- und Beitragsabfragen bleiben direkt am Staking-Vertrag:
 
-- `pendingRewards(pid, user)` — Gibt den BRUTTO ausstehenden Betrag zurück
-- `pendingRewardsMultiple(pids[], user)` — Gibt ausstehende Beträge für mehrere Pools plus Summe zurück
+- Lens `pendingRewards(pid, user)` — Gibt den BRUTTO ausstehenden Betrag zurück
+- Lens `pendingRewardsMultiple(pids[], user)` — Gibt ausstehende Beträge für mehrere Pools plus Summe zurück
 - `unlockedBalance(pid, user)` — Gibt das Guthaben abzüglich Sperre zurück
 - `stakeElapsed(user)` — Gesamte Staking-Sekunden (bleiben über Unstakes hinweg erhalten)
 - `charityContributedByUserInPool(pid, user)` — Gesamte dem Nutzer in einem Pool zurechenbare gemintete Charity
@@ -353,7 +358,9 @@ OBNStakingLens ist ein dedizierter schreibgeschützter Analysevertrag. Er ist di
 - `getPoolStats(pid)` — Statistiken pro Pool: Charity-Wallet, gestakter Betrag, Staker-Anzahl, Akkumulatorzustand
 - `getUserPoolView(pid, user)` — Nutzerspezifische Staking-Daten: Guthaben, Sperre, ausstehende Belohnungen, Aktivstatus
 - `getPoolAPR(pid)` — Aktueller APR für den Staker-Anteil eines Pools
-- `pendingCharityFor(pid)` — Aufgelaufener, aber noch nicht geminteter Alt-Charity-Betrag pro Pool
+- `pendingCharityFor(pid)` — Alt-Charity-Topf pro Pool; immer 0, aus Kompatibilitätsgründen beibehalten
+- `getStakedPools(user)` — Die Pools, in denen eine Wallet gestakt ist, gelesen aus der Aufzeichnung des Staking-Vertrags, wenn diese Aufzeichnung vollständig ist, andernfalls durch Prüfung jedes Pools
+- `getAutoClaimStatus(user)` — Autoclaim-Zustimmung und Nonce einer Wallet, der aktuelle Beanspruchungsmonat, die Anzahl der mit eingeschaltetem Autoclaim gelisteten Wallets, die Pools der Wallet und welche davon in diesem Monat automatisch beansprucht wurden
 
 **Zugriffskontrolle:** `owner` (Timelock) kontrolliert Upgrades. Lens liest als reiner Ansichtsaufrufer vom Staking-Proxy und hält keine Mittel; der einzige gespeicherte Wert ist die Adresse des Staking-Proxys.
 
@@ -437,9 +444,9 @@ Diese dreifache Unterscheidung ist wichtig:
 - Die **gemeinnützige Seed-Reserve** finanziert Bootstrap-Stakes aus zugeteilten Beständen.
 - Die **jährlichen Governance-Ströme 1% + 1%** sind laufende Emissionen, die jährlich durch Community-Abstimmungen entschieden werden.
 
-### 5.3 Bootstrap-Sperren (nur erhöhbar)
+### 5.3 Bootstrap-Sperren
 
-**Richtlinie:** Über die Funktion zum Setzen von Sperren kann lockedAmount nur erhöht und niemals verringert werden; Sperren schrumpfen automatisch, wenn das Guthaben des Nutzers unter die gespeicherte Sperre fällt. Eine Sperre ist keine Verbrennung: Der Eigentümer kann eine gesperrte Position weiterhin durch einen erzwungenen Ausstieg oder eine Bootstrap-Migration beenden oder verschieben (Abschnitte 3.2.4 und 3.2.5).
+**Richtlinie:** Eine Sperre wird nur durch eine Bootstrap-Einzahlung erzeugt, die die gesamte Einzahlung sperrt; keine Funktion kann eine Sperre direkt setzen oder senken, und Sperren schrumpfen automatisch, wenn das Guthaben des Nutzers unter die gespeicherte Sperre fällt. Eine Sperre ist keine Verbrennung: Der Eigentümer kann eine gesperrte Position weiterhin durch einen erzwungenen Ausstieg oder eine Bootstrap-Migration beenden oder verschieben (Abschnitte 3.2.4 und 3.2.5).
 
 **Zweck:** Ausschließlich für den Bootstrap-Mechanismus. Sperren stellen sicher, dass die gemeinnützige Organisation das Seed-Kapital nicht abheben kann, während der Begünstigte vom ersten Tag an Rendite verdient. Das wahrt die TVL-Integrität und schützt vor sofortigem Abverkauf der Seed-Token.
 
@@ -447,7 +454,7 @@ Diese dreifache Unterscheidung ist wichtig:
 
 ### 5.4 Emissionssteuerung
 
-Die fünf Phasen legen die Ausgabe für die ersten zehn Jahre vollständig fest; für diesen Zeitraum gibt es keinen separaten „Ratenregler“. Ab Jahr 10 gilt die Auffangrate von 3%, bis der Timelock als Eigentümer nach der 24-stündigen öffentlichen Verzögerung mit `addPhase` eine Phase anfügt. Der Vertrag setzt keine Obergrenze für die Rate einer angefügten Phase. Eine DAO gibt es noch nicht; eine künftige DAO kann diese Befugnis übernehmen (Abschnitt 12.3).
+Die fünf Phasen legen die Ausgabe für die ersten zehn Jahre vollständig fest; für diesen Zeitraum gibt es keinen separaten „Ratenregler“. Ab Jahr 10 gilt die Auffangrate von 3%, bis der Timelock als Eigentümer nach der 24-stündigen öffentlichen Verzögerung mit `addPhase` eine Phase anfügt. Die Rate einer angefügten Phase darf 1,000 Basispunkte (10%) pro Jahr nicht überschreiten. Eine DAO gibt es noch nicht; eine künftige DAO kann diese Befugnis übernehmen (Abschnitt 12.3).
 
 ---
 
@@ -474,7 +481,7 @@ Jede Charity-Seite zeigt standardmäßig ein deutliches Banner „Keine Zugehör
 
 **Mechanismus:**
 
-1. Der OperatorSafe ruft als `charityFundOperator` `charityFundBootstrap(pid, amount, beneficiary)` oder `depositForWithLock(pid, amount, beneficiary)` direkt auf, ohne Timelock-Verzögerung. Der Vertrag akzeptiert auch die Adresse `charityFund` (ExtendOliveBranch) als Aufrufer, doch dieser Tresor hat keine Funktion, die diesen Aufruf ausführt.
+1. Der OperatorSafe ruft als `charityFundOperator` `charityFundBootstrap(pid, amount, beneficiary)` direkt auf, ohne Timelock-Verzögerung. Keine andere Adresse kann diesen Aufruf ausführen.
 2. Das Bootstrap-OBN wird für den Pool/Begünstigten dieser gemeinnützigen Organisation gestakt und gesperrt.
 3. Die Sperre verhindert, dass die gemeinnützige Organisation das Seed-Kapital abhebt, und beseitigt so das Risiko eines sofortigen Abverkaufs, während die Position fortlaufend Rendite verdient.
 4. Die gemeinnützige Organisation profitiert sowohl von der Staker-Anteil-Rendite auf ihre gesperrte Bootstrap-Position als auch von der 10%-Charity-Zuteilung des Pools, die an die charityWallet geleitet wird.
@@ -509,7 +516,7 @@ Die Verträge für die jährliche Zuteilung sind nach dem NFT-registrierten Quad
 
 - Vierfach-Aufteilung: 88% / 10% / 1% / 1%
 - 10-jähriger Emissionsplan (Änderung alle 2 Jahre): 10% → 7.5% → 5% → 2.5% → 1.25% pro Jahr, danach eine Auffangrate von 3%
-- Semantik der Admin-Sperren (nur erhöhbar, automatisches Schrumpfen)
+- Semantik der Sperren (nur durch Bootstrap, automatisches Schrumpfen)
 - Einziger Minter in OBNToken
 - Richtlinie zum Selbst-Staking gemeinnütziger Organisationen
 - Atomaritätsgarantien der Bootstrap-Migration
@@ -600,7 +607,7 @@ OBN ist so gestaltet, dass die Finanzierung gemeinnütziger Organisationen aus n
 - **Smart-Contract-Risiko:** Die Verträge können Fehler enthalten. Die Live-Verträge wurden keinem Sicherheitsaudit durch Dritte unterzogen.
 - **Upgrade-Risiko:** Token, Staking, AnnualGovernance, Lens und OliveAssembly liegen hinter Timelock-eigenen UUPS-Proxys. Ein autorisiertes Upgrade könnte jede in diesem Papier beschriebene Regel ändern, einschließlich der Belohnungsaufteilung, der Sperren und der Abhebungen.
 - **Administrative Schlüssel:** Der 2-of-3 OperatorSafe plant, führt aus und bricht Timelock-Operationen ab, verwaltet die Rollen des Timelock und handelt direkt als `charityFundOperator` und `voteAdmin`. Die 24-stündige Verzögerung und das Erfordernis zweier Signaturen verringern dieses Risiko; sie beseitigen es nicht. Die aktuelle Rollenkonfiguration kann selbst vom Safe geändert werden.
-- **Befugnisse des Eigentümers über Positionen:** Der Eigentümer kann einen Force-Exit für eine Position ausführen, der das Kapital an die eigene Wallet des Stakers zurückgibt und ausstehende Belohnungen verfallen lassen kann (Abschnitt 3.2.5), und er kann eine Position innerhalb eines Pools über `updateCharityWallet` und `migrateBootstrap` verschieben (Abschnitt 3.2.4).
+- **Befugnisse des Eigentümers über Positionen:** Der Eigentümer kann für jede Position einen Force-Exit ausführen und dabei Sperren ignorieren: Das Kapital geht an die eigene Wallet des Stakers zurück, und ausstehende Belohnungen verfallen, es sei denn, der Eigentümer entscheidet sich, sie auszuzahlen (Abschnitt 3.2.5). Der Eigentümer kann außerdem die gesperrte Bootstrap-Position einer gemeinnützigen Organisation mit `migrateBootstrap` auf eine neue Wallet verschieben, wodurch diese Wallet zur Charity-Wallet des Pools wird (Abschnitt 3.2.4). Diese Funktion verschiebt nur eine Position, die vollständig gesperrt ist und von der aktuellen Charity-Wallet des Pools gehalten wird; unter V9.3.2 erzeugt nur eine Bootstrap-Einzahlung eine Sperre, und `updateCharityWallet` ändert eine Charity-Wallet nur, solange weder die alte noch die neue Wallet einen Stake im Pool hält (Abschnitt 3.2.6), sodass die Position eines gewöhnlichen Stakers nicht verschoben werden kann. Jede dieser Maßnahmen ist eine Eigentümeraktion, die vom OperatorSafe über das Timelock geplant wird und mindestens 24 Stunden lang on-chain öffentlich ist, bevor sie ausgeführt werden kann.
 - **Befugnisse über die Tresore:** Das Timelock kann das Guthaben jedes der beiden Tresore abziehen, eine genehmigte gemeinnützige Organisation direkt aus ExtendOliveBranch bezahlen und die Governance-Adresse jedes der beiden Tresore ersetzen (Abschnitte 3.4 und 3.5).
 - **Marktrisiko:** Gestaktes Kapital und Belohnungen bestehen aus OBN. Ihr Marktwert kann fallen, sodass ein Nutzer, der dieselbe Anzahl Token abhebt, weniger Wert halten kann, als er gestakt hat. OBN hat kein maximales Angebot.
 - **Betriebsfähigkeit:** Jährliche Zyklen erfordern, dass jemand die Start-, Vorbereitungs- und Abrechnungstransaktionen sendet. Das monatliche Autoclaim hängt davon ab, dass der Automatisierungsdienst läuft.
@@ -624,9 +631,9 @@ OBN ist so gestaltet, dass die Finanzierung gemeinnütziger Organisationen aus n
 **OBNStakingLens (kanonische Analyse-Leseschicht):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -757,22 +764,25 @@ Die gemeinnützige Seed-Reserve hat eine Gesamtzuteilung von **300M OBN**, wobei
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` oder `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` oder `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — Nur aufrufende Wallet; zahlt jede positive Änderung ein und hebt jede negative Änderung ab, in der angegebenen Reihenfolge; eine einzige Änderung von null oder eine fehlschlagende Änderung macht den gesamten Aufruf rückgängig
+- `charityFundBootstrap(pid, amount, beneficiary)` (nur `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — Nur aufrufende Wallet
+- `registerAutoClaimWallets(users[])` — Für jeden aufrufbar; listet jede angegebene Wallet genau dann, wenn ihre Autoclaim-Zustimmung eingeschaltet ist, ohne die Zustimmung zu ändern
+- `syncStakedPools(users[])` — Für jeden aufrufbar; schreibt die Aufzeichnung der gestakten Pools jeder angegebenen Wallet anhand ihrer Guthaben neu
 
 **Delegierte Ausführung:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Nur Executor; erfordert aktuelle Zustimmung und aktuellen Monat; 1–32 streng aufsteigende Pool-IDs
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Nur Executor; erfordert aktuelle Zustimmung und aktuellen Monat sowie ein aktiviertes V9.3.2; 1–50 streng aufsteigende Pool-IDs (der Automatisierungsdienst sendet höchstens 32)
 
 **Verändernde Admin-Funktionen:**
 
 - `claimFor(pid, user)` (nur Eigentümer; unabhängig von der Autoclaim-Zustimmung)
 - `setAutoClaimExecutor(executor)` (nur Eigentümer; null pausiert die Automatisierung)
-- `initializeV931(executor)` (nur Eigentümer, einmaliger Reinitializer während des Upgrades)
+- `initializeV932()` (nur Eigentümer, einmaliger Reinitializer, der bei der Aktivierung über `upgradeToAndCall` aufgerufen wird; setzt die Versionszeichenfolge auf 9.3.2 und hält den Aktivierungsmonat fest, wobei der Executor und die Zustimmung jeder Wallet erhalten bleiben)
+- `reactivateV932()` (nur Eigentümer; wird über `upgradeToAndCall` aufgerufen, wenn der Proxy nach einem Rollback zu V9.3.2 zurückkehrt; gleiche Wirkung wie `initializeV932()`)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -780,18 +790,17 @@ Die gemeinnützige Seed-Reserve hat eine Gesamtzuteilung von **300M OBN**, wobei
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (`charityFund` oder `charityFundOperator`)
-- `setVersion(newVersion)` (nur Eigentümer)
-- `upgradeTo(newImplementation, data)` (nur Eigentümer, Governance-kompatibel)
+- `upgradeToAndCall(newImplementation, data)` (nur Eigentümer; UUPS-Upgrade)
 
 **Ansichten:**
 
-- `pendingRewards(pid, user)` — BRUTTO ausstehender Betrag
-- `pendingRewardsMultiple(pids[], user)` — Ausstehende Beträge für mehrere Pools plus Summe
 - `autoClaimExecutor()` — Autorisiertes Smart-Konto für die Automatisierung
 - `autoClaimPreference(user)` — Zustimmung und Zustimmungs-Nonce
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — Mit eingeschaltetem Autoclaim gelistete Wallets; eine Wallet, deren Zustimmung sich änderte, während älterer Code aktiv war, wird korrekt gelistet, sobald `registerAutoClaimWallets` für sie ausgeführt wurde
 - `currentAutoClaimMonth()` — UTC-Jahr × 12 + Monat (Januar = 1)
-- `lastAutoClaimMonth(pid, user)` — Monat der letzten erfolgreichen automatischen Beanspruchung
+- `lastAutoClaimMonth(pid, user)` — Monat der letzten erfolgreichen automatischen Beanspruchung; nur für den aktuellen Monat exakt
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — `(complete, bits)` für die Pools `index × 240` bis `index × 240 + 239`; die Bits sind nur verlässlich, wenn `complete` true ist
 - `unlockedBalance(pid, user)` — Zum Abheben verfügbar
 - `stakeElapsed(user)` — Gesamte Staking-Sekunden
 - `poolLength()` — Anzahl der Pools
@@ -913,6 +922,7 @@ Schreibgeschützte Analyseschicht; hält keine Mittel. Bildet aus StakingPoolsV9
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — Die Pools einer Wallet und ihr monatlicher Autoclaim-Status (Abschnitt 3.7)
 - `getVotingPower(user, snapshotBlock)` — Rohe Staking-Stimmkraft mit Checkpoints, ohne NFT-Berechtigung oder Quadratwurzel-Gewichtung; verwenden Sie für die jährliche Abstimmung `getVotingPowerForCycle` von AnnualGovernanceV2
 
 **Admin:**
@@ -967,15 +977,15 @@ Und jedes Jahr entscheidet die Community, wie weit sie den Olivenzweig reicht.
 
 ## Anhang B — Bereitgestellte Verträge (Base Mainnet)
 
-Diese Referenz beschreibt das Staking-Verhalten von V9.3.1 und das am 7. Oktober 2026 (Base-Block 52283807) aktivierte AnnualGovernanceV2-Upgrade. Die Governance-Überarbeitung ändert die Staking-Version nicht. Bereitstellungstransaktionen, Proxy-Aktivierung und Dienstaktivierung werden im [operativen Release-Protokoll](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json) nachverfolgt.
+Diese Referenz beschreibt das Staking-Verhalten von V9.3.2, aktiviert am 29. Dezember 2026 (Base-Block 76603073, Transaktion [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d)) zusammen mit einem OBNStakingLens-Upgrade in einer einzigen Timelock-Operation. Sie beschreibt außerdem das AnnualGovernanceV2-Upgrade, das separat am 7. Oktober 2026 (Base-Block 52283807) aktiviert wurde. Bereitstellungstransaktionen, Proxy-Aktivierung und Dienstaktivierung werden im [V9.3.2-Release-Protokoll](../governance-operations/2026-12-29-staking-v932-execution-record.json) nachverfolgt; das frühere V9.3.1-Release wird in seinem [operativen Release-Protokoll](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json) nachverfolgt.
 
-Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen und Zustimmungsänderungen. `MonthlyAutoClaimUpgradeable` ist in die V9.3.1-Implementierung kompiliert und nicht separat bereitgestellt.
+Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen und Zustimmungsänderungen. `MonthlyAutoClaimUpgradeableV2` und `StakedPoolsIndex` sind in die V9.3.2-Implementierung kompiliert und nicht separat bereitgestellt.
 
 | Vertrag | Typ | Adresse | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -998,8 +1008,8 @@ Verwenden Sie den Staking-Proxy für Einzahlungen, Beanspruchungen, Abhebungen u
 
 ---
 
-**Version:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2-Governance-Überarbeitung
+**Version:** 9.3.2 Proof-of-Contribution / AnnualGovernanceV2-Governance-Überarbeitung
 
-**Datum:** 13. Oktober 2026 (Wortlautkorrekturen am 10. und 11. Dezember 2026)
+**Datum:** 29. Dezember 2026 (V9.3.2-Staking-Überarbeitung; vorherige Überarbeitung vom 13. Oktober 2026, mit Wortlautkorrekturen am 10. und 11. Dezember 2026)
 
 **Kanonisches Repository:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

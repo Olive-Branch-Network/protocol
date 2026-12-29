@@ -2,7 +2,7 @@
 
 [English](../WHITEPAPER.md) · [Tiếng Việt](WHITEPAPER.vi.md) · [한국어](WHITEPAPER.ko.md) · [日本語](WHITEPAPER.ja.md) · **简体中文** · [हिन्दी](WHITEPAPER.hi.md) · [العربية](WHITEPAPER.ar.md) · [Русский](WHITEPAPER.ru.md) · [Deutsch](WHITEPAPER.de.md) · [Português](WHITEPAPER.pt.md) · [Español](WHITEPAPER.es.md) · [Bahasa Indonesia](WHITEPAPER.id.md)
 
-> 本译文仅为方便阅读而提供。英文版([WHITEPAPER.md](../WHITEPAPER.md))为权威版本;如有差异,以英文版为准。本译文基于修订版本 `3c740d855`,在 AI 协助下完成,尚未经过专业译者审校。合约名称、函数名称和地址均保留英文原文。
+> 本译文仅为方便阅读而提供。英文版([WHITEPAPER.md](../WHITEPAPER.md))为权威版本;如有差异,以英文版为准。本译文在 AI 协助下完成,已按 2026 年 12 月 29 日的英文版更新,尚未经过专业译者审校。合约名称、函数名称和地址均保留英文原文。
 
 ## 宗旨
 
@@ -32,7 +32,7 @@ OBN 引入了一个贡献层,质押活动会在其中产生与用户所支持事
 - 在任一时刻,所有资金池的每枚代币 APR 相同(资金池 APR 按设计趋于一致)
 - 通过链上公益资金流和用户贡献视图实现 Proof-of-Contribution 核算
 - 每个资金池一个 charityWallet;资金池没有 "retire/active" 标记
-- 管理员锁定只增不减,余额下降时自动缩减;仅用于引导阶段
+- 锁定仅由公益组织的引导存款创建,余额下降时自动缩减
 - 单一铸造者:在 setMinterOnce 之后,只有质押合约可以铸造 OBN
 - 基于时间戳的释放阶段,采用 10 年递减计划,之后采用 3% 的后备奖励率
 - 公益组织自质押防护、资金池生命周期管理、原子化引导迁移、紧急强制退出控制
@@ -144,7 +144,7 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 - 第 8–10 年:1.25% 奖励率(质押者获得 1.10%)
 - 第 10 年之后(自 2035 年 9 月 4 日起):3.00% 后备奖励率(质押者获得 2.64%),直至添加新阶段
 
-奖励率是质押金额的年化百分比,按分配前计算,且不含复利。Timelock 所有者可以通过 `addPhase` 追加未来阶段。新阶段不能在上一个阶段结束之前开始,因此前十年无法通过这种方式更改;合约未对新阶段的奖励率设定上限,并且如果新阶段的开始时间晚于上一个阶段的结束时间,其间的空档期不会产生奖励。现有阶段若不升级合约则无法修改。
+奖励率是质押金额的年化百分比,按分配前计算,且不含复利。Timelock 所有者可以通过 `addPhase` 追加未来阶段。新阶段不能在上一个阶段结束之前开始,因此前十年无法通过这种方式更改;新阶段的奖励率每年不得超过 1,000 个基点(10%),并且如果新阶段的开始时间晚于上一个阶段的结束时间,其间的空档期不会产生奖励。现有阶段若不升级合约则无法修改。
 
 **各资金池 APR 相同:** 根据构造,每枚代币的 APR 仅取决于当前有效阶段,与你选择哪个资金池无关。
 
@@ -160,13 +160,18 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 - `depositFor(pid, amount, beneficiary)` — 代表另一地址质押
 - `depositWithPermit(...)` — 使用 ERC20 Permit 质押(无需单独授权)
 - `withdraw(pid, amount)` — 提取未锁定余额
+- `adjustStakes(pids, changes)` — 在一笔交易中向多个资金池质押并从多个资金池提取:每个正变动作为存款存入,每个负变动被提取,按给定顺序执行,并适用与 `deposit` 和 `withdraw` 相同的规则;任何为零或失败的变动都会使整个调用回滚。存款需要已有的代币授权
 - `claim(pid)` — 领取待领奖励
 - `claimFor(pid, user)` — 仅所有者可调用,代表另一地址领取
 - `claimMultiple(pids[])` — 在一笔交易中领取多个资金池的待领奖励
 - `setAutoClaimEnabled(bool)` — 设置调用钱包对其所有资金池的同意状态
 - `autoClaimFor(pids[], user, month, consentNonce)` — 专用执行者提交经授权的月度批次
 
-质押者可在链上选择加入赞助式月度自动领取,适用于其钱包持有的所有当前和未来资金池。自动化账户将可领取用户奖励为正的资金池打包,每笔交易最多 32 个资金池,并通过配置的 paymaster 支付 Gas。合约允许每个资金池在每个 UTC 日历月成功自动领取一次。奖励遵循与手动领取相同的 88% / 10% / 1% / 1% 分配,并发送给相同的接收方。用户可随时撤销同意;存入、提取和手动领取仍然可用。自动领取不会转移本金、复投奖励或改变投票权。
+质押者可在链上选择加入赞助式月度自动领取,适用于其钱包持有的所有当前和未来资金池。自动化账户将可领取用户奖励为正的资金池打包,每笔交易最多 32 个资金池,并通过配置的 paymaster 支付 Gas。合约允许每个钱包的每个资金池在每个 UTC 日历月成功自动领取一次。奖励遵循与手动领取相同的 88% / 10% / 1% / 1% 分配,并发送给相同的接收方。用户可随时撤销同意;存入、提取和手动领取仍然可用。自动领取不会转移本金、复投奖励或改变投票权。
+
+自 V9.3.2 起,合约在一次自动领取中最多接受 50 个严格升序的资金池 ID(`MAX_AUTO_CLAIM_POOLS`);自动化服务保持其 32 个的上限。在 V9.3.2 激活(`initializeV932` 或 `reactivateV932`)记录激活月份之前,自动领取会被拒绝,而任何从 V9.3.2 升级到其他实现的操作都会清除该记录。在激活月份,已在 V9.3.1 下为某个钱包自动领取过的资金池,不会再为该钱包领取。质押合约发生任何回退(回到先前版本)之后,自动化服务会保持自动领取关闭,直至下一个 UTC 日历月开始。`lastAutoClaimMonth` 仅对当前月份准确;`MonthlyAutoClaimed` 事件才是完整的领取历史。
+
+在涉及多个资金池的领取中(`claimMultiple` 或 `autoClaimFor`),四个份额仍按每个资金池分别计算并取整,每个资金池的 10% 铸造到该资金池的 charityWallet。质押者的 88% 和两个 1% 份额在各资金池之间汇总,每项在每次调用中只铸造一次。`Claim` 和 `CharityDistributed` 事件仍按资金池发出;`TreasuryDistributed` 和 `CharityFundDistributed` 报告该次调用的总额。贡献记录仍按每个资金池中的每个用户以及跨所有资金池的每个用户保存。
 
 同意变更会使先前排队的请求失效。重新启用不会重置月度限制。UTC 日历月不是滚动的 30 天区间;手动领取不会消耗自动额度。当用户份额在整数取整后为正时,资金池即符合条件,不设服务层面的最低奖励门槛。选择加入或退出交易是否获得赞助取决于钱包支持情况。仅限所有者的 `claimFor` 独立于自动领取同意。部署和激活状态记录在附录 B 中。
 
@@ -191,7 +196,7 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 - `removePool(pid)` — 资金池完全为空(totalStaked == 0)后软删除
 - 不重新索引 PID;向后兼容
-- **金库安全:** 如果移除前累积了遗留 charity,则转入资金池的 charityWallet;随后移除操作会将资金池的 charityWallet 指向 treasury 地址(TheOffering)
+- **金库安全:** 移除操作会将资金池的 charityWallet 指向 treasury 地址(TheOffering)
 - 防止此后为已移除资金池铸造的数额滞留
 
 #### 3.2.3 公益组织自质押防护
@@ -201,14 +206,14 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 **执行:** `_enforceCharitySelfStakePolicy` 函数检查:
 
 - 受益人是否为该资金池的慈善钱包?
-- 如果是,调用者是否为 `charityFund` 或 `charityFundOperator`,且这笔存款已锁定,且其当前余额为零?
+- 如果是,调用者是否为 `charityFundOperator`,且这笔存款已锁定,且其当前余额为零?
 - 如果全部为真,则允许(首次引导)。否则拒绝。
 
 **理由:** 防止公益组织意外或恶意自质押,这可能破坏资金池奖励动态或引发攻击。
 
 #### 3.2.4 原子化引导迁移
 
-**函数:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**函数:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`(仅所有者,nonReentrant)
 
 **原子性保证:**
 
@@ -222,12 +227,12 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 - oldNonprofit 是该资金池当前的慈善钱包
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit 的质押量不为零
+- oldNonprofit 持有已全部锁定的正数质押
 - newNonprofit 在该资金池中尚无质押
 
 **目的:** 实现公益组织头寸的无缝转移(例如地址泄露、钱包轮换),且不会损失或滞留奖励。
 
-**检查的局限:** 合约会验证 `oldNonprofit` 是该资金池当前的慈善钱包且持有头寸,但不会验证该头寸是否为公益组织的种子。结合 `updateCharityWallet`(第 3.2.6 节),所有者因此可以将该资金池中任何质押者的头寸转移到另一个地址。这两个函数都仅限所有者调用:只能由 OperatorSafe(2-of-3)通过 24 小时 Timelock 调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
+**检查的局限:** 该函数只转移已全部锁定且由该资金池当前慈善钱包持有的头寸。在 V9.3.2 下,只有引导存款会创建锁定,而 `updateCharityWallet`(第 3.2.6 节)不能把在该资金池中持有质押的钱包设为该资金池的慈善钱包,因此普通质押者的头寸无法通过这种方式转移。合约不会验证由谁控制 `newNonprofit`。这两个函数都仅限所有者调用:只能由 OperatorSafe(2-of-3)通过 24 小时 Timelock 调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
 
 #### 3.2.5 紧急强制退出
 
@@ -246,28 +251,28 @@ OBN 可以通过现有和未来的协议视图追踪贡献,包括:
 
 **函数:** `updateCharityWallet(pid, newWallet)`(仅所有者)
 
-**允许:** 更新资金池的慈善地址(例如遭到泄露或轮换到新地址)。
+**允许:** 更新资金池的慈善地址(例如遭到泄露或轮换到新地址),但仅限当前地址和新地址都未在该资金池中持有质押时。持有该资金池引导头寸的慈善钱包通过 `migrateBootstrap` 更换(第 3.2.4 节)。
 
 **追踪方式:** CharityWalletUpdated 事件。
 
 #### 3.2.7 锁定管理
 
-**函数:** `setLockedAmount(pid, user, amount)`(`charityFund` 或 `charityFundOperator`;operator 只能锁定该资金池自身的慈善钱包)
+**函数:** `charityFundBootstrap(pid, amount, beneficiary)`(仅 `charityFundOperator`)是唯一会创建锁定的调用;它会锁定整笔存款。V9.3.2 没有直接设置锁定的函数。
 
 **规则:**
 
-- 通过此函数,锁定只能增加或保持不变;绝不能减少
+- 锁定只为该资金池当前的慈善钱包创建,且仅限未关闭的资金池,并且该钱包在该资金池中未持有任何质押
 - 不能超过用户余额
 - 余额降至锁定数额以下时,锁定自动缩减
-- 仅用于引导存款
+- 普通存款(包括通过 `adjustStakes` 进行的存款)不能创建或提高锁定
 - 锁定只能通过所有者操作结束:强制退出(第 3.2.5 节)会解除锁定,引导迁移(第 3.2.4 节)会将其转移到新地址
 
 **可观测性:**
 
-分析读取通过 **OBNStakingLens**(第 3.7 节)提供,它是前端和仪表板的规范读取层。锁定和余额读取仍直接保留在质押合约上:
+分析读取通过 **OBNStakingLens**(第 3.7 节)提供,它是前端和仪表板的规范读取层。待领奖励通过 Lens 读取;锁定、余额、质押时长和贡献读取仍直接保留在质押合约上:
 
-- `pendingRewards(pid, user)` — 返回待领总额(GROSS)
-- `pendingRewardsMultiple(pids[], user)` — 返回多个资金池的待领数额及总计
+- Lens `pendingRewards(pid, user)` — 返回待领总额(GROSS)
+- Lens `pendingRewardsMultiple(pids[], user)` — 返回多个资金池的待领数额及总计
 - `unlockedBalance(pid, user)` — 返回余额减去锁定部分
 - `stakeElapsed(user)` — 总质押秒数(解除质押后仍保留)
 - `charityContributedByUserInPool(pid, user)` — 资金池中可归属于用户的已铸造 charity 总额
@@ -353,7 +358,9 @@ OBNStakingLens 是专用的只读分析合约。它是前端、仪表板和链�
 - `getPoolStats(pid)` — 每个资金池的统计数据:慈善钱包、质押数额、质押者数量、累积器状态
 - `getUserPoolView(pid, user)` — 用户专属质押数据:余额、锁定、待领奖励、活跃状态
 - `getPoolAPR(pid)` — 资金池质押者份额的当前 APR
-- `pendingCharityFor(pid)` — 每个资金池已累积但尚未铸造的遗留 charity 数额
+- `pendingCharityFor(pid)` — 遗留的每个资金池 charity 累积项;始终为 0,为兼容性而保留
+- `getStakedPools(user)` — 某个钱包有质押的资金池:当质押合约的记录完整时从该记录读取,否则逐一检查每个资金池
+- `getAutoClaimStatus(user)` — 钱包的自动领取同意状态和 nonce、当前领取月份、已开启自动领取并列入名单的钱包数量、该钱包的资金池,以及其中哪些资金池本月已自动领取
 
 **访问控制:** `owner`(Timelock)控制升级。Lens 作为只读调用者从质押代理读取数据,不持有资金;它存储的唯一值是质押代理地址。
 
@@ -437,9 +444,9 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 - **公益种子储备**从已分配的持仓中资助引导质押。
 - **1% + 1% 年度治理流**是通过社区投票每年处理的持续释放。
 
-### 5.3 引导锁定(只增不减)
+### 5.3 引导锁定
 
-**政策:** 通过锁定设置函数,lockedAmount 只能增加,绝不能减少;如果用户余额降至存储的锁定数额以下,锁定将自动缩减。锁定不等于销毁:所有者仍可通过强制退出或引导迁移结束或转移被锁定的头寸(第 3.2.4 和 3.2.5 节)。
+**政策:** 锁定仅由引导存款创建,并锁定整笔存款;没有任何函数可以直接设置或降低锁定;如果用户余额降至存储的锁定数额以下,锁定将自动缩减。锁定不等于销毁:所有者仍可通过强制退出或引导迁移结束或转移被锁定的头寸(第 3.2.4 和 3.2.5 节)。
 
 **目的:** 纯粹用于引导机制。锁定确保公益组织无法提取种子本金,同时让受益人从第一天起赚取收益。这维护了 TVL 的完整性,并防止种子代币被立即抛售。
 
@@ -447,7 +454,7 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 
 ### 5.4 释放控制
 
-五个阶段完全规定了前十年的发行量;在此期间不存在单独的"速率旋钮"。从第 10 年起适用 3% 的后备奖励率,直至 Timelock 所有者在 24 小时公开延迟后通过 `addPhase` 追加阶段。合约未对追加阶段的奖励率设定上限。目前尚无 DAO;未来的 DAO 可能接管这项权力(第 12.3 节)。
+五个阶段完全规定了前十年的发行量;在此期间不存在单独的"速率旋钮"。从第 10 年起适用 3% 的后备奖励率,直至 Timelock 所有者在 24 小时公开延迟后通过 `addPhase` 追加阶段。追加阶段的奖励率每年不得超过 1,000 个基点(10%)。目前尚无 DAO;未来的 DAO 可能接管这项权力(第 12.3 节)。
 
 ---
 
@@ -474,7 +481,7 @@ OBN 通过质押产生通胀,但自愿销毁(例如未来的应用费用)可以�
 
 **机制:**
 
-1. OperatorSafe 以 `charityFundOperator` 身份直接调用 `charityFundBootstrap(pid, amount, beneficiary)` 或 `depositForWithLock(pid, amount, beneficiary)`,无 Timelock 延迟。合约也接受 `charityFund` 地址(ExtendOliveBranch)作为调用者,但该金库没有任何发起此调用的函数。
+1. OperatorSafe 以 `charityFundOperator` 身份直接调用 `charityFundBootstrap(pid, amount, beneficiary)`,无 Timelock 延迟。其他任何地址都不能发起此调用。
 2. 引导 OBN 被质押并为该公益组织的资金池/受益人锁定。
 3. 锁定防止公益组织提取种子本金,消除立即抛售的风险,同时头寸持续赚取收益。
 4. 公益组织同时受益于其锁定引导头寸的质押者份额收益,以及流向 charityWallet 的资金池 10% 慈善分配。
@@ -509,7 +516,7 @@ Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 的升级需要 Time
 
 - 四方分配:88% / 10% / 1% / 1%
 - 10 年释放计划(每 2 年变更):每年 10% → 7.5% → 5% → 2.5% → 1.25%,之后采用 3% 的后备奖励率
-- 管理员锁定语义(只增不减、自动缩减)
+- 锁定语义(仅限引导、自动缩减)
 - OBNToken 中的单一铸造者
 - 公益组织自质押政策
 - 引导迁移的原子性保证
@@ -600,7 +607,7 @@ OBN 的设计使公益资金来自新铸造的奖励,而非用户的质押本金
 - **智能合约风险:** 合约可能存在缺陷。上线合约尚未经过第三方安全审计。
 - **升级风险:** Token、Staking、AnnualGovernance、Lens 和 OliveAssembly 位于 Timelock 拥有的 UUPS 代理之后。经授权的升级可能改变本文描述的任何规则,包括奖励分配、锁定和提取。
 - **管理密钥:** 2-of-3 OperatorSafe 负责排期、执行和取消 Timelock 操作,管理 Timelock 的角色,并直接以 `charityFundOperator` 和 `voteAdmin` 身份行事。24 小时延迟和双签名要求降低了这一风险,但并未消除它。当前的角色配置本身也可由该 Safe 更改。
-- **所有者对头寸的权力:** 所有者可以强制退出某个头寸,将本金退还到质押者自己的钱包,并可能放弃待领奖励(第 3.2.5 节);还可以通过 `updateCharityWallet` 和 `migrateBootstrap` 在资金池内转移头寸(第 3.2.4 节)。
+- **所有者对头寸的权力:** 所有者可以无视锁定强制退出任何头寸:本金退还到质押者自己的钱包,而待领奖励将被放弃,除非所有者选择将其支付(第 3.2.5 节)。所有者还可以通过 `migrateBootstrap` 将公益组织被锁定的引导头寸转移到新钱包,该函数会把这个钱包设为资金池的慈善钱包(第 3.2.4 节)。该函数只转移已全部锁定且由资金池当前慈善钱包持有的头寸;在 V9.3.2 下,只有引导存款会创建锁定,而 `updateCharityWallet` 仅在旧钱包和新钱包都未在该资金池中持有质押时才更换慈善钱包(第 3.2.6 节),因此普通质押者的头寸无法被转移。上述每一项都是所有者操作,由 OperatorSafe 通过 Timelock 排期,并在可以执行之前在链上公开至少 24 小时。
 - **金库权力:** Timelock 可以清扫任一金库的余额,从 ExtendOliveBranch 直接向经批准的公益组织付款,并替换任一金库的治理地址(第 3.4 和 3.5 节)。
 - **市场风险:** 质押本金和奖励均为 OBN。其市场价值可能下跌,因此提取相同数量代币的用户所持有的价值可能低于其质押时的价值。OBN 没有最大供应量。
 - **活性:** 年度周期需要有人发送启动、准备和结算交易。月度自动领取依赖于自动化服务的运行。
@@ -624,9 +631,9 @@ OBN 的设计使公益资金来自新铸造的奖励,而非用户的质押本金
 **OBNStakingLens(规范分析读取层):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -757,22 +764,25 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)`(`charityFund` 或 `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)`(`charityFund` 或 `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — 仅调用钱包;按顺序将每个正变动存入、将每个负变动提取;任何一个为零或失败的变动都会使整个调用回滚
+- `charityFundBootstrap(pid, amount, beneficiary)`(仅 `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — 仅调用钱包
+- `registerAutoClaimWallets(users[])` — 任何人都可调用;使每个给定钱包当且仅当其自动领取同意开启时列入名单,不更改同意状态
+- `syncStakedPools(users[])` — 任何人都可调用;根据每个给定钱包的余额重写其有质押资金池的记录
 
 **委托执行:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — 仅执行者;要求当前同意和月份;1–32 个严格升序的资金池 ID
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — 仅执行者;要求当前同意和月份,且 V9.3.2 已激活;1–50 个严格升序的资金池 ID(自动化服务最多发送 32 个)
 
 **管理员变更操作:**
 
 - `claimFor(pid, user)`(仅所有者;独立于自动领取同意)
 - `setAutoClaimExecutor(executor)`(仅所有者;零地址暂停自动化)
-- `initializeV931(executor)`(仅所有者,升级期间的一次性 reinitializer)
+- `initializeV932()`(仅所有者,激活时通过 `upgradeToAndCall` 调用的一次性 reinitializer;将版本字符串设为 9.3.2 并记录激活月份,保留执行者和每个钱包的同意状态)
+- `reactivateV932()`(仅所有者;代理在回退后重新回到 V9.3.2 时通过 `upgradeToAndCall` 调用;效果与 `initializeV932()` 相同)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -780,18 +790,17 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)`(`charityFund` 或 `charityFundOperator`)
-- `setVersion(newVersion)`(仅所有者)
-- `upgradeTo(newImplementation, data)`(仅所有者,与治理兼容)
+- `upgradeToAndCall(newImplementation, data)`(仅所有者;UUPS 升级)
 
 **视图:**
 
-- `pendingRewards(pid, user)` — 待领总额(GROSS)
-- `pendingRewardsMultiple(pids[], user)` — 多个资金池的待领数额及总计
 - `autoClaimExecutor()` — 经授权的自动化智能账户
 - `autoClaimPreference(user)` — 同意状态和同意 nonce
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — 已开启自动领取并列入名单的钱包;如果某个钱包的同意状态在旧代码运行期间发生变化,则在为其运行过 `registerAutoClaimWallets` 之后即可被正确列入
 - `currentAutoClaimMonth()` — UTC 年 × 12 + 月(一月 = 1)
-- `lastAutoClaimMonth(pid, user)` — 上次成功自动领取的月份
+- `lastAutoClaimMonth(pid, user)` — 上次成功自动领取的月份;仅对当前月份准确
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — 资金池 `index × 240` 至 `index × 240 + 239` 的 `(complete, bits)`;仅当 `complete` 为 true 时这些位才可靠
 - `unlockedBalance(pid, user)` — 可提取数额
 - `stakeElapsed(user)` — 总质押秒数
 - `poolLength()` — 资金池数量
@@ -913,6 +922,7 @@ OBN 的设计使用户无需在赚取收益和作出贡献之间选择。两者�
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — 钱包的资金池及其月度自动领取状态(第 3.7 节)
 - `getVotingPower(user, snapshotBlock)` — 原始的带检查点质押权,不含 NFT 资格或平方根权重;年度投票请使用 AnnualGovernanceV2 的 `getVotingPowerForCycle`
 
 **管理:**
@@ -967,15 +977,15 @@ OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
 ## 附录 B — 已部署合约(Base Mainnet)
 
-本参考资料描述 V9.3.1 质押行为以及于 2026 年 10 月 7 日(Base 区块 52283807)激活的 AnnualGovernanceV2 升级。治理修订不改变质押版本。部署交易、代理激活和服务激活在[运营发布记录](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json)中追踪。
+本参考资料描述 V9.3.2 质押行为,该行为于 2026 年 12 月 29 日(Base 区块 76603073,交易 [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d))与一次 OBNStakingLens 升级在同一个 Timelock 操作中一并激活。本参考资料还描述 AnnualGovernanceV2 升级,该升级于 2026 年 10 月 7 日(Base 区块 52283807)单独激活。部署交易、代理激活和服务激活在 [V9.3.2 发布记录](../governance-operations/2026-12-29-staking-v932-execution-record.json)中追踪;先前的 V9.3.1 发布在其[运营发布记录](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json)中追踪。
 
-存入、领取、提取和同意变更请使用质押代理。`MonthlyAutoClaimUpgradeable` 已编译到 V9.3.1 实现中,不单独部署。
+存入、领取、提取和同意变更请使用质押代理。`MonthlyAutoClaimUpgradeableV2` 和 `StakedPoolsIndex` 已编译到 V9.3.2 实现中,不单独部署。
 
 | 合约 | 类型 | 地址 | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -998,8 +1008,8 @@ OBN 不是围绕榨取而构建的。它是围绕一致性而构建的。
 
 ---
 
-**版本:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2 治理修订版
+**版本:** 9.3.2 Proof-of-Contribution / AnnualGovernanceV2 治理修订版
 
-**日期:** 2026 年 10 月 13 日(措辞修订于 2026 年 12 月 10 日和 11 日)
+**日期:** 2026 年 12 月 29 日(V9.3.2 质押修订;上一修订版为 2026 年 10 月 13 日,措辞修订于 2026 年 12 月 10 日和 11 日)
 
 **规范代码库:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)
