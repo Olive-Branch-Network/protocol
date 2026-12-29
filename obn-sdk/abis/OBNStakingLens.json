@@ -156,6 +156,50 @@
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      }
+    ],
+    "name": "getAutoClaimStatus",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "enabled",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "consentNonce",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "month",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "walletsOn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256[]",
+        "name": "pids",
+        "type": "uint256[]"
+      },
+      {
+        "internalType": "bool[]",
+        "name": "claimed",
+        "type": "bool[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "getGlobalStats",
     "outputs": [
@@ -256,6 +300,30 @@
         "internalType": "uint256",
         "name": "charityMintedAllTime",
         "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      }
+    ],
+    "name": "getStakedPools",
+    "outputs": [
+      {
+        "internalType": "uint256[]",
+        "name": "pids",
+        "type": "uint256[]"
+      },
+      {
+        "internalType": "bool",
+        "name": "fromRecord",
+        "type": "bool"
       }
     ],
     "stateMutability": "view",
@@ -436,7 +504,7 @@
     "inputs": [
       {
         "internalType": "uint256",
-        "name": "pid",
+        "name": "",
         "type": "uint256"
       }
     ],
@@ -448,7 +516,7 @@
         "type": "uint256"
       }
     ],
-    "stateMutability": "view",
+    "stateMutability": "pure",
     "type": "function"
   },
   {
@@ -529,7 +597,7 @@
     "name": "stakingPools",
     "outputs": [
       {
-        "internalType": "contract IStakingPoolsV93ForLensV1",
+        "internalType": "contract IStakingPoolsV93",
         "name": "",
         "type": "address"
       }

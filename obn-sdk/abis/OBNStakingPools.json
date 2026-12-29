@@ -27,6 +27,16 @@
   },
   {
     "inputs": [],
+    "name": "BadArrays",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "BpsTooHigh",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "CheckpointUnorderedInsertion",
     "type": "error"
   },
@@ -69,6 +79,11 @@
   {
     "inputs": [],
     "name": "NotAutoClaimExecutor",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotBootstrap",
     "type": "error"
   },
   {
@@ -143,6 +158,11 @@
       }
     ],
     "name": "UUPSUnsupportedProxiableUUID",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "WalletStaked",
     "type": "error"
   },
   {
@@ -595,6 +615,19 @@
   },
   {
     "inputs": [],
+    "name": "MAX_AUTO_CLAIM_POOLS",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "STAKER_BPS",
     "outputs": [
       {
@@ -720,6 +753,24 @@
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint256[]",
+        "name": "pids",
+        "type": "uint256[]"
+      },
+      {
+        "internalType": "int256[]",
+        "name": "changes",
+        "type": "int256[]"
+      }
+    ],
+    "name": "adjustStakes",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "autoClaimExecutor",
     "outputs": [
@@ -787,6 +838,38 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "autoClaimWalletAt",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "autoClaimWalletCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address[]",
         "name": "users",
         "type": "address[]"
@@ -826,7 +909,7 @@
         "type": "uint256"
       }
     ],
-    "stateMutability": "view",
+    "stateMutability": "pure",
     "type": "function"
   },
   {
@@ -1067,29 +1150,6 @@
         "internalType": "address",
         "name": "beneficiary",
         "type": "address"
-      }
-    ],
-    "name": "depositForWithLock",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "pid",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
-      },
-      {
-        "internalType": "address",
-        "name": "beneficiary",
-        "type": "address"
       },
       {
         "internalType": "uint256",
@@ -1202,37 +1262,8 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "internalType": "contract IOBNMintable",
-        "name": "stakingTokenArg",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "treasuryAddr",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "charityFundAddr",
-        "type": "address"
-      }
-    ],
-    "name": "initialize",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "executor",
-        "type": "address"
-      }
-    ],
-    "name": "initializeV931",
+    "inputs": [],
+    "name": "initializeV932",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1273,7 +1304,7 @@
     "outputs": [
       {
         "internalType": "uint256",
-        "name": "",
+        "name": "month",
         "type": "uint256"
       }
     ],
@@ -1342,29 +1373,6 @@
       }
     ],
     "name": "migrateBootstrap",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "newTreasury",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "newCharityFund",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "newOperator",
-        "type": "address"
-      }
-    ],
-    "name": "migrateV93",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1500,6 +1508,26 @@
     "type": "function"
   },
   {
+    "inputs": [],
+    "name": "reactivateV932",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address[]",
+        "name": "users",
+        "type": "address[]"
+      }
+    ],
+    "name": "registerAutoClaimWallets",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -1551,42 +1579,6 @@
         "internalType": "uint256",
         "name": "pid",
         "type": "uint256"
-      },
-      {
-        "internalType": "address",
-        "name": "user",
-        "type": "address"
-      },
-      {
-        "internalType": "uint256",
-        "name": "amount",
-        "type": "uint256"
-      }
-    ],
-    "name": "setLockedAmount",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "newVersion",
-        "type": "string"
-      }
-    ],
-    "name": "setVersion",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "pid",
-        "type": "uint256"
       }
     ],
     "name": "shutdownPool",
@@ -1607,6 +1599,35 @@
       {
         "internalType": "uint256",
         "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "user",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "stakedPools",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "complete",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "bits",
         "type": "uint256"
       }
     ],
@@ -1688,6 +1709,19 @@
       }
     ],
     "name": "sweep",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address[]",
+        "name": "users",
+        "type": "address[]"
+      }
+    ],
+    "name": "syncStakedPools",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1955,24 +1989,6 @@
       }
     ],
     "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "newImplementation",
-        "type": "address"
-      },
-      {
-        "internalType": "bytes",
-        "name": "data",
-        "type": "bytes"
-      }
-    ],
-    "name": "upgradeTo",
-    "outputs": [],
-    "stateMutability": "nonpayable",
     "type": "function"
   },
   {
