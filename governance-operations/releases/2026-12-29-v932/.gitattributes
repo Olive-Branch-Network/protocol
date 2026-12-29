@@ -1,0 +1,4 @@
+# The runbook and the two compiler inputs are identified by SHA-256 in README.md. Git stores them and
+# checks them out byte for byte on every machine: no end-of-line conversion.
+v932_upgrade_runbook.md -text
+compiler-inputs/*.json -text
