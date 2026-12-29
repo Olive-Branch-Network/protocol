@@ -2,7 +2,7 @@
 
 [English](../WHITEPAPER.md) · [Tiếng Việt](WHITEPAPER.vi.md) · [한국어](WHITEPAPER.ko.md) · [日本語](WHITEPAPER.ja.md) · [简体中文](WHITEPAPER.zh-CN.md) · [हिन्दी](WHITEPAPER.hi.md) · [العربية](WHITEPAPER.ar.md) · [Русский](WHITEPAPER.ru.md) · [Deutsch](WHITEPAPER.de.md) · [Português](WHITEPAPER.pt.md) · [Español](WHITEPAPER.es.md) · **Bahasa Indonesia**
 
-> Terjemahan ini disediakan semata-mata untuk kemudahan. Versi bahasa Inggris ([WHITEPAPER.md](../WHITEPAPER.md)) adalah versi resmi; jika terdapat perbedaan, versi bahasa Inggris yang berlaku. Terjemahan ini dibuat dengan bantuan AI dari revisi `3c740d855` dan belum ditinjau oleh penerjemah profesional. Nama kontrak, nama fungsi, dan alamat tetap dalam bahasa Inggris.
+> Terjemahan ini disediakan semata-mata untuk kemudahan. Versi bahasa Inggris ([WHITEPAPER.md](../WHITEPAPER.md)) adalah versi resmi; jika terdapat perbedaan, versi bahasa Inggris yang berlaku. Terjemahan ini dibuat dengan bantuan AI, diperbarui sesuai versi bahasa Inggris tanggal 29 Desember 2026, dan belum ditinjau oleh penerjemah profesional. Nama kontrak, nama fungsi, dan alamat tetap dalam bahasa Inggris.
 
 ## Tujuan
 
@@ -32,7 +32,7 @@ Dokumen ini mendefinisikan arsitektur protokol, ekonomi token, model pool nirlab
 - APR per token sama di semua pool pada waktu tertentu (APR pool menyamakan diri secara desain)
 - Pembukuan Proof-of-Contribution melalui aliran pendanaan nirlaba on-chain dan tampilan kontribusi pengguna
 - Satu charityWallet per pool; tidak ada penanda "retire/active" pada pool
-- Kunci admin hanya dapat bertambah dan menyusut otomatis jika saldo turun; hanya ditujukan untuk bootstrap
+- Kunci hanya dibuat oleh deposit bootstrap organisasi nirlaba dan menyusut otomatis jika saldo turun
 - Minter tunggal: setelah setMinterOnce, hanya kontrak staking yang dapat mencetak OBN
 - Fase emisi berbasis timestamp dengan jadwal menurun selama 10 tahun, lalu tingkat cadangan 3%
 - Perlindungan self-stake organisasi nirlaba, pengelolaan siklus hidup pool, migrasi bootstrap atomik, kontrol keluar paksa darurat
@@ -144,7 +144,7 @@ Alamat `charityFund` mengarah ke **ExtendOliveBranch** dan alamat `treasury` men
 - Tahun 8–10: tingkat imbalan 1.25% (1.10% untuk staker)
 - Setelah tahun ke-10 (mulai 4 September 2035): tingkat imbalan cadangan 3.00% (2.64% untuk staker), sampai fase baru ditambahkan
 
-Tingkat imbalan adalah persentase tahunan dari jumlah yang di-stake, sebelum pembagian, dan tidak mencakup bunga majemuk. Pemilik Timelock dapat menambahkan fase masa depan dengan `addPhase`. Fase baru tidak dapat dimulai sebelum fase terakhir berakhir, sehingga sepuluh tahun pertama tidak dapat diubah dengan cara ini; kontrak tidak menetapkan batas atas untuk tingkat fase baru, dan jika fase baru dimulai lebih lambat daripada berakhirnya fase terakhir, tidak ada imbalan yang terakumulasi selama jeda tersebut. Fase yang ada tidak dapat diedit tanpa peningkatan kontrak.
+Tingkat imbalan adalah persentase tahunan dari jumlah yang di-stake, sebelum pembagian, dan tidak mencakup bunga majemuk. Pemilik Timelock dapat menambahkan fase masa depan dengan `addPhase`. Fase baru tidak dapat dimulai sebelum fase terakhir berakhir, sehingga sepuluh tahun pertama tidak dapat diubah dengan cara ini; tingkat fase baru tidak dapat melebihi 1.000 basis poin (10%) per tahun, dan jika fase baru dimulai lebih lambat daripada berakhirnya fase terakhir, tidak ada imbalan yang terakumulasi selama jeda tersebut. Fase yang ada tidak dapat diedit tanpa peningkatan kontrak.
 
 **APR sama per pool:** Secara konstruksi, APR per token hanya bergantung pada fase aktif, bukan pada pool yang Anda pilih.
 
@@ -160,13 +160,18 @@ Tingkat imbalan adalah persentase tahunan dari jumlah yang di-stake, sebelum pem
 - `depositFor(pid, amount, beneficiary)` — Staking atas nama alamat lain
 - `depositWithPermit(...)` — Staking dengan ERC20 Permit (tanpa persetujuan terpisah)
 - `withdraw(pid, amount)` — Menarik saldo yang tidak terkunci
+- `adjustStakes(pids, changes)` — Melakukan staking ke dan penarikan dari beberapa pool dalam satu transaksi: setiap perubahan positif didepositkan dan setiap perubahan negatif ditarik, sesuai urutan yang diberikan, dengan aturan yang sama seperti `deposit` dan `withdraw`; satu perubahan bernilai nol atau yang gagal membatalkan seluruh panggilan. Deposit memerlukan persetujuan token (approval) yang sudah ada
 - `claim(pid)` — Mengklaim imbalan tertunda
 - `claimFor(pid, user)` — Klaim atas nama alamat lain, hanya untuk pemilik
 - `claimMultiple(pids[])` — Mengklaim imbalan tertunda dari beberapa pool dalam satu transaksi
 - `setAutoClaimEnabled(bool)` — Menetapkan persetujuan wallet pemanggil untuk semua pool-nya
 - `autoClaimFor(pids[], user, month, consentNonce)` — Eksekutor khusus mengirim batch bulanan yang diotorisasi
 
-Staker dapat memilih ikut on-chain dalam autoclaim bulanan bersponsor untuk semua pool saat ini dan masa depan yang dipegang wallet mereka. Akun otomatisasi mengelompokkan pool dengan imbalan pengguna yang dapat diklaim bernilai positif, hingga 32 pool per transaksi, dan membayar gas melalui paymaster yang dikonfigurasi. Kontrak mengizinkan satu klaim otomatis berhasil per pool per bulan kalender UTC. Imbalan mengikuti pembagian yang sama 88% / 10% / 1% / 1% dan masuk ke penerima yang sama dengan klaim manual. Pengguna dapat menonaktifkan persetujuan kapan saja; deposit, penarikan, dan klaim manual tetap tersedia. Autoclaim tidak mentransfer pokok, tidak menggabungkan imbalan, dan tidak mengubah kekuatan suara.
+Staker dapat memilih ikut on-chain dalam autoclaim bulanan bersponsor untuk semua pool saat ini dan masa depan yang dipegang wallet mereka. Akun otomatisasi mengelompokkan pool dengan imbalan pengguna yang dapat diklaim bernilai positif, hingga 32 pool per transaksi, dan membayar gas melalui paymaster yang dikonfigurasi. Kontrak mengizinkan satu klaim otomatis berhasil per wallet dan pool per bulan kalender UTC. Imbalan mengikuti pembagian yang sama 88% / 10% / 1% / 1% dan masuk ke penerima yang sama dengan klaim manual. Pengguna dapat menonaktifkan persetujuan kapan saja; deposit, penarikan, dan klaim manual tetap tersedia. Autoclaim tidak mentransfer pokok, tidak menggabungkan imbalan, dan tidak mengubah kekuatan suara.
+
+Mulai V9.3.2, kontrak menerima hingga 50 ID pool yang benar-benar menaik dalam satu klaim otomatis (`MAX_AUTO_CLAIM_POOLS`); layanan otomatisasi tetap memakai batasnya, yaitu 32. Klaim otomatis ditolak sampai aktivasi V9.3.2 (`initializeV932` atau `reactivateV932`) telah mencatat bulan aktivasi, dan setiap peningkatan dari V9.3.2 ke implementasi lain menghapus catatan itu. Pada bulan aktivasi, pool yang sudah diklaim secara otomatis untuk suatu wallet di bawah V9.3.1 tidak diklaim lagi untuk wallet tersebut. Setelah setiap rollback (pengembalian ke versi sebelumnya) kontrak staking, layanan otomatisasi membiarkan klaim otomatis nonaktif sampai bulan kalender UTC berikutnya dimulai. `lastAutoClaimMonth` hanya akurat untuk bulan berjalan; peristiwa `MonthlyAutoClaimed` adalah riwayat klaim yang lengkap.
+
+Dalam klaim atas beberapa pool (`claimMultiple` atau `autoClaimFor`), keempat bagian tetap dihitung dan dibulatkan per pool, dan 10% setiap pool dicetak ke charityWallet pool tersebut. Bagian 88% milik staker dan dua bagian 1% dijumlahkan dari seluruh pool dan masing-masing dicetak satu kali per panggilan. Peristiwa `Claim` dan `CharityDistributed` tetap per pool; `TreasuryDistributed` dan `CharityFundDistributed` melaporkan total dari panggilan itu. Catatan kontribusi tetap disimpan per pengguna di setiap pool dan per pengguna di semua pool.
 
 Perubahan persetujuan membatalkan permintaan yang sudah masuk antrean. Mengaktifkan kembali tidak mengatur ulang batas bulanan. Bulan kalender UTC bukan interval bergulir 30 hari; klaim manual tidak menghabiskan jatah otomatis. Sebuah pool memenuhi syarat ketika bagian pengguna setelah pembulatan bilangan bulat bernilai positif, tanpa ambang imbalan minimum di tingkat layanan. Sponsor transaksi ikut serta atau berhenti bergantung pada dukungan wallet. `claimFor` khusus pemilik tetap independen dari persetujuan autoclaim. Status deployment dan aktivasi dicatat dalam Lampiran B.
 
@@ -191,7 +196,7 @@ Preferensi autoclaim terkait dengan alamat staking dan dipisahkan dari sistem id
 
 - `removePool(pid)` — Penghapusan lunak setelah pool benar-benar kosong (totalStaked == 0)
 - Tidak ada pengindeksan ulang PID; kompatibel ke belakang
-- **Keamanan perbendaharaan:** Jika charity lama terakumulasi sebelum penghapusan, charity itu dikirim ke charityWallet pool; penghapusan kemudian mengarahkan charityWallet pool ke alamat treasury (TheOffering)
+- **Keamanan perbendaharaan:** Penghapusan mengarahkan charityWallet pool ke alamat treasury (TheOffering)
 - Mencegah tersangkutnya pencetakan berikutnya untuk pool yang telah dihapus
 
 #### 3.2.3 Perlindungan Self-Stake Organisasi Nirlaba
@@ -201,14 +206,14 @@ Preferensi autoclaim terkait dengan alamat staking dan dipisahkan dari sistem id
 **Penegakan:** Fungsi `_enforceCharitySelfStakePolicy` memeriksa:
 
 - Apakah penerima manfaat adalah wallet amal pool?
-- Jika ya, apakah pemanggilnya `charityFund` atau `charityFundOperator` DAN apakah deposit terkunci DAN apakah saldo saat ini nol?
+- Jika ya, apakah pemanggilnya `charityFundOperator` DAN apakah deposit terkunci DAN apakah saldo saat ini nol?
 - Jika semuanya benar, izinkan (bootstrap pertama). Jika tidak, tolak.
 
 **Alasan:** Mencegah self-stake yang tidak disengaja atau berbahaya oleh organisasi nirlaba, yang dapat merusak dinamika imbalan pool atau memungkinkan serangan.
 
 #### 3.2.4 Migrasi Bootstrap Atomik
 
-**Fungsi:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**Fungsi:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)` (hanya pemilik, nonReentrant)
 
 **Jaminan atomik:**
 
@@ -222,12 +227,12 @@ Preferensi autoclaim terkait dengan alamat staking dan dipisahkan dari sistem id
 
 - oldNonprofit ADALAH wallet amal pool saat ini
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit memiliki stake bukan nol
+- oldNonprofit memiliki stake positif yang seluruhnya terkunci
 - newNonprofit belum memiliki stake di pool ini
 
 **Tujuan:** Memungkinkan pemindahan posisi organisasi nirlaba dengan lancar (misalnya, alamat disusupi, rotasi wallet) tanpa kehilangan atau tersangkutnya imbalan.
 
-**Batas pemeriksaan:** Kontrak memverifikasi bahwa `oldNonprofit` adalah wallet amal pool saat ini dan memiliki posisi. Kontrak tidak memverifikasi bahwa posisi itu adalah benih organisasi nirlaba. Jika digabungkan dengan `updateCharityWallet` (Bagian 3.2.6), pemilik dengan demikian dapat memindahkan posisi staker mana pun di pool itu ke alamat lain. Kedua fungsi hanya untuk pemilik: keduanya hanya dapat dipanggil oleh OperatorSafe (2-of-3) yang bertindak melalui Timelock 24 jam, sehingga setiap operasi semacam itu terlihat publik on-chain setidaknya satu hari sebelum dapat dieksekusi.
+**Batas pemeriksaan:** Fungsi ini hanya memindahkan posisi yang seluruhnya terkunci dan dipegang oleh wallet amal pool saat ini. Di bawah V9.3.2, hanya deposit bootstrap yang membuat kunci, dan `updateCharityWallet` (Bagian 3.2.6) tidak dapat menjadikan wallet yang memegang stake di pool itu sebagai wallet amalnya, sehingga posisi staker biasa tidak dapat dipindahkan dengan cara ini. Kontrak tidak memverifikasi siapa yang mengendalikan `newNonprofit`. Kedua fungsi hanya untuk pemilik: keduanya hanya dapat dipanggil oleh OperatorSafe (2-of-3) yang bertindak melalui Timelock 24 jam, sehingga setiap operasi semacam itu terlihat publik on-chain setidaknya satu hari sebelum dapat dieksekusi.
 
 #### 3.2.5 Keluar Paksa Darurat
 
@@ -246,28 +251,28 @@ Preferensi autoclaim terkait dengan alamat staking dan dipisahkan dari sistem id
 
 **Fungsi:** `updateCharityWallet(pid, newWallet)` (hanya pemilik)
 
-**Memungkinkan:** Memperbarui alamat amal pool (misalnya, jika disusupi atau dirotasi ke alamat baru).
+**Memungkinkan:** Memperbarui alamat amal pool (misalnya, jika disusupi atau dirotasi ke alamat baru), hanya jika alamat saat ini dan alamat baru sama-sama tidak memegang stake di pool itu. Wallet amal yang memegang posisi bootstrap pool berganti melalui `migrateBootstrap` (Bagian 3.2.4).
 
 **Dilacak melalui:** peristiwa CharityWalletUpdated.
 
 #### 3.2.7 Pengelolaan Kunci
 
-**Fungsi:** `setLockedAmount(pid, user, amount)` (`charityFund` atau `charityFundOperator`; operator hanya dapat mengunci wallet amal milik pool itu sendiri)
+**Fungsi:** `charityFundBootstrap(pid, amount, beneficiary)` (hanya `charityFundOperator`) adalah satu-satunya panggilan yang membuat kunci; fungsi ini mengunci seluruh deposit. V9.3.2 tidak memiliki fungsi yang menetapkan kunci secara langsung.
 
 **Aturan:**
 
-- Melalui fungsi ini, kunci hanya dapat DITAMBAH atau tetap sama; tidak pernah dikurangi
+- Kunci hanya dibuat untuk wallet amal pool saat ini, di pool yang tidak ditutup, selama wallet itu tidak memegang stake di pool tersebut
 - Tidak dapat melebihi saldo pengguna
 - Kunci menyusut otomatis jika saldo turun di bawah jumlah kunci
-- Hanya ditujukan untuk deposit bootstrap
+- Deposit biasa, termasuk yang dilakukan melalui `adjustStakes`, tidak dapat membuat atau menaikkan kunci
 - Kunci hanya berakhir melalui tindakan pemilik: keluar paksa (Bagian 3.2.5) melepaskannya, dan migrasi bootstrap (Bagian 3.2.4) memindahkannya ke alamat baru
 
 **Keteramatan:**
 
-Pembacaan analitik disediakan melalui **OBNStakingLens** (Bagian 3.7) — lapisan baca kanonis untuk frontend dan dasbor. Pembacaan kunci dan saldo tetap langsung pada kontrak staking:
+Pembacaan analitik disediakan melalui **OBNStakingLens** (Bagian 3.7) — lapisan baca kanonis untuk frontend dan dasbor. Imbalan tertunda dibaca melalui Lens; pembacaan kunci, saldo, waktu staking, dan kontribusi tetap langsung pada kontrak staking:
 
-- `pendingRewards(pid, user)` — Mengembalikan jumlah tertunda BRUTO
-- `pendingRewardsMultiple(pids[], user)` — Mengembalikan jumlah tertunda untuk beberapa pool beserta total
+- Lens `pendingRewards(pid, user)` — Mengembalikan jumlah tertunda BRUTO
+- Lens `pendingRewardsMultiple(pids[], user)` — Mengembalikan jumlah tertunda untuk beberapa pool beserta total
 - `unlockedBalance(pid, user)` — Mengembalikan saldo dikurangi kunci
 - `stakeElapsed(user)` — Total detik staking (bertahan setelah unstake)
 - `charityContributedByUserInPool(pid, user)` — Total charity tercetak yang dapat diatribusikan pada pengguna di suatu pool
@@ -353,7 +358,9 @@ OBNStakingLens adalah kontrak analitik khusus yang hanya-baca. Ini adalah lapisa
 - `getPoolStats(pid)` — Statistik per pool: wallet amal, jumlah yang di-stake, jumlah staker, status akumulator
 - `getUserPoolView(pid, user)` — Data staking khusus pengguna: saldo, kunci, imbalan tertunda, status aktif
 - `getPoolAPR(pid)` — APR saat ini untuk bagian staker di pool
-- `pendingCharityFor(pid)` — Jumlah charity lama per pool yang telah terakumulasi tetapi belum dicetak
+- `pendingCharityFor(pid)` — Wadah charity lama per pool; selalu 0, dipertahankan demi kompatibilitas
+- `getStakedPools(user)` — Pool tempat suatu wallet melakukan staking, dibaca dari catatan kontrak staking jika catatan itu lengkap, dan jika tidak, dengan memeriksa setiap pool
+- `getAutoClaimStatus(user)` — Persetujuan dan nonce autoclaim suatu wallet, bulan klaim saat ini, jumlah wallet yang terdaftar dengan autoclaim aktif, pool milik wallet itu, dan pool mana di antaranya yang telah diklaim otomatis bulan ini
 
 **Kontrol akses:** `owner` (Timelock) mengendalikan peningkatan. Lens membaca dari proxy staking sebagai pemanggil hanya-tampilan dan tidak menyimpan dana; satu-satunya nilai yang disimpannya adalah alamat proxy staking.
 
@@ -437,9 +444,9 @@ Pembedaan tiga arah ini penting:
 - **Cadangan Benih Nirlaba** mendanai stake bootstrap dari kepemilikan yang dialokasikan.
 - **Aliran tata kelola tahunan 1% + 1%** adalah emisi berjalan yang diselesaikan setiap tahun melalui pemungutan suara komunitas.
 
-### 5.3 Kunci bootstrap (hanya bertambah)
+### 5.3 Kunci bootstrap
 
-**Kebijakan:** Melalui fungsi penetapan kunci, lockedAmount hanya dapat ditambah dan tidak pernah dikurangi; kunci menyusut otomatis jika saldo pengguna turun di bawah kunci tersimpan. Kunci bukan pembakaran: pemilik tetap dapat mengakhiri atau memindahkan posisi terkunci melalui keluar paksa atau migrasi bootstrap (Bagian 3.2.4 dan 3.2.5).
+**Kebijakan:** Kunci hanya dibuat oleh deposit bootstrap, yang mengunci seluruh deposit; tidak ada fungsi yang dapat menetapkan atau menurunkan kunci secara langsung, dan kunci menyusut otomatis jika saldo pengguna turun di bawah kunci tersimpan. Kunci bukan pembakaran: pemilik tetap dapat mengakhiri atau memindahkan posisi terkunci melalui keluar paksa atau migrasi bootstrap (Bagian 3.2.4 dan 3.2.5).
 
 **Tujuan:** Murni untuk mekanisme bootstrap. Kunci memastikan organisasi nirlaba tidak dapat menarik pokok benih sambil membiarkan penerima manfaat memperoleh imbal hasil sejak hari pertama. Ini menjaga integritas TVL dan melindungi dari penjualan langsung token benih.
 
@@ -447,7 +454,7 @@ Pembedaan tiga arah ini penting:
 
 ### 5.4 Pengendalian emisi
 
-Kelima fase sepenuhnya menentukan penerbitan untuk sepuluh tahun pertama; tidak ada "kenop laju" terpisah untuk periode itu. Mulai tahun ke-10, tingkat cadangan 3% berlaku sampai pemilik Timelock menambahkan fase dengan `addPhase`, setelah penundaan publik 24 jam. Kontrak tidak menetapkan batas atas untuk tingkat fase yang ditambahkan. Belum ada DAO; DAO di masa depan dapat mengambil alih kewenangan ini (Bagian 12.3).
+Kelima fase sepenuhnya menentukan penerbitan untuk sepuluh tahun pertama; tidak ada "kenop laju" terpisah untuk periode itu. Mulai tahun ke-10, tingkat cadangan 3% berlaku sampai pemilik Timelock menambahkan fase dengan `addPhase`, setelah penundaan publik 24 jam. Tingkat fase yang ditambahkan tidak dapat melebihi 1.000 basis poin (10%) per tahun. Belum ada DAO; DAO di masa depan dapat mengambil alih kewenangan ini (Bagian 12.3).
 
 ---
 
@@ -474,7 +481,7 @@ Setiap halaman amal secara default menampilkan spanduk jelas "Tanpa Afiliasi / T
 
 **Mekanisme:**
 
-1. OperatorSafe, yang bertindak sebagai `charityFundOperator`, memanggil `charityFundBootstrap(pid, amount, beneficiary)` atau `depositForWithLock(pid, amount, beneficiary)` secara langsung, tanpa penundaan Timelock. Kontrak juga menerima alamat `charityFund` (ExtendOliveBranch) sebagai pemanggil, tetapi brankas itu tidak memiliki fungsi yang melakukan panggilan ini.
+1. OperatorSafe, yang bertindak sebagai `charityFundOperator`, memanggil `charityFundBootstrap(pid, amount, beneficiary)` secara langsung, tanpa penundaan Timelock. Tidak ada alamat lain yang dapat melakukan panggilan ini.
 2. OBN bootstrap di-stake dan dikunci untuk pool/penerima manfaat organisasi nirlaba tersebut.
 3. Kunci mencegah organisasi nirlaba menarik pokok benih, menghilangkan risiko penjualan langsung sementara posisi terus memperoleh imbal hasil.
 4. Organisasi nirlaba memperoleh manfaat dari imbal hasil bagian staker pada posisi bootstrap terkuncinya dan dari alokasi amal 10% pool yang disalurkan ke charityWallet.
@@ -509,7 +516,7 @@ Kontrak alokasi tahunan aktif di bawah model pemungutan suara akar kuadrat denga
 
 - Pembagian empat arah: 88% / 10% / 1% / 1%
 - Jadwal emisi 10 tahun (berubah setiap 2 tahun): 10% → 7.5% → 5% → 2.5% → 1.25% per tahun, lalu tingkat cadangan 3%
-- Semantik kunci admin (hanya bertambah, menyusut otomatis)
+- Semantik kunci (hanya bootstrap, menyusut otomatis)
 - Minter tunggal di OBNToken
 - Kebijakan self-stake organisasi nirlaba
 - Jaminan atomisitas migrasi bootstrap
@@ -600,7 +607,7 @@ OBN dirancang agar pendanaan nirlaba berasal dari imbalan yang baru dicetak, buk
 - **Risiko kontrak pintar:** Kontrak dapat mengandung cacat. Kontrak yang aktif belum menjalani audit keamanan pihak ketiga.
 - **Risiko peningkatan:** Token, Staking, AnnualGovernance, Lens, dan OliveAssembly berada di balik proxy UUPS milik Timelock. Peningkatan yang diotorisasi dapat mengubah aturan apa pun yang dijelaskan dalam dokumen ini, termasuk pembagian imbalan, kunci, dan penarikan.
 - **Kunci administratif:** OperatorSafe 2-of-3 menjadwalkan, mengeksekusi, dan membatalkan operasi Timelock, mengelola peran Timelock, dan bertindak langsung sebagai `charityFundOperator` dan `voteAdmin`. Penundaan 24 jam dan persyaratan dua tanda tangan mengurangi risiko ini; keduanya tidak menghilangkannya. Pengaturan peran saat ini dapat diubah oleh Safe itu sendiri.
-- **Kewenangan pemilik atas posisi:** Pemilik dapat mengeluarkan suatu posisi secara paksa, yang mengembalikan pokok ke wallet staker itu sendiri dan dapat membuat imbalan tertunda hangus (Bagian 3.2.5), serta dapat memindahkan posisi di dalam pool melalui `updateCharityWallet` dan `migrateBootstrap` (Bagian 3.2.4).
+- **Kewenangan pemilik atas posisi:** Pemilik dapat mengeluarkan posisi mana pun secara paksa, dengan mengabaikan kunci: pokok kembali ke wallet staker itu sendiri, dan imbalan tertunda hangus kecuali pemilik memilih untuk membayarkannya (Bagian 3.2.5). Pemilik juga dapat memindahkan posisi bootstrap terkunci milik organisasi nirlaba ke wallet baru dengan `migrateBootstrap`, yang menjadikan wallet itu wallet amal pool (Bagian 3.2.4). Fungsi itu hanya memindahkan posisi yang seluruhnya terkunci dan dipegang oleh wallet amal pool saat ini; di bawah V9.3.2 hanya deposit bootstrap yang membuat kunci, dan `updateCharityWallet` hanya mengganti wallet amal jika wallet lama dan wallet baru sama-sama tidak memegang stake di pool itu (Bagian 3.2.6), sehingga posisi staker biasa tidak dapat dipindahkan. Masing-masing merupakan tindakan pemilik, dijadwalkan oleh OperatorSafe melalui Timelock dan terlihat publik on-chain setidaknya 24 jam sebelum dapat dieksekusi.
 - **Kewenangan atas brankas:** Timelock dapat menyapu saldo salah satu brankas, membayar organisasi nirlaba yang disetujui secara langsung dari ExtendOliveBranch, dan mengganti alamat tata kelola salah satu brankas (Bagian 3.4 dan 3.5).
 - **Risiko pasar:** Pokok yang di-stake dan imbalan berupa OBN. Nilai pasarnya dapat turun, sehingga pengguna yang menarik jumlah token yang sama dapat memegang nilai yang lebih kecil daripada saat mereka melakukan staking. OBN tidak memiliki pasokan maksimum.
 - **Keberlangsungan operasi:** Siklus tahunan memerlukan seseorang untuk mengirim transaksi awal, persiapan, dan penyelesaian. Autoclaim bulanan bergantung pada berjalannya layanan otomatisasi.
@@ -624,9 +631,9 @@ OBN dirancang agar pendanaan nirlaba berasal dari imbalan yang baru dicetak, buk
 **OBNStakingLens (lapisan baca analitik kanonis):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -757,22 +764,25 @@ Cadangan Benih Nirlaba memiliki total alokasi **300M OBN**, dengan **50M OBN** d
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` atau `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` atau `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — Hanya wallet pemanggil; mendepositkan setiap perubahan positif dan menarik setiap perubahan negatif, sesuai urutan; satu perubahan bernilai nol atau yang gagal membatalkan seluruh panggilan
+- `charityFundBootstrap(pid, amount, beneficiary)` (hanya `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — Hanya wallet pemanggil
+- `registerAutoClaimWallets(users[])` — Terbuka untuk siapa saja; mencantumkan setiap wallet yang diberikan dalam daftar jika dan hanya jika persetujuan autoclaim-nya aktif, tanpa mengubah persetujuan
+- `syncStakedPools(users[])` — Terbuka untuk siapa saja; menulis ulang catatan pool ber-stake milik setiap wallet yang diberikan berdasarkan saldonya
 
 **Eksekusi yang didelegasikan:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Hanya eksekutor; memerlukan persetujuan dan bulan saat ini; 1–32 ID pool yang benar-benar menaik
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Hanya eksekutor; memerlukan persetujuan dan bulan saat ini serta V9.3.2 yang telah diaktifkan; 1–50 ID pool yang benar-benar menaik (layanan otomatisasi mengirim paling banyak 32)
 
 **Mutasi admin:**
 
 - `claimFor(pid, user)` (hanya pemilik; independen dari persetujuan autoclaim)
 - `setAutoClaimExecutor(executor)` (hanya pemilik; nol menjeda otomatisasi)
-- `initializeV931(executor)` (hanya pemilik, reinitializer satu kali selama peningkatan)
+- `initializeV932()` (hanya pemilik, reinitializer satu kali yang dipanggil melalui `upgradeToAndCall` saat aktivasi; menetapkan string versi menjadi 9.3.2 dan mencatat bulan aktivasi, dengan mempertahankan eksekutor dan persetujuan setiap wallet)
+- `reactivateV932()` (hanya pemilik; dipanggil melalui `upgradeToAndCall` ketika proxy kembali ke V9.3.2 setelah rollback; efeknya sama dengan `initializeV932()`)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -780,18 +790,17 @@ Cadangan Benih Nirlaba memiliki total alokasi **300M OBN**, dengan **50M OBN** d
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (`charityFund` atau `charityFundOperator`)
-- `setVersion(newVersion)` (hanya pemilik)
-- `upgradeTo(newImplementation, data)` (hanya pemilik, kompatibel dengan tata kelola)
+- `upgradeToAndCall(newImplementation, data)` (hanya pemilik; peningkatan UUPS)
 
 **Tampilan:**
 
-- `pendingRewards(pid, user)` — Jumlah tertunda BRUTO
-- `pendingRewardsMultiple(pids[], user)` — Jumlah tertunda untuk beberapa pool beserta total
 - `autoClaimExecutor()` — Akun pintar otomatisasi yang berwenang
 - `autoClaimPreference(user)` — Persetujuan dan nonce persetujuan
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — Wallet yang terdaftar dengan autoclaim aktif; wallet yang persetujuannya berubah saat kode lama masih berjalan akan tercantum dengan benar setelah `registerAutoClaimWallets` dijalankan untuknya
 - `currentAutoClaimMonth()` — Tahun UTC × 12 + bulan (Januari = 1)
-- `lastAutoClaimMonth(pid, user)` — Bulan klaim otomatis terakhir yang berhasil
+- `lastAutoClaimMonth(pid, user)` — Bulan klaim otomatis terakhir yang berhasil; hanya akurat untuk bulan berjalan
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — `(complete, bits)` untuk pool `index × 240` hingga `index × 240 + 239`; bit-bitnya hanya dapat diandalkan jika `complete` bernilai true
 - `unlockedBalance(pid, user)` — Tersedia untuk ditarik
 - `stakeElapsed(user)` — Total detik staking
 - `poolLength()` — Jumlah pool
@@ -913,6 +922,7 @@ Lapisan analitik hanya-baca; tidak menyimpan dana. Membuat ulang tampilan penyaj
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — Pool milik suatu wallet, dan status autoclaim bulanannya (Bagian 3.7)
 - `getVotingPower(user, snapshotBlock)` — Kekuatan staking mentah dengan checkpoint, tanpa kelayakan NFT atau bobot akar kuadrat; gunakan `getVotingPowerForCycle` milik AnnualGovernanceV2 untuk pemungutan suara tahunan
 
 **Admin:**
@@ -967,15 +977,15 @@ Dan setiap tahun, komunitas memutuskan sejauh mana mengulurkan ranting zaitun.
 
 ## Lampiran B — Kontrak yang Di-deploy (Base Mainnet)
 
-Referensi ini menjelaskan perilaku staking V9.3.1 dan peningkatan AnnualGovernanceV2 yang diaktifkan pada 7 Oktober 2026 (blok Base 52283807). Revisi tata kelola tidak mengubah versi staking. Transaksi deployment, aktivasi proxy, dan aktivasi layanan dilacak dalam [catatan rilis operasional](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json).
+Referensi ini menjelaskan perilaku staking V9.3.2, yang diaktifkan pada 29 Desember 2026 (blok Base 76603073, transaksi [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d)) bersama peningkatan OBNStakingLens dalam satu operasi Timelock. Referensi ini juga menjelaskan peningkatan AnnualGovernanceV2, yang diaktifkan secara terpisah pada 7 Oktober 2026 (blok Base 52283807). Transaksi deployment, aktivasi proxy, dan aktivasi layanan dilacak dalam [catatan rilis V9.3.2](../governance-operations/2026-12-29-staking-v932-execution-record.json); rilis V9.3.1 sebelumnya dilacak dalam [catatan rilis operasional](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json) tersendiri.
 
-Gunakan proxy staking untuk deposit, klaim, penarikan, dan perubahan persetujuan. `MonthlyAutoClaimUpgradeable` dikompilasi ke dalam implementasi V9.3.1 dan tidak di-deploy secara terpisah.
+Gunakan proxy staking untuk deposit, klaim, penarikan, dan perubahan persetujuan. `MonthlyAutoClaimUpgradeableV2` dan `StakedPoolsIndex` dikompilasi ke dalam implementasi V9.3.2 dan tidak di-deploy secara terpisah.
 
 | Kontrak | Jenis | Alamat | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -998,8 +1008,8 @@ Gunakan proxy staking untuk deposit, klaim, penarikan, dan perubahan persetujuan
 
 ---
 
-**Versi:** 9.3.1 Proof-of-Contribution / revisi tata kelola AnnualGovernanceV2
+**Versi:** 9.3.2 Proof-of-Contribution / revisi tata kelola AnnualGovernanceV2
 
-**Tanggal:** 13 Oktober 2026 (koreksi redaksional 10 dan 11 Desember 2026)
+**Tanggal:** 29 Desember 2026 (revisi staking V9.3.2; revisi sebelumnya 13 Oktober 2026, dengan koreksi redaksional 10 dan 11 Desember 2026)
 
 **Repositori kanonis:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

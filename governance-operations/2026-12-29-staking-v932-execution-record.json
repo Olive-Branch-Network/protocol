@@ -1,0 +1,310 @@
+{
+  "recordedAt": "2026-12-29T02:46:34.698Z",
+  "chainId": 8453,
+  "release": "staking 9.3.2 with the staking Lens",
+  "sourceCommit": "f0f3147faed4cc84b192f46ab2b9b28d7c23b55d",
+  "publicSources": {
+    "repository": "https://github.com/Olive-Branch-Network/protocol",
+    "commit": "860c482c8471ac38fb8e190f2df36f15389b3785",
+    "pullRequest": 16,
+    "note": "sourceCommit is the release commit; it also holds later, unpublished work and is not public. This commit holds the V9.3.2 files of the release commit byte for byte.",
+    "rebuild": {
+      "compiler": "0.8.28+commit.7893614a",
+      "stakingRuntimeHash": "0xec092d5e40d9f4342f3474ca37d3412b8a8a1847584b9811d9bc1943879f4903",
+      "lensRuntimeHash": "0x7643fc1c84c2bb383a47041088579c4ceb4a91eab97a96e2c728d8171cbc29dd",
+      "result": "both runtime hashes rebuilt from this commit equal the reviewed build"
+    }
+  },
+  "timelock": "0x86396526286769ace21982E798Df5eef2389f51c",
+  "safe": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+  "autoClaimExecutor": "0x8cc01b1EA8a1Bb480456AEF2B91B7cBA81A21d27",
+  "staking": {
+    "proxy": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+    "implementation": "0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5",
+    "baselineImplementation": "0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f",
+    "contract": "contracts/StakingPoolsV932.sol:OBNStakingPoolsV932",
+    "deployment": {
+      "transactionHash": "0xe22e35d65469ab0445d62033fbd399a2356272aed58eabf5246d8719ce83c3ea",
+      "blockNumber": 75886282,
+      "blockHash": "0x837a480cc240438ba47819ef6b4e5d9dab2ea94fb976ab9596eea305db24ca6c",
+      "from": "0x64C9c9cEDc94e58EA9C98f92DAF65F19383C5118",
+      "gasUsed": "4957721",
+      "status": 1
+    },
+    "reviewedBuild": {
+      "runtimeBytes": 22557,
+      "runtimeHash": "0xec092d5e40d9f4342f3474ca37d3412b8a8a1847584b9811d9bc1943879f4903",
+      "note": "hash of the compiled runtime at the source commit, checked against the deployed code before verification"
+    },
+    "deployedCode": {
+      "bytes": 22557,
+      "codeHash": "0x5d821338fb20ade931218aa0a58fb2cbe371b7700bac6dada2f8274b33002a94",
+      "note": "keccak256 of eth_getCode; differs from the build hash because deployed code carries the implementation's own address"
+    },
+    "verification": {
+      "baseScanVerified": true,
+      "url": "https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code",
+      "compiler": "v0.8.28+commit.7893614a",
+      "evmVersion": "cancun",
+      "viaIR": true,
+      "optimizerRuns": 1,
+      "sources": 28,
+      "inputSha256": "6bbc892ca55cccbabc8b32f34f63e406594478633cfbcc301d32ea75f9014e5d"
+    }
+  },
+  "lens": {
+    "proxy": "0x2ae4df523040c0245a6F84342E4B06850c5bdb9b",
+    "implementation": "0xD9E21bF7F5AA6591F1516330C89DcC8499Db4BE6",
+    "baselineImplementation": "0x361790d0Be4E3b961f02CF1873c36E927c5ebe5d",
+    "contract": "contracts/OBNStakingLens.sol:OBNStakingLens",
+    "deployment": {
+      "transactionHash": "0xcb4d0b1a3c67d21bde4e7101777652d21d118c1536ef8add08815f86682872fd",
+      "blockNumber": 75886286,
+      "blockHash": "0x7d45c265da89949d41e9399508fcac149f41991509dd30757bc090f0d0105928",
+      "from": "0x64C9c9cEDc94e58EA9C98f92DAF65F19383C5118",
+      "gasUsed": "2281248",
+      "status": 1
+    },
+    "reviewedBuild": {
+      "runtimeBytes": 10184,
+      "runtimeHash": "0x7643fc1c84c2bb383a47041088579c4ceb4a91eab97a96e2c728d8171cbc29dd",
+      "note": "hash of the compiled runtime at the source commit, checked against the deployed code before verification"
+    },
+    "deployedCode": {
+      "bytes": 10184,
+      "codeHash": "0xe4168b46862bf6688f68e2b7d4868792b5477aebf7102f872adf3b34ae7987e9",
+      "note": "keccak256 of eth_getCode; differs from the build hash because deployed code carries the implementation's own address"
+    },
+    "verification": {
+      "baseScanVerified": true,
+      "url": "https://basescan.org/address/0xD9E21bF7F5AA6591F1516330C89DcC8499Db4BE6#code",
+      "compiler": "v0.8.28+commit.7893614a",
+      "evmVersion": "cancun",
+      "viaIR": true,
+      "optimizerRuns": 500,
+      "sources": 15,
+      "inputSha256": "5c666f012c39240f1a7093d376db807c4c299ea0591a84606adc940814de8a09"
+    }
+  },
+  "operation": {
+    "id": "0x62dca97730c042f901f059e71924dc08b6ad60215e4612b3fb073798b171d79b",
+    "salt": "0xe82c5809602c40b84223f93ef3d4f4562775f6258d2697e5e4cd3f71d9aee403",
+    "predecessor": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "delaySeconds": 86400,
+    "calls": [
+      {
+        "target": "0x2ae4df523040c0245a6F84342E4B06850c5bdb9b",
+        "value": "0",
+        "data": "0x4f1ef286000000000000000000000000d9e21bf7f5aa6591f1516330c89dcc8499db4be600000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "target": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+        "value": "0",
+        "data": "0x4f1ef2860000000000000000000000001a80f61d052ab54e2bb6d01dd56ff3ba9f15d3f5000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000044b4ed28400000000000000000000000000000000000000000000000000000000"
+      }
+    ]
+  },
+  "schedule": {
+    "file": "2026-12-27-staking-v932-lens-schedule.json",
+    "fileSha256": "ecd940a290489096776965065be9903f3aa63236705a930f1cb77350b676bb50",
+    "safeNonce": 36,
+    "safeTxHash": "0x4281b1c3641e679ccdbae33d7b77e80804148e8304bb75e9f1f6d4d35266f572",
+    "transactionHash": "0x167bd5361c2511e9d1e53edba10061b08d6d76f6cadcaa1ca289625f9c91c360",
+    "blockNumber": 75916266,
+    "blockHash": "0x28143371433072d2b3f3c370920dc240f93d458dec88daf93e3b0d0e8ae48a58",
+    "confirmedAt": "2026-12-27T12:13:48Z",
+    "executableAt": "2026-12-28T12:13:48Z",
+    "gasUsed": "128539",
+    "status": 1
+  },
+  "execution": {
+    "file": "2026-12-28-staking-v932-lens-execute.json",
+    "fileSha256": "883086845124b2db9ba270f7bb48358b4f97a71bbdb38add3475ccd619d16380",
+    "safeNonce": 37,
+    "safeTxHash": "0xa87f24b9c4d995a4aa34e68c74e04d3ca063a4f7dc6157ef41ddb34b74785694",
+    "transactionHash": "0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d",
+    "blockNumber": 76603073,
+    "blockHash": "0x3e2a9e1adb868bdbfe3ceac39c776bd980e3285456ef7ab4904e3d66bb1526c6",
+    "executedAt": "2026-12-29T02:23:10Z",
+    "gasUsed": "182755",
+    "status": 1,
+    "executedBy": "the Operator Safe (2 of 3 owners), sent through the Safe app's relayer",
+    "operationDone": true,
+    "versionBefore": "9.3.1",
+    "version": "9.3.2",
+    "stakingOwner": "0x86396526286769ace21982E798Df5eef2389f51c",
+    "lensOwner": "0x86396526286769ace21982E798Df5eef2389f51c"
+  },
+  "verification": {
+    "tool": "prepare_v932_rollback.js ACTION=verify",
+    "verifiedBlock": 76603527,
+    "blockHash": "0xebaf16acb6ae0c92e43ac50ea75280b70bb631b55beaf4336f0b721f1628c8ca",
+    "version": "9.3.2",
+    "stakingImplementation": "0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5",
+    "onV931Implementation": false,
+    "lensImplementation": "0xD9E21bF7F5AA6591F1516330C89DcC8499Db4BE6",
+    "lensOnEarlierImplementation": false,
+    "autoClaimUpgradeMonth": "24324",
+    "currentAutoClaimMonth": "24324"
+  },
+  "reconciliation": {
+    "tool": "reconcile-execution",
+    "kind": "upgrade",
+    "policy": "safe-only",
+    "result": "PASS",
+    "blockBefore": 76603072,
+    "executionBlock": 76603073,
+    "stateHosts": [
+      "mainnet.base.org",
+      "base.drpc.org"
+    ],
+    "versions": {
+      "76603072": "9.3.1",
+      "76603073": "9.3.2"
+    },
+    "executor": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+    "positions": {
+      "positions": 348,
+      "withStake": 348,
+      "stakers": 208,
+      "unchanged": 348,
+      "moved": 0,
+      "touched": 0,
+      "pools": 11,
+      "totalBefore": "212199815529899700000000000",
+      "totalAfter": "212199815529899700000000000",
+      "locks": 11
+    }
+  },
+  "baseScanProxies": {
+    "result": "PASS",
+    "checkedAt": "2026-12-29T02:25:22.321Z",
+    "proxies": [
+      {
+        "name": "OBNStakingPoolsV932",
+        "proxy": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+        "implementation": "0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5"
+      },
+      {
+        "name": "OBNStakingLens",
+        "proxy": "0x2ae4df523040c0245a6F84342E4B06850c5bdb9b",
+        "implementation": "0xD9E21bF7F5AA6591F1516330C89DcC8499Db4BE6"
+      }
+    ]
+  },
+  "activation": {
+    "proxyVersion": "9.3.2",
+    "upgradeExecuted": true,
+    "autoClaimUpgradeMonth": 24324,
+    "activationBlock": 76603073,
+    "workerEnabled": true,
+    "workerCheckRun": "52435375862"
+  },
+  "onChainRecords": {
+    "purpose": "V9.3.2 keeps on chain the list of wallets with automatic-claim consent and each staker's list of staked pools. These calls filled both for the positions that existed before the upgrade and wrote the one missing vote checkpoint of a nonprofit wallet. They move no stake and pay no reward.",
+    "sender": "0x64C9c9cEDc94e58EA9C98f92DAF65F19383C5118",
+    "to": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+    "calls": [
+      {
+        "call": 1,
+        "function": "registerAutoClaimWallets",
+        "wallets": 23,
+        "transactionHash": "0xdefb3b61f36f95ae2b160e3ec4d29469deee67f42f8ad887d818a8edac1d130e",
+        "blockNumber": 76619768,
+        "blockHash": "0xe6ce04e207c38365c35cf3b96116bde48a00a1838b34c6d8a1c471955d9c98fc",
+        "nonce": 474,
+        "gasUsed": "1154725",
+        "status": 1
+      },
+      {
+        "call": 2,
+        "function": "syncStakedPools",
+        "wallets": 50,
+        "transactionHash": "0x9ee31d5dfd551a808432ee4dc85ab8ecad6bba092479f64267a87b14d1eb9598",
+        "blockNumber": 76619791,
+        "blockHash": "0xb8cb13edf8d1cb80cff1f634cbded8453f28dd0a6048f44f69900c7f3bfbc75a",
+        "nonce": 475,
+        "gasUsed": "2499037",
+        "status": 1
+      },
+      {
+        "call": 3,
+        "function": "syncStakedPools",
+        "wallets": 50,
+        "transactionHash": "0xedae2f86cac94fb8afd2b01e0ee6b60369cc10a2bb518a32daed670c36e44e4d",
+        "blockNumber": 76619814,
+        "blockHash": "0x6ce00fca8f25f67f28429124c9a68cedecb066d1214a69b904ce9745d0cac36d",
+        "nonce": 476,
+        "gasUsed": "2500579",
+        "status": 1
+      },
+      {
+        "call": 4,
+        "function": "syncStakedPools",
+        "wallets": 50,
+        "transactionHash": "0xdebd630498dd2a07ea08dc7915d2191f894c18003bff2fc75f44ac99ac9505cf",
+        "blockNumber": 76619837,
+        "blockHash": "0x68fa320b03e844b069206b591953e81ba0252e3351a7e19db4d9c9429b0e70fa",
+        "nonce": 477,
+        "gasUsed": "2498029",
+        "status": 1
+      },
+      {
+        "call": 5,
+        "function": "syncStakedPools",
+        "wallets": 50,
+        "transactionHash": "0x05c62b1c9b0142a4e43892af1fbb018d7cff72ba0267e5e6fc2c12aa29425e3b",
+        "blockNumber": 76619860,
+        "blockHash": "0xf775b42659293db32472ec6de6103d7127d30f1d3da81a13a146788ae3a5b400",
+        "nonce": 478,
+        "gasUsed": "2498323",
+        "status": 1
+      },
+      {
+        "call": 6,
+        "function": "syncStakedPools",
+        "wallets": 8,
+        "transactionHash": "0x2a5a4a38381224a4ce1218081a034a6d70e89ade80af4578febade9a7d7c2222",
+        "blockNumber": 76619883,
+        "blockHash": "0xdc51bb8b9726e3f6b8b3d728b989e4f158187ab828d1e0c8f4a43bdb87e92398",
+        "nonce": 479,
+        "gasUsed": "425282",
+        "status": 1
+      },
+      {
+        "call": 7,
+        "function": "batchBootstrap",
+        "wallets": 1,
+        "transactionHash": "0x4501ba3743cad3e7bc0f09836ec7046a78348298bc373c275ef82d4a19789b28",
+        "blockNumber": 76619906,
+        "blockHash": "0x9615907d4dfeaf046134b0d36153da9f008a1a7de119d3889331efcde7525f49",
+        "nonce": 480,
+        "gasUsed": "129554",
+        "status": 1
+      }
+    ],
+    "finalCheck": {
+      "block": 76622423,
+      "blockHash": "0x980ff503a4b34fe29223977248d08346e6b84a42b7c4ca9dcae4207dcfeb0d92",
+      "readBlock": "finalized",
+      "walletsWithConsent": 23,
+      "walletsListed": 23,
+      "stakers": 208,
+      "toRegister": 0,
+      "toSync": 0,
+      "toBootstrap": 0,
+      "checkedWholeRecords": true,
+      "membershipCheck": {
+        "tool": "check-membership",
+        "mode": "post",
+        "result": "PASS",
+        "logSources": "one log source",
+        "stateHosts": [
+          "mainnet.base.org",
+          "base.drpc.org"
+        ]
+      }
+    }
+  },
+  "completedAt": "2026-12-29T04:09:13Z"
+}

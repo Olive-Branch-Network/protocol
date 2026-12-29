@@ -2,7 +2,7 @@
 
 [English](../WHITEPAPER.md) · [Tiếng Việt](WHITEPAPER.vi.md) · [한국어](WHITEPAPER.ko.md) · **日本語** · [简体中文](WHITEPAPER.zh-CN.md) · [हिन्दी](WHITEPAPER.hi.md) · [العربية](WHITEPAPER.ar.md) · [Русский](WHITEPAPER.ru.md) · [Deutsch](WHITEPAPER.de.md) · [Português](WHITEPAPER.pt.md) · [Español](WHITEPAPER.es.md) · [Bahasa Indonesia](WHITEPAPER.id.md)
 
-> この翻訳は便宜上提供するものです。英語版([WHITEPAPER.md](../WHITEPAPER.md))が正本であり、両者に相違がある場合は英語版が優先します。この翻訳はリビジョン `3c740d855` をもとに AI の支援を受けて作成したもので、専門の翻訳者によるレビューはまだ受けていません。コントラクト名、関数名、アドレスは英語のまま記載しています。
+> この翻訳は便宜上提供するものです。英語版([WHITEPAPER.md](../WHITEPAPER.md))が正本であり、両者に相違がある場合は英語版が優先します。この翻訳は AI の支援を受けて作成し、2026年12月29日の英語版に合わせて更新したもので、専門の翻訳者によるレビューはまだ受けていません。コントラクト名、関数名、アドレスは英語のまま記載しています。
 
 ## 目的
 
@@ -32,7 +32,7 @@ OBN は、ステーキング活動がユーザーの支援する活動に結び�
 - ある時点ですべてのプールのトークンあたり APR が等しい(設計上、プールの APR は均一化される)
 - オンチェーンの非営利資金フローとユーザー貢献ビューによる Proof-of-Contribution の会計
 - プールごとに charityWallet は1つ。プールに「retire/active」フラグはない
-- 管理者ロックは増加のみ可能で、残高が減ると自動的に縮小する。ブートストラップ専用
+- ロックは非営利団体のブートストラップ入金によってのみ作成され、残高が減ると自動的に縮小する
 - 単一ミンター:setMinterOnce 後は、ステーキングコントラクトのみが OBN をミントできる
 - 10年間で逓減するスケジュールを持つタイムスタンプベースの発行フェーズ(その後は 3% のフォールバックレート)
 - 非営利団体の自己ステーキング防止、プールのライフサイクル管理、アトミックなブートストラップ移行、緊急強制退出の制御
@@ -144,7 +144,7 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 - 8–10年目: 報酬率 1.25%(ステーカーへ 1.10%)
 - 10年目以降(2035年9月4日から): フォールバック報酬率 3.00%(ステーカーへ 2.64%)、新しいフェーズが追加されるまで
 
-報酬率はステーク額に対する年率で、分割前の値であり、複利は含みません。Timelock のオーナーは `addPhase` で将来のフェーズを追加できます。新しいフェーズは最後のフェーズが終わる前に開始できないため、この方法で最初の10年間を変更することはできません。コントラクトは新しいフェーズの報酬率に上限を設けておらず、新しいフェーズが最後のフェーズの終了より後に開始する場合、その間の期間にはリワードが発生しません。既存のフェーズはコントラクトのアップグレードなしには編集できません。
+報酬率はステーク額に対する年率で、分割前の値であり、複利は含みません。Timelock のオーナーは `addPhase` で将来のフェーズを追加できます。新しいフェーズは最後のフェーズが終わる前に開始できないため、この方法で最初の10年間を変更することはできません。新しいフェーズの報酬率は年 1,000 ベーシスポイント(10%)を超えることができず、新しいフェーズが最後のフェーズの終了より後に開始する場合、その間の期間にはリワードが発生しません。既存のフェーズはコントラクトのアップグレードなしには編集できません。
 
 **プール間で等しい APR:** 構造上、トークンあたりの APR は有効なフェーズのみに依存し、どのプールを選ぶかには依存しません。
 
@@ -160,13 +160,18 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 - `depositFor(pid, amount, beneficiary)` — 他のアドレスに代わってステーキング
 - `depositWithPermit(...)` — ERC20 Permit でステーキング(別途の承認不要)
 - `withdraw(pid, amount)` — ロックされていない残高を出金
+- `adjustStakes(pids, changes)` — 1 回のトランザクションで複数のプールへのステーキングと出金を行う。正の変更はそれぞれ入金され、負の変更はそれぞれ出金される。処理は指定された順序で、`deposit` および `withdraw` と同じルールのもとで行われ、ゼロの変更または失敗する変更が 1 つでもあると呼び出し全体がリバートする。入金には既存のトークン承認が必要
 - `claim(pid)` — 保留中のリワードを受け取る
 - `claimFor(pid, user)` — オーナー専用の、他のアドレスに代わる受け取り
 - `claimMultiple(pids[])` — 1トランザクションで複数プールの保留リワードを受け取る
 - `setAutoClaimEnabled(bool)` — 呼び出したウォレットの全プールに対する同意を設定
 - `autoClaimFor(pids[], user, month, consentNonce)` — 専用の実行者が承認済みの月次バッチを提出
 
-ステーカーは、自身のウォレットが保有する現在および将来のすべてのプールについて、スポンサー付きの月次自動受け取りにオンチェーンでオプトインできます。自動化アカウントは、受け取り可能なユーザーリワードがプラスのプールを1トランザクションあたり最大 32 プールまでバッチ処理し、設定されたペイマスターを通じてガスを支払います。コントラクトは、UTC の暦月ごとにプールあたり1回の自動受け取りの成功を許可します。リワードは手動受け取りと同じ 88% / 10% / 1% / 1% の分割に従い、同じ受取人へ届きます。ユーザーはいつでも同意を解除でき、入金、出金、手動受け取りは引き続き利用できます。自動受け取りは元本を移転せず、リワードを複利運用せず、投票権も変更しません。
+ステーカーは、自身のウォレットが保有する現在および将来のすべてのプールについて、スポンサー付きの月次自動受け取りにオンチェーンでオプトインできます。自動化アカウントは、受け取り可能なユーザーリワードがプラスのプールを1トランザクションあたり最大 32 プールまでバッチ処理し、設定されたペイマスターを通じてガスを支払います。コントラクトは、UTC の暦月ごとにウォレットとプールの組あたり1回の自動受け取りの成功を許可します。リワードは手動受け取りと同じ 88% / 10% / 1% / 1% の分割に従い、同じ受取人へ届きます。ユーザーはいつでも同意を解除でき、入金、出金、手動受け取りは引き続き利用できます。自動受け取りは元本を移転せず、リワードを複利運用せず、投票権も変更しません。
+
+V9.3.2 以降、コントラクトは 1 回の自動受け取りで、厳密に昇順の最大 50 個のプール ID を受け付けます(`MAX_AUTO_CLAIM_POOLS`)。自動化サービスは引き続き 32 個の上限を維持します。自動受け取りは、V9.3.2 の有効化(`initializeV932` または `reactivateV932`)によって有効化月が記録されるまで拒否され、V9.3.2 から別の実装へのアップグレードはいずれもその記録を消去します。有効化月には、V9.3.1 のもとであるウォレットについてすでに自動受け取りされたプールが、そのウォレットについて再度受け取られることはありません。ステーキングコントラクトのロールバックが行われた場合、自動化サービスは次の UTC 暦月が始まるまで自動受け取りを停止したままにします。`lastAutoClaimMonth` が正確なのは当月についてのみであり、`MonthlyAutoClaimed` イベントが完全な受け取り履歴です。
+
+複数プールにわたる受け取り(`claimMultiple` または `autoClaimFor`)でも、4 つの取り分は引き続きプールごとに計算されて丸められ、各プールの 10% はそのプールの charityWallet へミントされます。ステーカーの 88% と 2 つの 1% の取り分はプール全体で合算され、1 回の呼び出しにつきそれぞれ 1 回ミントされます。`Claim` イベントと `CharityDistributed` イベントは引き続きプールごとであり、`TreasuryDistributed` と `CharityFundDistributed` はその呼び出しの合計を報告します。貢献記録は引き続き、各プールにおけるユーザーごと、および全プールにわたるユーザーごとに保持されます。
 
 同意の変更は、以前にキューに入ったリクエストを無効にします。再度有効にしても月次の上限はリセットされません。UTC の暦月は 30 日間のローリング期間ではなく、手動受け取りは自動の許容回数を消費しません。プールは、整数丸め後のユーザーの取り分がプラスであれば対象となり、サービスレベルの最低リワード基準はありません。オプトインまたはオプトアウトのトランザクションへのスポンサーはウォレットの対応状況によります。オーナー専用の `claimFor` は自動受け取りの同意とは独立しています。デプロイと有効化の状況は付録 B に記録されています。
 
@@ -191,7 +196,7 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 
 - `removePool(pid)` — プールが完全に空(totalStaked == 0)になった後のソフトデリート
 - PID の再インデックスなし、後方互換性あり
-- **トレジャリーの安全策:** 削除前にレガシーの charity が蓄積していれば、プールの charityWallet へ送られます。その後、削除によってプールの charityWallet は treasury アドレス(TheOffering)に向けられます
+- **トレジャリーの安全策:** 削除によってプールの charityWallet は treasury アドレス(TheOffering)に向けられます
 - 削除されたプールに対する後のミントが滞留するのを防ぎます
 
 #### 3.2.3 非営利団体の自己ステーキング防止
@@ -201,14 +206,14 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 **適用:** `_enforceCharitySelfStakePolicy` 関数は次を確認します。
 
 - 受益者はプールの慈善ウォレットか?
-- そうであれば、呼び出し元が `charityFund` または `charityFundOperator` であり、かつ入金がロックされ、かつ現在の残高がゼロか?
+- そうであれば、呼び出し元が `charityFundOperator` であり、かつ入金がロックされ、かつ現在の残高がゼロか?
 - すべて真であれば許可します(最初のブートストラップ)。それ以外は拒否します。
 
 **根拠:** プールのリワード動態を崩したり攻撃を可能にしたりするおそれのある、非営利団体による偶発的または悪意ある自己ステーキングを防ぎます。
 
 #### 3.2.4 アトミックなブートストラップ移行
 
-**関数:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**関数:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`(オーナー専用、nonReentrant)
 
 **アトミック性の保証:**
 
@@ -222,12 +227,12 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 
 - oldNonprofit がプールの現在の慈善ウォレットである
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit のステークがゼロではない
+- oldNonprofit のステークが正であり、その全額がロックされている
 - newNonprofit がこのプールにまだステークを持っていない
 
 **目的:** リワードの損失や滞留なしに、非営利団体のポジションを円滑に移転できるようにします(例:アドレスの侵害、ウォレットのローテーション)。
 
-**確認の限界:** コントラクトは、`oldNonprofit` がプールの現在の慈善ウォレットであり、ポジションを保有していることを確認します。そのポジションが非営利団体のシードであることは確認しません。`updateCharityWallet`(セクション 3.2.6)と組み合わせると、オーナーはそのプール内の任意のステーカーのポジションを別のアドレスへ移すことができます。どちらの関数もオーナー専用です。24 時間の Timelock を通じて行動する OperatorSafe(2-of-3)のみが呼び出せるため、そのようなオペレーションは実行可能になる前に少なくとも 1 日間オンチェーンで公開されます。
+**確認の限界:** この関数が移すのは、全額がロックされ、かつプールの現在の慈善ウォレットが保有するポジションだけです。V9.3.2 のもとではロックを作成するのはブートストラップ入金だけであり、`updateCharityWallet`(セクション 3.2.6)はそのプールにステークを保有するウォレットを慈善ウォレットにすることができないため、通常のステーカーのポジションをこの方法で移すことはできません。コントラクトは `newNonprofit` を誰が管理しているかを確認しません。どちらの関数もオーナー専用です。24 時間の Timelock を通じて行動する OperatorSafe(2-of-3)のみが呼び出せるため、そのようなオペレーションは実行可能になる前に少なくとも 1 日間オンチェーンで公開されます。
 
 #### 3.2.5 緊急強制退出
 
@@ -246,28 +251,28 @@ OBN は、次のような既存および将来のプロトコルビューを通�
 
 **関数:** `updateCharityWallet(pid, newWallet)`(オーナー専用)
 
-**許可:** プールの慈善アドレスの更新(例:侵害された場合や新しいアドレスへのローテーション)。
+**許可:** プールの慈善アドレスの更新(例:侵害された場合や新しいアドレスへのローテーション)。ただし、現在のアドレスと新しいアドレスのどちらもそのプールにステークを保有していない場合に限ります。プールのブートストラップポジションを保有する慈善ウォレットは `migrateBootstrap`(セクション 3.2.4)によって変更されます。
 
 **追跡手段:** CharityWalletUpdated イベント。
 
 #### 3.2.7 ロック管理
 
-**関数:** `setLockedAmount(pid, user, amount)`(`charityFund` または `charityFundOperator`。オペレーターがロックできるのはそのプール自身の慈善ウォレットのみ)
+**関数:** `charityFundBootstrap(pid, amount, beneficiary)`(`charityFundOperator` 専用)は、ロックを作成する唯一の呼び出しであり、入金全額をロックします。V9.3.2 には、ロックを直接設定する関数はありません。
 
 **ルール:**
 
-- この関数を通じたロックは増加または維持のみ可能で、減少はできません
+- ロックは、シャットダウンされていないプールにおいて、そのプールの現在の慈善ウォレットに対してのみ、かつそのウォレットがプールにステークを保有していない間にのみ作成されます
 - ユーザーの残高を超えることはできません
 - 残高がロック額を下回るとロックは自動的に縮小します
-- ブートストラップ入金専用です
+- `adjustStakes` を通じた入金を含め、通常の入金ではロックを作成することも増やすこともできません
 - ロックはオーナーの行動によってのみ終了します。強制退出(セクション 3.2.5)はロックを解除し、ブートストラップ移行(セクション 3.2.4)はロックを新しいアドレスへ移します
 
 **可観測性:**
 
-分析用の読み取りは、フロントエンドとダッシュボード向けの標準読み取りレイヤーである **OBNStakingLens**(セクション 3.7)を通じて提供されます。ロックと残高の読み取りはステーキングコントラクトに直接残ります。
+分析用の読み取りは、フロントエンドとダッシュボード向けの標準読み取りレイヤーである **OBNStakingLens**(セクション 3.7)を通じて提供されます。保留中のリワードの読み取りは Lens を通じて提供され、ロック、残高、ステーキング時間、貢献の読み取りはステーキングコントラクトに直接残ります。
 
-- `pendingRewards(pid, user)` — 保留額の総額(GROSS)を返す
-- `pendingRewardsMultiple(pids[], user)` — 複数プールの保留額と合計を返す
+- Lens `pendingRewards(pid, user)` — 保留額の総額(GROSS)を返す
+- Lens `pendingRewardsMultiple(pids[], user)` — 複数プールの保留額と合計を返す
 - `unlockedBalance(pid, user)` — 残高からロックを引いた額を返す
 - `stakeElapsed(user)` — ステーキング秒数の合計(アンステーキング後も保持)
 - `charityContributedByUserInPool(pid, user)` — プール内でユーザーに帰属するミント済み charity の合計
@@ -353,7 +358,9 @@ OBNStakingLens は読み取り専用の分析専用コントラクトです。�
 - `getPoolStats(pid)` — プールごとの統計:慈善ウォレット、ステーキング額、ステーカー数、累積器の状態
 - `getUserPoolView(pid, user)` — ユーザー別のステーキングデータ:残高、ロック、保留リワード、アクティブ状態
 - `getPoolAPR(pid)` — プールのステーカー取り分に対する現在の APR
-- `pendingCharityFor(pid)` — 蓄積済みでまだミントされていない、プールごとのレガシー charity 額
+- `pendingCharityFor(pid)` — プールごとのレガシー charity バケット。常に 0 で、互換性のために残されている
+- `getStakedPools(user)` — ウォレットがステーキングしているプール。ステーキングコントラクトの記録が完全な場合はその記録から読み取り、そうでない場合はすべてのプールを確認する
+- `getAutoClaimStatus(user)` — ウォレットの自動受け取りの同意とナンス、現在の受け取り月、自動受け取りを有効にしてリストに登録されているウォレットの数、そのウォレットのプール、およびそのうち今月自動受け取りされたプール
 
 **アクセス制御:** `owner`(Timelock)がアップグレードを制御します。Lens はビュー専用の呼び出し元としてステーキングプロキシから読み取り、資金を保有しません。保存している値はステーキングプロキシのアドレスのみです。
 
@@ -437,9 +444,9 @@ OBN はステーキングによってインフレしますが、自発的なバ�
 - **非営利シード準備金**は、配分された保有分からブートストラップステークに資金を提供します。
 - **1% + 1% の年次ガバナンスの流れ**は、コミュニティ投票で毎年処理される継続的な発行分です。
 
-### 5.3 ブートストラップロック(増加のみ)
+### 5.3 ブートストラップロック
 
-**ポリシー:** ロック設定関数を通じては、lockedAmount を増やすことしかできず、減らすことはできません。ユーザーの残高が保存されたロックを下回るとロックは自動的に縮小します。ロックはバーンではありません。オーナーは強制退出またはブートストラップ移行によって、ロックされたポジションを終了させたり移したりすることができます(セクション 3.2.4 と 3.2.5)。
+**ポリシー:** ロックはブートストラップ入金によってのみ作成され、その入金全額がロックされます。ロックを直接設定したり減らしたりできる関数はなく、ユーザーの残高が保存されたロックを下回るとロックは自動的に縮小します。ロックはバーンではありません。オーナーは強制退出またはブートストラップ移行によって、ロックされたポジションを終了させたり移したりすることができます(セクション 3.2.4 と 3.2.5)。
 
 **目的:** もっぱらブートストラップの仕組みのためです。ロックは非営利団体がシードされた元本を引き出すことを防ぎつつ、受益者が初日から利回りを得られるようにします。これにより TVL の完全性が保たれ、シードされたトークンの即時の大量売却を防ぎます。
 
@@ -447,7 +454,7 @@ OBN はステーキングによってインフレしますが、自発的なバ�
 
 ### 5.4 発行の管理
 
-5 つのフェーズが最初の10年間の発行を完全に規定しており、その期間に別個の「レート調整つまみ」はありません。10年目以降は、24 時間の公開遅延を経て Timelock のオーナーが `addPhase` でフェーズを追加するまで、3% のフォールバックレートが適用されます。コントラクトは追加されるフェーズの報酬率に上限を設けていません。DAO はまだ存在しません。将来の DAO がこの権限を引き継ぐ可能性があります(セクション 12.3)。
+5 つのフェーズが最初の10年間の発行を完全に規定しており、その期間に別個の「レート調整つまみ」はありません。10年目以降は、24 時間の公開遅延を経て Timelock のオーナーが `addPhase` でフェーズを追加するまで、3% のフォールバックレートが適用されます。追加されるフェーズの報酬率は年 1,000 ベーシスポイント(10%)を超えることができません。DAO はまだ存在しません。将来の DAO がこの権限を引き継ぐ可能性があります(セクション 12.3)。
 
 ---
 
@@ -474,7 +481,7 @@ OBN はステーキングによってインフレしますが、自発的なバ�
 
 **仕組み:**
 
-1. `charityFundOperator` として行動する OperatorSafe が、Timelock の遅延なしに `charityFundBootstrap(pid, amount, beneficiary)` または `depositForWithLock(pid, amount, beneficiary)` を直接呼び出します。コントラクトは `charityFund` アドレス(ExtendOliveBranch)も呼び出し元として受け付けますが、その保管庫にはこの呼び出しを行う関数がありません。
+1. `charityFundOperator` として行動する OperatorSafe が、Timelock の遅延なしに `charityFundBootstrap(pid, amount, beneficiary)` を直接呼び出します。他のアドレスはこの呼び出しを行えません。
 2. ブートストラップ OBN は、その非営利団体のプール/受益者のためにステーキングされ、ロックされます。
 3. ロックは非営利団体がシード元本を引き出すことを防ぎ、即時の大量売却リスクを排除しつつ、ポジションは継続的に利回りを得ます。
 4. 非営利団体は、ロックされたブートストラップポジションのステーカー取り分の利回りと、charityWallet へ送られるプールの 10% 慈善配分の両方の恩恵を受けます。
@@ -509,7 +516,7 @@ Token、Staking、AnnualGovernance、Lens、OliveAssembly のアップグレー�
 
 - 4 分割:88% / 10% / 1% / 1%
 - 10 年間の発行スケジュール(2 年ごとに変更):年率 10% → 7.5% → 5% → 2.5% → 1.25%、その後は 3% のフォールバックレート
-- 管理者ロックのセマンティクス(増加のみ、自動縮小)
+- ロックのセマンティクス(ブートストラップのみ、自動縮小)
 - OBNToken の単一ミンター
 - 非営利団体の自己ステーキングポリシー
 - ブートストラップ移行のアトミック性の保証
@@ -600,7 +607,7 @@ OBN は、非営利団体への資金がユーザーのステーキングされ�
 - **スマートコントラクトのリスク:** コントラクトには欠陥が含まれている可能性があります。稼働中のコントラクトは第三者によるセキュリティ監査を受けていません。
 - **アップグレードのリスク:** Token、Staking、AnnualGovernance、Lens、OliveAssembly は Timelock が所有する UUPS プロキシの背後にあります。承認されたアップグレードによって、リワード分割、ロック、出金を含め、本書に記載されたあらゆるルールが変更される可能性があります。
 - **管理者キー:** 2-of-3 の OperatorSafe は Timelock オペレーションのスケジュール、実行、キャンセルを行い、Timelock のロールを管理し、`charityFundOperator` および `voteAdmin` として直接行動します。24 時間の遅延と 2 署名の要件はこのリスクを軽減しますが、なくすものではありません。現在のロール構成自体も Safe によって変更できます。
-- **ポジションに対するオーナーの権限:** オーナーはポジションを強制退出させることができ、その場合、元本はステーカー本人のウォレットに返されますが、保留リワードが失われることがあります(セクション 3.2.5)。また、`updateCharityWallet` と `migrateBootstrap` によってプール内でポジションを移すことができます(セクション 3.2.4)。
+- **ポジションに対するオーナーの権限:** オーナーはロックを無視して任意のポジションを強制退出させることができます。その場合、元本はステーカー本人のウォレットに返され、保留リワードはオーナーが支払うことを選ばない限り失われます(セクション 3.2.5)。またオーナーは、`migrateBootstrap` によって非営利団体のロックされたブートストラップポジションを新しいウォレットへ移すことができ、そのウォレットがプールの慈善ウォレットになります(セクション 3.2.4)。この関数が移すのは、全額がロックされ、かつプールの現在の慈善ウォレットが保有するポジションだけです。V9.3.2 のもとではロックを作成するのはブートストラップ入金だけであり、`updateCharityWallet` が慈善ウォレットを変更できるのは旧ウォレットと新ウォレットのどちらもプールにステークを保有していない場合に限られるため(セクション 3.2.6)、通常のステーカーのポジションを移すことはできません。これらはいずれもオーナーの行動であり、OperatorSafe が Timelock を通じてスケジュールし、実行可能になる前に少なくとも 24 時間オンチェーンで公開されます。
 - **保管庫に対する権限:** Timelock はどちらの保管庫の残高もスイープでき、ExtendOliveBranch から承認済み非営利団体に直接支払うことができ、どちらの保管庫のガバナンスアドレスも置き換えることができます(セクション 3.4 と 3.5)。
 - **市場リスク:** ステーキングされた元本とリワードは OBN です。その市場価値は下落する可能性があるため、同じ数のトークンを出金したユーザーが、ステーキングした時よりも少ない価値しか保有していないことがあります。OBN に最大供給量はありません。
 - **稼働の継続性:** 年次サイクルには、開始、準備、決済のトランザクションを送る誰かが必要です。月次の自動受け取りは自動化サービスの稼働に依存します。
@@ -624,9 +631,9 @@ OBN は、非営利団体への資金がユーザーのステーキングされ�
 **OBNStakingLens(標準の分析読み取りレイヤー):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -757,22 +764,25 @@ OBN は、ユーザーが収益と貢献のどちらかを選ぶ必要がない�
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)`(`charityFund` または `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)`(`charityFund` または `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — 呼び出しウォレットのみ。正の変更はそれぞれ入金し、負の変更はそれぞれ出金する(指定された順序で)。ゼロの変更または失敗する変更が 1 つでもあると呼び出し全体がリバートする
+- `charityFundBootstrap(pid, amount, beneficiary)`(`charityFundOperator` 専用)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — 呼び出しウォレットのみ
+- `registerAutoClaimWallets(users[])` — 誰でも呼び出し可能。指定された各ウォレットについて、リストへの登録をその自動受け取りの同意が有効かどうかに正確に一致させる。同意は変更しない
+- `syncStakedPools(users[])` — 誰でも呼び出し可能。指定された各ウォレットのステーク済みプールの記録を、その残高に基づいて書き直す
 
 **委任実行:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — 実行者専用。現在の同意と月が必要。厳密に昇順のプール ID 1–32 個
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — 実行者専用。現在の同意と月、および有効化済みの V9.3.2 が必要。厳密に昇順のプール ID 1–50 個(自動化サービスが送るのは最大 32 個)
 
 **管理者の変更関数:**
 
 - `claimFor(pid, user)`(オーナー専用。自動受け取りの同意とは独立)
 - `setAutoClaimExecutor(executor)`(オーナー専用。ゼロで自動化を一時停止)
-- `initializeV931(executor)`(オーナー専用、アップグレード時の 1 回限りの reinitializer)
+- `initializeV932()`(オーナー専用、有効化時に `upgradeToAndCall` を通じて呼び出される 1 回限りの reinitializer。バージョン文字列を 9.3.2 に設定し、有効化月を記録する。実行者と各ウォレットの同意は維持される)
+- `reactivateV932()`(オーナー専用。ロールバック後にプロキシが V9.3.2 に戻るときに `upgradeToAndCall` を通じて呼び出される。効果は `initializeV932()` と同じ)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -780,18 +790,17 @@ OBN は、ユーザーが収益と貢献のどちらかを選ぶ必要がない�
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)`(`charityFund` または `charityFundOperator`)
-- `setVersion(newVersion)`(オーナー専用)
-- `upgradeTo(newImplementation, data)`(オーナー専用、ガバナンス対応)
+- `upgradeToAndCall(newImplementation, data)`(オーナー専用。UUPS アップグレード)
 
 **ビュー:**
 
-- `pendingRewards(pid, user)` — 保留額の総額(GROSS)
-- `pendingRewardsMultiple(pids[], user)` — 複数プールの保留額と合計
 - `autoClaimExecutor()` — 承認された自動化スマートアカウント
 - `autoClaimPreference(user)` — 同意と同意ナンス
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — 自動受け取りが有効なものとしてリストに登録されているウォレット。旧コードの稼働中に同意が変更されたウォレットは、そのウォレットについて `registerAutoClaimWallets` が実行されると正しく登録される
 - `currentAutoClaimMonth()` — UTC の年 × 12 + 月(1 月 = 1)
-- `lastAutoClaimMonth(pid, user)` — 最後に自動受け取りが成功した月
+- `lastAutoClaimMonth(pid, user)` — 最後に自動受け取りが成功した月。正確なのは当月についてのみ
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — プール `index × 240` から `index × 240 + 239` についての `(complete, bits)`。ビットが信頼できるのは `complete` が true の場合のみ
 - `unlockedBalance(pid, user)` — 出金可能額
 - `stakeElapsed(user)` — ステーキング秒数の合計
 - `poolLength()` — プール数
@@ -913,6 +922,7 @@ OBN は、ユーザーが収益と貢献のどちらかを選ぶ必要がない�
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — ウォレットのプールと、その月次の自動受け取りの状況(セクション 3.7)
 - `getVotingPower(user, snapshotBlock)` — NFT 資格や平方根の重み付けのない生のチェックポイント付きステーキングパワー。年次投票には AnnualGovernanceV2 の `getVotingPowerForCycle` を使用
 
 **管理:**
@@ -967,15 +977,15 @@ OBN は搾取を中心に作られていません。整合を中心に作られ�
 
 ## 付録 B — デプロイ済みコントラクト(Base Mainnet)
 
-この参考資料は、V9.3.1 のステーキングの動作と、2026年10月7日(Base ブロック 52283807)に有効化された AnnualGovernanceV2 のアップグレードについて説明します。ガバナンスの改訂はステーキングのバージョンを変更しません。デプロイトランザクション、プロキシの有効化、サービスの有効化は[運用リリース記録](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json)で追跡されています。
+この参考資料は、2026年12月29日(Base ブロック 76603073、トランザクション [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d))に OBNStakingLens のアップグレードとともに 1 つの Timelock オペレーションで有効化された V9.3.2 のステーキングの動作について説明します。また、これとは別に 2026年10月7日(Base ブロック 52283807)に有効化された AnnualGovernanceV2 のアップグレードについても説明します。デプロイトランザクション、プロキシの有効化、サービスの有効化は [V9.3.2 リリース記録](../governance-operations/2026-12-29-staking-v932-execution-record.json)で追跡されており、それ以前の V9.3.1 リリースはその[運用リリース記録](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json)で追跡されています。
 
-入金、受け取り、出金、同意の変更にはステーキングプロキシを使用してください。`MonthlyAutoClaimUpgradeable` は V9.3.1 実装にコンパイルされており、別途デプロイされていません。
+入金、受け取り、出金、同意の変更にはステーキングプロキシを使用してください。`MonthlyAutoClaimUpgradeableV2` と `StakedPoolsIndex` は V9.3.2 実装にコンパイルされており、別途デプロイされていません。
 
 | コントラクト | 種類 | アドレス | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -998,8 +1008,8 @@ OBN は搾取を中心に作られていません。整合を中心に作られ�
 
 ---
 
-**バージョン:** 9.3.1 Proof-of-Contribution / AnnualGovernanceV2 ガバナンス改訂版
+**バージョン:** 9.3.2 Proof-of-Contribution / AnnualGovernanceV2 ガバナンス改訂版
 
-**日付:** 2026年10月13日(文言修正 2026年12月10日・11日)
+**日付:** 2026年12月29日(V9.3.2 ステーキング改訂。前回の改訂は 2026年10月13日、文言修正 2026年12月10日・11日)
 
 **正式リポジトリ:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

@@ -2,13 +2,13 @@
 
 [English](../THESIS.md) · [Tiếng Việt](THESIS.vi.md) · **한국어** · [日本語](THESIS.ja.md) · [简体中文](THESIS.zh-CN.md) · [हिन्दी](THESIS.hi.md) · [العربية](THESIS.ar.md) · [Русский](THESIS.ru.md) · [Deutsch](THESIS.de.md) · [Português](THESIS.pt.md) · [Español](THESIS.es.md) · [Bahasa Indonesia](THESIS.id.md)
 
-> 이 번역본은 편의를 위해 제공됩니다. 영어 원본([THESIS.md](../THESIS.md))이 공식 문서이며, 내용이 다를 경우 영어 원본이 우선합니다. 이 번역본은 리비전 `3c740d855`을 바탕으로 AI의 도움을 받아 작성되었으며 아직 전문 번역가의 검토를 거치지 않았습니다. 컨트랙트 이름, 함수 이름, 주소는 영어 그대로 표기합니다.
+> 이 번역본은 편의를 위해 제공됩니다. 영어 원본([THESIS.md](../THESIS.md))이 공식 문서이며, 내용이 다를 경우 영어 원본이 우선합니다. 이 번역본은 AI의 도움을 받아 작성되었고 2026년 12월 29일의 영어 원본에 맞추어 갱신되었으며 아직 전문 번역가의 검토를 거치지 않았습니다. 컨트랙트 이름, 함수 이름, 주소는 영어 그대로 표기합니다.
 
 **Olive Branch Network 논문**
 
 *Olive Branch Network — Base Mainnet*
 
-*2026년 7월 — 2026년 10월 14일 거버넌스 개정; 2026년 12월 11일 기술적 정확성 개정*
+*2026년 7월 — 2026년 10월 14일 거버넌스 개정; 2026년 12월 11일 기술적 정확성 개정; 2026년 12월 29일 V9.3.2 스테이킹 개정*
 
 ---
 
@@ -109,7 +109,7 @@ Buterin(2014)은 블록체인을 튜링 완전한 상태 기계로 일반화했�
 
 - **컨트랙트가 규율하는 비수탁 에스크로**("기금 원본"은 재량을 가진 인간 수탁자가 아니라 스마트 컨트랙트 로직이 보유; OBN에서 그 로직은 공개적으로 관찰 가능하고 timelock이 통제하는 승인 절차를 통해 업그레이드할 수 있음);
 - **지속적이고 철회 가능한 지정**(참여자는 프로토콜이 부과하는 페널티나 쿨다운 없이 언제든 잠기지 않은 원금을 출금하거나 다른 비영리단체의 풀에 다시 스테이킹할 수 있음 — 헌장 제III조의 분리 가능성);
-- **프로토콜이 강제하는 분할**(OBN의 88/10/1/1 분할은 수탁자의 재량이 아니라 배포된 구현에서 `_mintSlices`의 산술);
+- **프로토콜이 강제하는 분할**(OBN의 88/10/1/1 분할은 수탁자의 재량이 아니라 배포된 구현에서 `_bookSlices`의 산술);
 - **검증 가능한 기록**(모든 기여는 온체인 이벤트이며 헌장 제VI조를 충족).
 
 따라서 제도적 진전은 모든 신뢰 가정의 제거가 아니라, 개별 기여 하나하나에 대한 재량적 관리를 공개적으로 검토 가능하고 프로그램으로 강제되는 규칙으로 대체하는 데 있습니다. OBN처럼 구현이 업그레이드 가능한 상태로 남아 있는 경우, 이 구조의 보안은 그 업그레이드를 규율하는 승인 구조에도 달려 있습니다(§5.6, 7장). 프로그래밍 가능성은 절대적 불변성을 요구하지 않고도 프로토콜 수준에서 기금 패턴을 이용할 수 있게 합니다.
@@ -229,7 +229,7 @@ E(t)는 누적 총 발행량입니다. 메커니즘 주장은 ∂F/∂(참여)�
 
 ### 4.4 4분할과 흡수 장치
 
-실현될 때마다 `_mintSlices`는 대기 중인 총 보상을 나눕니다.
+실현될 때마다 `_bookSlices`는 대기 중인 총 보상을 나눕니다.
 
 - **88% → 스테이커.** 참여자의 수익. 새로 민팅되어 F로 들어갑니다(또는 재스테이킹됩니다).
 - **10% → 풀의 비영리단체 지갑.** 선물. 지속적이고 프로토콜이 강제하며 참여자의 스테이크와 시간에 비례합니다. 이것이 헌장 제VII조의 *기여*이며, 스테이커는 원금을 잃지 않습니다. 프로토콜이 없었다면 존재하지 않았을 수익의 일부만 내놓을 뿐입니다.
@@ -238,7 +238,7 @@ E(t)는 누적 총 발행량입니다. 메커니즘 주장은 ∂F/∂(참여)�
 
 **트레저리로 흐르는 발행 흐름은 없다는** 점에 유의하십시오. 나머지 두 몫은 모두 거버넌스가 제어하는 금고로 들어갑니다. 연간 처분 전까지 두 흐름은 금고 에스크로(§4.2의 G)에 있으며 거래 가능한 유통 물량 밖에 있습니다.
 
-또한 자선 기금의 10% 제네시스 배분은 `charityFundBootstrap`/`depositForWithLock`을 통해 배치되며, 이는 *각 비영리단체 자신의 지갑을 대신하여* `lockedAmount`를 예치금과 같게 설정하여 토큰을 스테이킹합니다. 잠긴 포지션은 비영리단체가 일반 출금 경로로 출금할 수 없으며, 잠금 설정 함수는 잠금을 증가시킬 수만 있고 감소시킬 수는 없습니다. 소유자의 강제 퇴장 및 부트스트랩 마이그레이션 경로는 여전히 이용할 수 있습니다(§5.2.6). 따라서 부트스트랩 포지션은 에스크로에 남아 있는 동안 K에 지속적인 기반을, 모든 풀에 비영리단체를 위한 기본 보상 흐름을 제공합니다. 영구적으로 접근할 수 없는 공급은 아닙니다.
+또한 자선 기금의 10% 제네시스 배분은 `charityFundBootstrap`을 통해 배치되며, 이는 *각 비영리단체 자신의 지갑을 대신하여* `lockedAmount`를 예치금과 같게 설정하여 토큰을 스테이킹합니다. 잠긴 포지션은 비영리단체가 일반 출금 경로로 출금할 수 없으며, 어떤 함수도 잠금을 직접 설정하거나 낮출 수 없습니다. 소유자의 강제 퇴장 및 부트스트랩 마이그레이션 경로는 여전히 이용할 수 있습니다(§5.2.6). 따라서 부트스트랩 포지션은 에스크로에 남아 있는 동안 K에 지속적인 기반을, 모든 풀에 비영리단체를 위한 기본 보상 흐름을 제공합니다. 영구적으로 접근할 수 없는 공급은 아닙니다.
 
 ### 4.5 참여–잠금 피드백 루프
 
@@ -286,7 +286,7 @@ E(t)는 누적 총 발행량입니다. 메커니즘 주장은 ∂F/∂(참여)�
 
 **보안 속성.** 일시 중지 없음, 블랙리스트 없음, 전송세 없음: 토큰은 최대한 중립적입니다. 소각은 `ERC20Burnable`을 통해 모든 보유자가 사용할 수 있으며, `TheOffering`이 공유 금고를 파괴하는 데 사용하는 훅입니다.
 
-### 5.2 `OBNStakingPools` — 엔진 (StakingPoolsV931.sol; 버전 문자열 "9.3.1")
+### 5.2 `OBNStakingPools` — 엔진 (StakingPoolsV932.sol; 버전 문자열 "9.3.2")
 
 스테이킹 컨트랙트는 시스템에서 가장 크고 가장 중요한 컨트랙트입니다. 유일한 OBN 민터이고, 스테이킹된 모든 원금(§4.2의 K)의 수탁자이며, 거버넌스를 위한 투표권 오라클입니다. 안정적인 주소의 UUPS 프록시 뒤에서 실행됩니다.
 
@@ -301,9 +301,9 @@ TOTAL_BPS = 10000; FALLBACK_EMISSION_BPS = 300;
 
 #### 5.2.2 저장소 레이아웃
 
-슬롯 순서이며 업그레이드에 결정적입니다(컨트랙트가 슬롯 맵을 문서화하며, 후행 갭은 `uint256[93]`이며, 월간 자동 청구 상태는 이 맵 밖의 ERC-7201 네임스페이스 스토리지 `obn.storage.MonthlyAutoClaim`에 있습니다).
+슬롯 순서이며 업그레이드에 결정적입니다(컨트랙트가 슬롯 맵을 문서화하며, 후행 갭은 `uint256[93]`이며, 월간 자동 청구 상태는 이 맵 밖의 ERC-7201 네임스페이스 스토리지 `obn.storage.MonthlyAutoClaim`에 있고, V9.3.2부터는 스테이킹된 풀 기록이 `obn.storage.StakedPools`에 있습니다).
 
-- **구성:** `stakingToken`(`IOBNMintable`로서의 OBN 토큰), `treasury`(→ TheOffering), `charityFund`(→ ExtendOliveBranch), `version`(문자열, "9.3.1").
+- **구성:** `stakingToken`(`IOBNMintable`로서의 OBN 토큰), `treasury`(→ TheOffering), `charityFund`(→ ExtendOliveBranch), `version`(문자열, "9.3.2").
 - **발행 일정:** `Phase[] phases`, 각각 타임스탬프로 된 `{start, end, bps}`.
 - **풀:** `PoolInfo[] poolInfo`, 각각 `{charityWallet, totalStaked}` — 비영리단체당 풀 하나.
 - **사용자 회계:** `userAmount[pid][user]`, `userRewardDebt[pid][user]` — 누산기/보상 부채 패턴(§5.2.3).
@@ -321,7 +321,7 @@ OBN은 결정적 변형이 있는 누산기/보상 부채 방식을 사용합니
 
 > `pending = userAmount × accRewardPerShare / 1e12 − userRewardDebt`
 
-88/10/1/1 분할은 `_mintSlices` 내부에서 실현될 때만 발생하며, 엄격한 checks-effects-interactions를 따릅니다. 모든 통계는 네 번의 외부 `mint` 호출 *전에* 업데이트됩니다. 스테이크가 0인 풀에는 아무것도 민팅되지 않으며(누적은 조기 반환하고 시계만 전진), 보상은 컨트랙트에 머물지 않고 민팅에서 최종 수령자로 곧장 갑니다. 공개 `sumRewardAcrossPhases` 래퍼는 읽기 전용 Lens를 위해 단계 순회를 제공합니다(§5.9).
+88/10/1/1 분할은 `_bookSlices` 내부에서 실현될 때만 발생합니다. `_bookSlices`는 네 가지 몫을 풀별로 계산하고 반올림하며, 각 풀에 대해 checks-effects-interactions를 따릅니다. 해당 풀의 통계는 그 비영리단체 몫이 풀의 자선 지갑으로 민팅되기 *전에* 업데이트됩니다. 스테이커의 88%와 두 개의 1% 몫은 누계에 더해지고 `_flushSlices`가 이를 호출당 한 번 민팅하므로, 여러 풀에 걸친 수령(`claimMultiple`, `autoClaimFor`)은 이 세 수령자 각각에게 한 번씩만 민팅합니다. 단일 풀 경로(`deposit`, `withdraw`, `forceExitUserToSelf`)는 `_mintSlices`를 통해 두 단계를 모두 실행합니다. 스테이크가 0인 풀에는 아무것도 민팅되지 않으며(누적은 조기 반환하고 시계만 전진), 보상은 컨트랙트에 머물지 않고 민팅에서 최종 수령자로 곧장 갑니다. 공개 `sumRewardAcrossPhases` 래퍼는 읽기 전용 Lens를 위해 단계 순회를 제공합니다(§5.9).
 
 #### 5.2.4 사용자용 함수
 
@@ -329,28 +329,31 @@ OBN은 결정적 변형이 있는 누산기/보상 부채 방식을 사용합니
 - **`depositFor(pid, amount, beneficiary)`** — 다른 주소의 스테이크에 대한 제3자 자금 제공(급여 공제식 기부, 참여의 선물).
 - **`depositWithPermit(...)`** — EIP-2612를 통한 단일 트랜잭션 승인+스테이킹.
 - **`withdraw(pid, amount)`** — 퇴장. `amount ≤ userAmount − lockedAmount`(*잠기지 않은* 잔액)를 강제하고, 모든 잔액, 체크포인트, 훅을 업데이트합니다(`_afterWithdrawBalanceHooks`는 잠금을 새 잔액으로 제한하고, 0이 되면 활성 스테이커 플래그를 지우며, 마지막 풀 퇴장 시 세션을 `cumulativeStakeSeconds`에 기록하고 `uniqueStakersGlobal`을 줄입니다). 원금을 돌려주고 같은 88/10/1/1 분할로 대기 보상을 실현합니다. **쿨다운, 페널티, 수수료 없음** — 제III조의 분리 가능성은 마찰 없는 퇴장을 요구합니다.
-- **`claim(pid)` / `claimFor(pid, user)` / `claimMultiple(pids)`** — 원금을 건드리지 않고 보상을 실현합니다. `claimFor`는 소유자 전용(timelock 뒤에 있음)이며 보상을 정당한 소유자에게만 보낼 수 있습니다(호출자가 아닌 *`user`에게* 민팅). 예약된 수령은 V9.3.1에서 추가된 별도의 동의 기반 `autoClaimFor` 경로를 사용하며(백서 §3.2.1), 이 경로는 보상을 복리화하지 않습니다.
-- **뷰 모음:** `pendingRewards`, `getPoolInfo`, `getUserStakeValue`, `unlockedBalance`, `poolLength`, `isGloballyStaked`, `stakeElapsed`, `currentRewardsPerSecond`(더 무거운 분석은 Lens에 있음 — §5.9).
+- **`claim(pid)` / `claimFor(pid, user)` / `claimMultiple(pids)`** — 원금을 건드리지 않고 보상을 실현합니다. `claimFor`는 소유자 전용(timelock 뒤에 있음)이며 보상을 정당한 소유자에게만 보낼 수 있습니다(호출자가 아닌 *`user`에게* 민팅). 예약된 수령은 V9.3.1에서 추가된 별도의 동의 기반 `autoClaimFor` 경로를 사용하며(백서 §3.2.1), 이 경로는 보상을 복리화하지 않습니다. 여러 풀에 걸친 수령도 여전히 각 풀을 따로 분할하고 반올림하며, 각 비영리단체의 몫을 그 풀 자체의 지갑으로 민팅합니다. 스테이커의 88%와 두 개의 1% 몫은 합산되어 호출당 한 번 민팅되며(§5.2.3), 기여 기록은 계속 각 풀의 사용자별로, 그리고 풀 전체에 걸친 사용자별로 유지됩니다.
+- **`adjustStakes(pids, changes)`** — V9.3.2에서 추가: 호출자를 위해 한 트랜잭션으로 여러 풀에 스테이킹하고 여러 풀에서 출금합니다. 각 양수 변경분은 `deposit`의 단계를, 각 음수 변경분은 `withdraw`의 단계를 주어진 순서대로 실행합니다. 변경분이 0이거나 어느 항목이든 실패하면 호출 전체가 되돌려집니다. 컨트랙트는 트랜잭션 가스 한도 외에는 항목 수에 제한을 두지 않습니다. 예치는 호출자의 기존 토큰 승인을 사용하며, permit 변형은 없습니다.
+- **`autoClaimFor(pids, user, month, consentNonce)`** — executor 전용 월간 경로(백서 §3.2.1). V9.3.2부터는 호출당 엄격히 오름차순인 풀 ID를 최대 50개까지 받으며(`MAX_AUTO_CLAIM_POOLS`), 자동화 서비스는 여전히 최대 32개를 보냅니다. 월간 기록은 지갑마다 240개 풀당 하나의 비트맵 워드로 유지됩니다. 활성화 월에는 V9.3.1에서 어떤 지갑에 대해 이미 자동 청구된 풀을 그 지갑에 대해 건너뛰며, 활성화가 그 월을 기록할 때까지 이 경로는 거부됩니다. `lastAutoClaimMonth`는 현재 월에 대해서만 정확하므로, 수령 내역은 `MonthlyAutoClaimed` 이벤트에서 읽어야 합니다. 롤백이 있은 후에는 언제나 자동화 서비스가 다음 UTC 달력 월이 시작될 때까지 자동 청구를 꺼 둡니다.
+- **온체인 기록(V9.3.2):** 자동 청구가 켜진 지갑 목록(`autoClaimWalletCount`, `autoClaimWalletAt`)과 각 지갑의 스테이킹된 풀 기록(`stakedPools(user, index)`, 워드당 240개 풀에 대해 `(complete, bits)`를 반환). 둘 다 이후의 동의 및 잔액 변경을 자동으로 반영합니다. V9.3.2 이전에 동의했거나 스테이킹한 지갑은 누구나 호출할 수 있는 `registerAutoClaimWallets(users)`와 `syncStakedPools(users)`로 추가되며, 이 함수들은 저장된 동의와 잔액이 보여 주는 내용만 기록합니다. 읽는 쪽은 `complete`가 참일 때만 비트를 신뢰합니다.
+- **뷰 모음:** `getPoolInfo`, `userAmount`, `unlockedBalance`, `poolLength`, `isGloballyStaked`, `stakeElapsed`, `currentRewardsPerSecond`(대기 보상과 더 무거운 분석은 Lens에 있음 — §5.9).
 
 #### 5.2.5 자선 기금 부트스트랩과 자체 스테이킹 동결
 
-`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — `charityFund` 또는 `charityFundOperator`(운영 Safe)만 호출할 수 있고, 풀 자신의 자선 지갑에 대해서만 가능하며, `_enforceCharitySelfStakePolicy`를 거칩니다. 이 정책은 풀 자선 단체당 **정확히 한 번**의 잠긴 부트스트랩 예치를 허용합니다. 자선 지갑의 잔액은 0이어야 하고, 호출자는 승인되어야 하며, 예치는 잠겨야 합니다. 풀 비영리단체의 다른 모든 자체 스테이킹은 거부됩니다("charity self-stake disabled"). 근거: 비영리단체가 자신의 풀에 스테이킹하면 10% 자선 몫이 자신에게 되돌아와 거버넌스 가중치의 플라이휠로 복리화될 것입니다. 동결은 비영리단체의 포지션을 투명하고 잠금된 단 하나의 부트스트랩으로 제한합니다.
+`charityFundBootstrap(pid, amount, beneficiary)` — `charityFundOperator`(운영 Safe)만 호출할 수 있고, 풀 자신의 자선 지갑에 대해서만 가능하며, `_enforceCharitySelfStakePolicy`를 거칩니다. 이 정책은 풀 자선 단체당 **정확히 한 번**의 잠긴 부트스트랩 예치를 허용합니다. 자선 지갑의 잔액은 0이어야 하고, 호출자는 승인되어야 하며, 예치는 잠겨야 합니다. 풀 비영리단체의 다른 모든 자체 스테이킹은 거부됩니다("charity self-stake disabled"). 근거: 비영리단체가 자신의 풀에 스테이킹하면 10% 자선 몫이 자신에게 되돌아와 거버넌스 가중치의 플라이휠로 복리화될 것입니다. 동결은 비영리단체의 포지션을 투명하고 잠금된 단 하나의 부트스트랩으로 제한합니다.
 
-`setLockedAmount(pid, user, amount)` — charityFund 또는 운영자(운영자는 풀 자선 주소로 제한)는 잠금을 **증가만** 시킬 수 있으며, 절대 줄일 수 없고 사용자의 잔액을 넘을 수 없습니다. 잠금은 이 잠금 설정 경로에서 일방향입니다. 별도로 승인되는 강제 퇴장 및 부트스트랩 마이그레이션 경로(§5.2.6)는 여전히 기반 포지션을 종료하거나 옮길 수 있습니다.
+V9.3.2에는 잠금을 직접 설정하는 함수가 없습니다. `setLockedAmount`와 중복 진입점인 `depositForWithLock`은 제거되었으며, `adjustStakes`를 통한 예치를 포함한 일반 예치는 잠금을 생성하거나 늘릴 수 없습니다. 별도로 승인되는 강제 퇴장 및 부트스트랩 마이그레이션 경로(§5.2.6)는 여전히 기반 포지션을 종료하거나 옮길 수 있습니다. 강제 퇴장은 잠금을 해제하고, 마이그레이션은 잠금을 포지션과 함께 옮깁니다.
 
 #### 5.2.6 관리 함수(모두 timelock이 소유한 `onlyOwner` 뒤에 있음)
 
 - **`addPool(charityWallet)`** — 비영리단체를 위한 풀을 생성하고 누적 시계를 초기화합니다.
 - **`shutdownPool(pid)`** — *새로운* 예치를 차단합니다. 수령과 출금은 계속되므로 사용자는 언제나 퇴장할 수 있습니다. 종료된 풀은 거버넌스 투표지 자격을 유지합니다.
-- **`removePool(pid)`** — `totalStaked == 0`일 때만 가능합니다. 레거시 charity 적립을 내보내고, `poolFullyRemoved`를 설정하며(향후 투표지에서 비영리단체 삭제), 잔여 민팅이 address(0)에 고착되지 않도록 풀의 자선 지갑을 `treasury` 주소(TheOffering)로 다시 지정합니다.
+- **`removePool(pid)`** — `totalStaked == 0`일 때만 가능합니다. `poolFullyRemoved`를 설정하며(향후 투표지에서 비영리단체 삭제), 잔여 민팅이 address(0)에 고착되지 않도록 풀의 자선 지갑을 `treasury` 주소(TheOffering)로 다시 지정합니다.
 - **풀 종료** — 비영리단체가 떠나면 해당 풀은 종료됩니다. 새로운 스테이크는 차단되지만 기존 스테이커는 계속 언스테이킹과 수령을 할 수 있으며, 남아 있는 스테이크는 통상적인 88/10/1/1 분배에 따라 계속 보상을 얻습니다. 풀을 제거하기 전에 남아 있는 모든 스테이커를 강제 퇴장시킵니다. `forceExitUserToSelf`는 각 스테이크를 대기 보상과 함께 해당 스테이커 본인의 지갑으로 반환하며, 다른 어디로도 보낼 수 없습니다. 비영리단체의 잠긴 시드 스테이크는 비영리 시드 준비금으로 돌아가도록 되어 있습니다. 이를 수행하는 단일 함수는 없습니다. 시드를 강제 퇴장시키면 비영리단체 자신의 지갑으로 지급되므로, 소유자는 먼저 `migrateBootstrap`(아래)으로 시드 포지션을 준비금 지갑으로 옮긴 다음 그곳에서 강제 퇴장시켜야 합니다. 그런 다음 스테이크가 전혀 남지 않았을 때에만 풀이 제거됩니다.
-- **`updateCharityWallet(pid, newWallet)`** — 침해되었거나 이전된 비영리 지갑을 교체합니다.
-- **`migrateBootstrap(pid, old, new)`** — 비영리 주소 간에 부트스트랩 포지션 전체(잔액, 보상 부채, 잠금)를 원자적으로 이동하며, 양쪽 투표권 체크포인트를 연결하고, 대기 보상이 1 wei 이내로 보존된다는 온체인 증명을 제공합니다(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). 컨트랙트는 `old`가 풀의 현재 자선 지갑이며 포지션을 보유하고 있음을 검증합니다. 그 포지션이 비영리단체의 시드 스테이크인지는 검증하지 않습니다. 따라서 `updateCharityWallet`과 결합하면 소유자는 해당 풀에 있는 어떤 스테이커의 포지션이든 이동할 수 있게 됩니다. 두 함수는 침해된 비영리 지갑을 교체하고 그 시드 스테이크를 함께 이동할 수 있도록 하기 위해 존재하며, 둘 다 소유자 전용입니다. 즉, 24시간 Timelock을 통해 작동하는 OperatorSafe(2-of-3)만 호출할 수 있으므로, 그러한 작업은 모두 실행될 수 있기 전에 최소 하루 동안 온체인에 공개됩니다.
-- **`addPhase(start, end, bps)`** — 발행 단계를 추가합니다. 새 단계는 마지막 단계가 끝나기 전에 시작할 수 없으며, 컨트랙트는 그 보상률에 상한을 두지 않습니다. 이는 Timelock 소유자가 3% 폴백 비율을 대체하는 수단입니다.
-- **`forceExitUserToSelf(pid, user, claimRewards)`** — 긴급: 사용자의 원금 전체를 *사용자 본인에게* 반환하며(관리자에게는 결코 아님), 선택적으로 보상을 실현하고 잠금을 무시합니다. 이 함수는 몰수할 수 없고 강제 반환만 할 수 있습니다.
+- **`updateCharityWallet(pid, newWallet)`** — 침해되었거나 이전된 비영리 지갑을 교체합니다. 단, 현재 지갑과 새 지갑 모두 해당 풀에 스테이크를 보유하지 않은 동안에만 가능하며(그렇지 않으면 `WalletStaked`로 되돌려짐), 풀의 부트스트랩을 보유한 자선 지갑은 `migrateBootstrap`을 통해 변경됩니다.
+- **`migrateBootstrap(pid, old, new)`** — 비영리 주소 간에 부트스트랩 포지션 전체(잔액, 보상 부채, 잠금)를 원자적으로 이동하며, 양쪽 투표권 체크포인트를 연결하고, 대기 보상이 1 wei 이내로 보존된다는 온체인 증명을 제공합니다(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`). 컨트랙트는 `old`가 풀의 현재 자선 지갑이고 그 풀에서의 포지션 전체가 잠겨 있는지(그렇지 않으면 `NotBootstrap`으로 되돌려짐), 그리고 `new`가 그 풀에 스테이크를 보유하지 않았는지 검증합니다. V9.3.2에서는 부트스트랩 예치만 잠금을 생성하고, `updateCharityWallet`은 스테이크를 보유한 지갑을 자선 지갑으로 지정할 수 없으므로, 일반 스테이커의 포지션은 이 방법으로 이동할 수 없습니다. 컨트랙트는 `new`를 누가 통제하는지 검증하지 않습니다. 두 함수는 침해된 비영리 지갑을 교체하고 그 시드 스테이크를 함께 이동할 수 있도록 하기 위해 존재하며, 둘 다 소유자 전용입니다. 즉, 24시간 Timelock을 통해 작동하는 OperatorSafe(2-of-3)만 호출할 수 있으므로, 그러한 작업은 모두 실행될 수 있기 전에 최소 하루 동안 온체인에 공개됩니다.
+- **`addPhase(start, end, bps)`** — 발행 단계를 추가합니다. 새 단계는 마지막 단계가 끝나기 전에 시작할 수 없으며, 그 보상률은 연 1,000 베이시스 포인트(10%)를 넘을 수 없습니다(그렇지 않으면 `BpsTooHigh`로 되돌려짐). 이는 Timelock 소유자가 3% 폴백 비율을 대체하는 수단입니다.
+- **`forceExitUserToSelf(pid, user, claimRewards)`** — 긴급: 사용자의 원금 전체를 *사용자 본인에게* 반환하며(관리자에게는 결코 아님), 선택적으로 보상을 실현하고(이 옵션이 없으면 대기 보상은 상실됨) 잠금을 무시합니다. 이 함수는 원금을 몰수할 수 없고 강제 반환만 할 수 있습니다.
 - **`sweep(token, amount)`** — 잘못 들어온 ERC-20을 `treasury` 주소로 회수하며, **스테이킹 토큰을 명시적으로 제외**("Cannot sweep staking token")하여 이 함수가 K를 결코 건드릴 수 없게 합니다.
-- **`migrateV93(newTreasury, newCharityFund, newOperator)`** — timelock을 통한 `upgradeToAndCall`로 구현 배포와 원자적으로 실행된 1회성 연결 함수입니다. `treasury` → TheOffering, `charityFund` → ExtendOliveBranch, `charityFundOperator` → 운영 Safe로 설정하고, 투표권 체크포인트의 제네시스 기준점으로 `upgradeBlock`을 기록했으며, 스스로를 영구 비활성화했습니다(`_migrationExecuted`). V9.3.1 업그레이드는 별도의 1회성 reinitializer인 `initializeV931(executor)`를 추가했으며, 이 함수는 `version`을 "9.3.1"로 설정하고 자동 청구 executor를 지정했습니다. 이후 `setAutoClaimExecutor(executor)`로 이 executor를 변경할 수 있으며, 영 주소는 자동화를 일시 중지합니다.
-- **`upgradeTo(newImpl, data)` / `setVersion`** — timelock 예약과 호환되는 UUPS 업그레이드 경로.
+- **`migrateV93(newTreasury, newCharityFund, newOperator)`** — timelock을 통한 `upgradeToAndCall`로 구현 배포와 원자적으로 실행된 1회성 연결 함수입니다. `treasury` → TheOffering, `charityFund` → ExtendOliveBranch, `charityFundOperator` → 운영 Safe로 설정하고, 투표권 체크포인트의 제네시스 기준점으로 `upgradeBlock`을 기록했으며, 스스로를 영구 비활성화했습니다(`_migrationExecuted`). V9.3.1 업그레이드는 별도의 1회성 reinitializer인 `initializeV931(executor)`를 추가했으며, 이 함수는 `version`을 "9.3.1"로 설정하고 자동 청구 executor를 지정했습니다. 두 함수 모두 실행이 끝났으며 V9.3.2 코드에는 더 이상 없습니다. 이 함수들이 기록한 상태는 유지됩니다. 이후 `setAutoClaimExecutor(executor)`로 이 executor를 변경할 수 있으며, 영 주소는 자동화를 일시 중지합니다.
+- **`upgradeToAndCall(newImpl, data)`** — timelock을 통해 예약되는 표준 UUPS 업그레이드 경로. V9.3.2는 `upgradeTo(newImpl, data)` 래퍼와 `setVersion`을 제거했으므로, 버전 문자열은 활성화 시에만 바뀝니다. 최초 활성화는 `initializeV932()`(1회성 reinitializer)를 호출하고, 롤백 후 이 코드로 돌아올 때는 `reactivateV932()`를 호출합니다. 둘 다 `version`을 "9.3.2"로 설정하고 월간 자동 청구 한도를 위해 활성화 월을 기록하며, executor와 모든 지갑의 동의는 유지합니다. 이 코드에서 다른 코드로 업그레이드하면 어떤 경우든 그 월이 지워지므로, 다시 활성화될 때까지 이 코드에서의 자동 청구는 계속 거부됩니다.
 
 위의 제한 사항은 배포된 구현의 호출 가능한 함수와 권한 검사를 설명합니다. 이는 가능한 모든 향후 구현에 대한 불변의 제약이 아닙니다. Timelock이 통제하는 UUPS 업그레이드 경로는 명시적인 관리상의 신뢰 가정으로 남아 있습니다.
 
@@ -498,7 +501,7 @@ OBN을 보유하지 않고 스테이킹 수익을 제공하지 않는 ERC-721Enu
 
 ### 5.9 `OBNStakingLens` — 읽기 전용 분석 평면 (OBNStakingLens.sol)
 
-UUPS로 업그레이드 가능하고 timelock이 소유한 **순수 뷰** 컨트랙트로, 자금을 보유하지 않고 특권도 없습니다. 단일 저장 슬롯은 스테이킹 *프록시*(업그레이드를 거쳐도 주소가 안정적)를 가리킵니다. 스테이킹 컨트랙트의 공개 `sumRewardAcrossPhases` 래퍼를 통해 실시간 누산기 예측을 재계산하여 프런트엔드를 위한 전체 분석 모음 — `getUserStats`, `getUserPoolView`, `getPoolStats`, `listPoolsBasic`, `pendingRewards[Multiple]`, `getPoolAPR`, `getGlobalStats`, `currentRewardsPerSecond`, `pendingCharityFor` — 을 제공하고, 원시 과거 스테이크를 위한 `getVotingPower(user, snapshotBlock)`을 추가합니다. 연간 거버넌스 인터페이스는 NFT 게이트 제곱근 투표 가중치를 위해 V2의 `getVotingPowerForCycle`을 사용해야 합니다. 아키텍처 원칙은 평면의 분리입니다. *쓰기 경로와 수탁은 엔진 안에서 최소화되고 느리게 변하며, 읽기/UX 반복은 아무것도 훔칠 수 없기에 자유롭게 업그레이드할 수 있는 컨트랙트에서 이루어집니다.*
+UUPS로 업그레이드 가능하고 timelock이 소유한 **순수 뷰** 컨트랙트로, 자금을 보유하지 않고 특권도 없습니다. 단일 저장 슬롯은 스테이킹 *프록시*(업그레이드를 거쳐도 주소가 안정적)를 가리킵니다. 스테이킹 컨트랙트의 공개 `sumRewardAcrossPhases` 래퍼를 통해 실시간 누산기 예측을 재계산하여 프런트엔드를 위한 전체 분석 모음 — `getUserStats`, `getUserPoolView`, `getPoolStats`, `listPoolsBasic`, `pendingRewards[Multiple]`, `getPoolAPR`, `getGlobalStats`, `currentRewardsPerSecond`, `pendingCharityFor`(레거시 charity 버킷으로, 현재는 항상 0) — 을 제공하고, 원시 과거 스테이크를 위한 `getVotingPower(user, snapshotBlock)`을 추가합니다. V9.3.2와 함께 릴리스된 Lens 업그레이드는 `getStakedPools(user)`와 `getAutoClaimStatus(user)`를 추가하며, 이들은 스테이킹 컨트랙트의 기록이 완전하면 그 기록에서 지갑의 풀을 읽고, 그렇지 않으면 모든 풀을 확인합니다. 연간 거버넌스 인터페이스는 NFT 게이트 제곱근 투표 가중치를 위해 V2의 `getVotingPowerForCycle`을 사용해야 합니다. 아키텍처 원칙은 평면의 분리입니다. *쓰기 경로와 수탁은 엔진 안에서 최소화되고 느리게 변하며, 읽기/UX 반복은 아무것도 훔칠 수 없기에 자유롭게 업그레이드할 수 있는 컨트랙트에서 이루어집니다.*
 
 ### 5.10 상호작용 토폴로지
 
@@ -542,17 +545,17 @@ flowchart TD
 
 ### 6.1 코드 수준의 방어
 
-- **중요한 모든 곳의 checks-effects-interactions:** `_mintSlices`는 민팅 전에 모든 통계를 업데이트하고, `TeamVesting.release`는 전송 전에 `released`를 업데이트하며, `OliveNFT.withdraw`는 전송 전에 이벤트를 내보냅니다.
+- **중요한 모든 곳의 checks-effects-interactions:** `_bookSlices`는 각 풀에 대해 민팅하기 전에 그 풀의 통계를 업데이트하고, `TeamVesting.release`는 전송 전에 `released`를 업데이트하며, `OliveNFT.withdraw`는 전송 전에 이벤트를 내보냅니다.
 - **재진입 방지**가 스테이킹과 NFT 민팅의 모든 상태 변경 사용자 경로에 적용됩니다.
 - 모든 토큰 이동에 **SafeERC20**, 모든 비례 산술에 `Math.mulDiv`(전체 폭 중간 곱, 오버플로/정밀도 절벽 없음).
 - **수탁 최소화:** 보상은 최종 수령자에게 직접 민팅되며, 스테이킹 컨트랙트는 원금만 보유하고 관리자 `sweep`은 명시적으로 스테이킹 토큰을 건드릴 수 없습니다.
-- **일방향 래칫:** 토큰 민터는 1회 설정, 잠금은 잠금 설정 경로를 통해서는 증가만, `migrateV93`은 자체 비활성화, 유형 수는 동결, 커밋–리빌은 1회성입니다.
+- **일방향 래칫:** 토큰 민터는 1회 설정, `migrateV93`은 한 번 실행된 뒤 스스로를 비활성화했으며 더 이상 코드에 없음, 유형 수는 동결, 커밋–리빌은 1회성입니다.
 - **시작 전 스냅샷 투표**(블록 − 1)와 체크포인트 스테이크 및 NFT 등록은 같은 블록의 자격 변경이 집계되는 것을 막고, 각 지갑은 기록된 이벤트와 함께 단계별로 최대 한 표의 가중 투표를 합니다. 이는 고유한 개인의 신원을 확립하거나 스냅샷에 걸친 모든 차입을 막지는 않습니다.
 - **업그레이드 규율:** 모든 생성자에 `_disableInitializers()`가 있는 UUPS, 문서화된 저장소 맵과 갭 회계, 주기 중 governance 또는 OliveAssembly 업그레이드에 대한 온체인 금지.
 
 ### 6.2 제도적 방어
 
-헌장은 시스템의 헌법으로 기능하며, 컨트랙트는 그 조항을 거의 조항별로 구현합니다. 동의와 철회 가능성(페널티 없는 `withdraw`), 소유권과 수익 방향 결정의 분리 가능성(스테이킹 자체), 수령자 책임성(화이트리스트와 투표지 검증), 공유 자원 거버넌스(디플레이션 기본값을 가진 2단계 주기), 검증 가능성(사용자별 평생 기여 추적을 포함한 이벤트와 통계 표면)입니다. 권한은 의도적으로 분산되어 있습니다. 배포된 스테이킹 구현에서 소유자의 강제 퇴장 함수는 *사용자*에게 지급하고, 토큰 회수 함수는 스테이킹 토큰을 제외합니다. 지갑 교체 경로(`updateCharityWallet`과 `migrateBootstrap`, §5.2.6)는 풀 내에서 포지션을 옮길 수 있으며, 이 역시 공개된 24시간 지연을 거쳐야 합니다. OperatorSafe는 지연된 소유자 작업을 예약하고 실행하며, 이와 별도로 직접적인 운영 역할을 보유합니다(§5.6). 투표 관리자는 주기를 시작할 수 있지만 결정할 수 없고, 거버넌스는 공유분을 이동할 수 있지만 사전 승인된 두 경로로만 가능하며, 조건이 충족되면 모든 호출자가 단계를 정산할 수 있고, 1단계가 실행되면 timelock을 포함해 누구도 `cancelCycle`로 주기를 취소할 수 없습니다. 이는 현재 구현의 안전장치이며 관리상 신뢰의 제거가 아닙니다. 승인된 업그레이드, Timelock 역할 관리, 금고의 긴급 권한은 프로토콜 보안 가정의 일부로 남습니다(§5.5.5, 7장).
+헌장은 시스템의 헌법으로 기능하며, 컨트랙트는 그 조항을 거의 조항별로 구현합니다. 동의와 철회 가능성(페널티 없는 `withdraw`), 소유권과 수익 방향 결정의 분리 가능성(스테이킹 자체), 수령자 책임성(화이트리스트와 투표지 검증), 공유 자원 거버넌스(디플레이션 기본값을 가진 2단계 주기), 검증 가능성(사용자별 평생 기여 추적을 포함한 이벤트와 통계 표면)입니다. 권한은 의도적으로 분산되어 있습니다. 배포된 스테이킹 구현에서 소유자의 강제 퇴장 함수는 *사용자*에게 지급하고, 토큰 회수 함수는 스테이킹 토큰을 제외합니다. 지갑 교체 경로(§5.2.6)가 할 수 있는 일은 비영리단체의 전액 잠긴 부트스트랩 포지션을 새 지갑으로 옮기는 것(`migrateBootstrap`)과 스테이크를 보유하지 않은 자선 지갑을 변경하는 것(`updateCharityWallet`)뿐이며, 이 역시 공개된 24시간 지연을 거쳐야 합니다. OperatorSafe는 지연된 소유자 작업을 예약하고 실행하며, 이와 별도로 직접적인 운영 역할을 보유합니다(§5.6). 투표 관리자는 주기를 시작할 수 있지만 결정할 수 없고, 거버넌스는 공유분을 이동할 수 있지만 사전 승인된 두 경로로만 가능하며, 조건이 충족되면 모든 호출자가 단계를 정산할 수 있고, 1단계가 실행되면 timelock을 포함해 누구도 `cancelCycle`로 주기를 취소할 수 없습니다. 이는 현재 구현의 안전장치이며 관리상 신뢰의 제거가 아닙니다. 승인된 업그레이드, Timelock 역할 관리, 금고의 긴급 권한은 프로토콜 보안 가정의 일부로 남습니다(§5.5.5, 7장).
 
 ---
 
@@ -631,11 +634,12 @@ Olive Branch Network는 권고가 아니라 메커니즘으로 답합니다. 참
 ### 프로토콜 자료
 
 - OBN 백서 — [WHITEPAPER.md](WHITEPAPER.ko.md)
-- 핵심 컨트랙트 — [`obn-project/contracts/`](../obn-project/contracts/): `OBNToken.sol`, `StakingPoolsV931.sol`, `MonthlyAutoClaimUpgradeable.sol`, `TheOffering.sol`, `ExtendOliveBranch.sol`, `AnnualGovernanceV2.sol`, `OliveAssembly.sol`, `OBNTimeLock.sol`, `TeamVesting.sol`, `OliveNFT.sol`, `OBNStakingLens.sol`
+- 핵심 컨트랙트 — [`obn-project/contracts/`](../obn-project/contracts/): `OBNToken.sol`, `StakingPoolsV932.sol`, `MonthlyAutoClaimUpgradeableV2.sol`, `StakedPoolsIndex.sol`, `TheOffering.sol`, `ExtendOliveBranch.sol`, `AnnualGovernanceV2.sol`, `OliveAssembly.sol`, `OBNTimeLock.sol`, `TeamVesting.sol`, `OliveNFT.sol`, `OBNStakingLens.sol`
 - OBN 헌장 v0.1 및 *The Philosophy of Olive Branch Network* — 프로토콜 거버넌스 문서
 - Timelock 실행자 기록(2026년 12월 10일) — Base 블록 68654276에서의 실행과 블록 68667967에서의 최종 상태 확인: [`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`](../governance-operations/2026-12-10-timelock-executor-safe-only-record.json)
 - Timelock 실행자 런북 — [`governance-operations/runbooks/timelock_executor_runbook.md`](../governance-operations/runbooks/timelock_executor_runbook.md)
+- 스테이킹 V9.3.2 릴리스 기록(2026년 12월 29일) — Base 블록 76603073에서의 실행: [`governance-operations/2026-12-29-staking-v932-execution-record.json`](../governance-operations/2026-12-29-staking-v932-execution-record.json)
 
 ---
 
-*최초 작성 2026년 7월. 거버넌스 절은 2026년 10월 14일에 AnnualGovernanceV2와 OliveAssembly 소스 코드 및 10월 7일 활성화(Base 블록 52283807, 체인 ID 8453)에 관한 리포지토리 기록을 기준으로 개정되었습니다. 이 개정은 컨트랙트 동작을 문서화한 것이며 개별 투표 주기의 현재 상태를 나타내지 않습니다. 2026년 12월 11일 기술적 정확성 개정: 원금 위험 관련 문구, 업그레이드 가능성, Safe 전용 Timelock 실행 구성, 거버넌스 운영 상태.*
+*최초 작성 2026년 7월. 거버넌스 절은 2026년 10월 14일에 AnnualGovernanceV2와 OliveAssembly 소스 코드 및 10월 7일 활성화(Base 블록 52283807, 체인 ID 8453)에 관한 리포지토리 기록을 기준으로 개정되었습니다. 이 개정은 컨트랙트 동작을 문서화한 것이며 개별 투표 주기의 현재 상태를 나타내지 않습니다. 2026년 12월 11일 기술적 정확성 개정: 원금 위험 관련 문구, 업그레이드 가능성, Safe 전용 Timelock 실행 구성, 거버넌스 운영 상태. 스테이킹 절은 2026년 12월 29일에 StakingPoolsV932 소스 코드와 V9.3.2 릴리스 기록을 기준으로 개정되었습니다. 5장에서 설명하는 스테이킹 컨트랙트는 Base 블록 76603073에서 활성화된 StakingPoolsV932(버전 문자열 "9.3.2")입니다.*

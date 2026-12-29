@@ -2,7 +2,7 @@
 
 [English](../WHITEPAPER.md) · **Tiếng Việt** · [한국어](WHITEPAPER.ko.md) · [日本語](WHITEPAPER.ja.md) · [简体中文](WHITEPAPER.zh-CN.md) · [हिन्दी](WHITEPAPER.hi.md) · [العربية](WHITEPAPER.ar.md) · [Русский](WHITEPAPER.ru.md) · [Deutsch](WHITEPAPER.de.md) · [Português](WHITEPAPER.pt.md) · [Español](WHITEPAPER.es.md) · [Bahasa Indonesia](WHITEPAPER.id.md)
 
-> Bản dịch này chỉ nhằm mục đích tiện tham khảo. Bản tiếng Anh ([WHITEPAPER.md](../WHITEPAPER.md)) là bản có giá trị chính thức; nếu có khác biệt, bản tiếng Anh được ưu tiên áp dụng. Bản dịch được thực hiện với sự hỗ trợ của AI từ phiên bản `3c740d855` và chưa được dịch giả chuyên nghiệp rà soát. Tên hợp đồng, tên hàm và địa chỉ được giữ nguyên bằng tiếng Anh.
+> Bản dịch này chỉ nhằm mục đích tiện tham khảo. Bản tiếng Anh ([WHITEPAPER.md](../WHITEPAPER.md)) là bản có giá trị chính thức; nếu có khác biệt, bản tiếng Anh được ưu tiên áp dụng. Bản dịch được thực hiện với sự hỗ trợ của AI, đã được cập nhật theo bản tiếng Anh ngày 29 tháng 12 năm 2026 và chưa được dịch giả chuyên nghiệp rà soát. Tên hợp đồng, tên hàm và địa chỉ được giữ nguyên bằng tiếng Anh.
 
 ## Mục đích
 
@@ -32,7 +32,7 @@ Tài liệu này xác định kiến trúc giao thức, kinh tế token, mô hì
 - APR trên mỗi token bằng nhau giữa tất cả các pool tại một thời điểm (theo thiết kế, APR của các pool được cân bằng)
 - Kế toán Proof-of-Contribution thông qua các dòng tài trợ phi lợi nhuận on-chain và các chế độ xem đóng góp của người dùng
 - Mỗi pool có một charityWallet; pool không có cờ "retire/active"
-- Khóa do quản trị viên đặt chỉ có thể tăng và tự động giảm nếu số dư giảm; chỉ dành cho giai đoạn bootstrap
+- Khóa chỉ được tạo bởi các khoản nạp bootstrap của tổ chức phi lợi nhuận và tự động giảm nếu số dư giảm
 - Minter duy nhất: sau setMinterOnce, chỉ hợp đồng staking mới có thể mint OBN
 - Các giai đoạn phát thải dựa trên timestamp, với lịch trình giảm dần trong 10 năm, sau đó là mức dự phòng 3%
 - Bảo vệ chống tổ chức phi lợi nhuận tự stake, quản lý vòng đời pool, di chuyển bootstrap nguyên tử, các biện pháp buộc rút khẩn cấp
@@ -144,7 +144,7 @@ Việc phân phối một lần duy nhất loại bỏ sự mơ hồ về nguồ
 - Năm 8–10: tỷ lệ phần thưởng 1.25% (1.10% cho người stake)
 - Sau năm thứ 10 (từ ngày 4 tháng 9 năm 2035): tỷ lệ phần thưởng dự phòng 3.00% (2.64% cho người stake), cho đến khi một giai đoạn mới được bổ sung
 
-Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lượng đang stake, trước khi chia, và không bao gồm lãi kép. Chủ sở hữu Timelock có thể bổ sung các giai đoạn tương lai bằng `addPhase`. Một giai đoạn mới không thể bắt đầu trước khi giai đoạn cuối cùng kết thúc, nên mười năm đầu không thể bị thay đổi theo cách này; hợp đồng không đặt giới hạn trên cho tỷ lệ của một giai đoạn mới, và nếu một giai đoạn mới bắt đầu muộn hơn thời điểm giai đoạn cuối cùng kết thúc thì không có phần thưởng nào tích lũy trong khoảng trống đó. Các giai đoạn hiện có không thể chỉnh sửa nếu không nâng cấp hợp đồng.
+Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lượng đang stake, trước khi chia, và không bao gồm lãi kép. Chủ sở hữu Timelock có thể bổ sung các giai đoạn tương lai bằng `addPhase`. Một giai đoạn mới không thể bắt đầu trước khi giai đoạn cuối cùng kết thúc, nên mười năm đầu không thể bị thay đổi theo cách này; tỷ lệ của một giai đoạn mới không thể vượt quá 1,000 điểm cơ bản (10%) mỗi năm, và nếu một giai đoạn mới bắt đầu muộn hơn thời điểm giai đoạn cuối cùng kết thúc thì không có phần thưởng nào tích lũy trong khoảng trống đó. Các giai đoạn hiện có không thể chỉnh sửa nếu không nâng cấp hợp đồng.
 
 **APR bằng nhau giữa các pool:** Theo cấu trúc, APR trên mỗi token chỉ phụ thuộc vào giai đoạn đang hoạt động, không phụ thuộc vào pool bạn chọn.
 
@@ -160,13 +160,18 @@ Tỷ lệ phần thưởng là tỷ lệ phần trăm hằng năm trên số lư
 - `depositFor(pid, amount, beneficiary)` — Stake thay cho một địa chỉ khác
 - `depositWithPermit(...)` — Stake bằng ERC20 Permit (không cần phê duyệt riêng)
 - `withdraw(pid, amount)` — Rút số dư chưa bị khóa
+- `adjustStakes(pids, changes)` — Stake vào và rút khỏi nhiều pool trong một giao dịch: mỗi thay đổi dương được nạp và mỗi thay đổi âm được rút, theo thứ tự đã cho, theo cùng các quy tắc như `deposit` và `withdraw`; một thay đổi bằng không hoặc thất bại sẽ revert toàn bộ lệnh gọi. Các khoản nạp cần một phê duyệt token đã có sẵn
 - `claim(pid)` — Nhận phần thưởng đang chờ
 - `claimFor(pid, user)` — Nhận thưởng thay cho địa chỉ khác, chỉ chủ sở hữu mới được gọi
 - `claimMultiple(pids[])` — Nhận phần thưởng đang chờ từ nhiều pool trong một giao dịch
 - `setAutoClaimEnabled(bool)` — Đặt sự đồng ý của ví gọi hàm cho tất cả các pool của ví đó
 - `autoClaimFor(pids[], user, month, consentNonce)` — Bên thực thi chuyên trách gửi một lô hằng tháng đã được cho phép
 
-Người stake có thể chọn tham gia on-chain vào tính năng autoclaim hằng tháng được tài trợ phí cho tất cả các pool hiện tại và tương lai mà ví của họ nắm giữ. Tài khoản tự động hóa gom các pool có phần thưởng người dùng có thể nhận lớn hơn không, tối đa 32 pool mỗi giao dịch, và trả gas thông qua paymaster đã cấu hình. Hợp đồng cho phép một lần tự động nhận thưởng thành công cho mỗi pool trong mỗi tháng dương lịch UTC. Phần thưởng tuân theo cùng tỷ lệ 88% / 10% / 1% / 1% và đi đến cùng những người nhận như khi nhận thủ công. Người dùng có thể hủy sự đồng ý bất cứ lúc nào; việc nạp, rút và nhận thưởng thủ công vẫn khả dụng. Autoclaim không chuyển vốn gốc, không tái đầu tư phần thưởng và không thay đổi quyền biểu quyết.
+Người stake có thể chọn tham gia on-chain vào tính năng autoclaim hằng tháng được tài trợ phí cho tất cả các pool hiện tại và tương lai mà ví của họ nắm giữ. Tài khoản tự động hóa gom các pool có phần thưởng người dùng có thể nhận lớn hơn không, tối đa 32 pool mỗi giao dịch, và trả gas thông qua paymaster đã cấu hình. Hợp đồng cho phép một lần tự động nhận thưởng thành công cho mỗi cặp ví và pool trong mỗi tháng dương lịch UTC. Phần thưởng tuân theo cùng tỷ lệ 88% / 10% / 1% / 1% và đi đến cùng những người nhận như khi nhận thủ công. Người dùng có thể hủy sự đồng ý bất cứ lúc nào; việc nạp, rút và nhận thưởng thủ công vẫn khả dụng. Autoclaim không chuyển vốn gốc, không tái đầu tư phần thưởng và không thay đổi quyền biểu quyết.
+
+Từ V9.3.2, hợp đồng chấp nhận tối đa 50 ID pool tăng dần nghiêm ngặt trong một lần tự động nhận thưởng (`MAX_AUTO_CLAIM_POOLS`); dịch vụ tự động hóa giữ giới hạn 32 của mình. Việc tự động nhận thưởng bị từ chối cho đến khi một lần kích hoạt V9.3.2 (`initializeV932` hoặc `reactivateV932`) đã ghi lại tháng kích hoạt, và bất kỳ lần nâng cấp nào từ V9.3.2 sang một bản triển khai khác đều xóa bản ghi đó. Trong tháng kích hoạt, một pool đã được tự động nhận thưởng cho một ví theo V9.3.1 sẽ không được nhận lại cho ví đó. Sau bất kỳ lần rollback nào của hợp đồng staking về phiên bản trước, dịch vụ tự động hóa giữ việc tự động nhận thưởng ở trạng thái tắt cho đến khi tháng dương lịch UTC tiếp theo bắt đầu. `lastAutoClaimMonth` chỉ chính xác cho tháng hiện tại; các sự kiện `MonthlyAutoClaimed` là lịch sử nhận thưởng đầy đủ.
+
+Trong một lần nhận thưởng trên nhiều pool (`claimMultiple` hoặc `autoClaimFor`), bốn phần vẫn được tính và làm tròn theo từng pool, và 10% của mỗi pool được mint vào charityWallet của chính pool đó. Phần 88% của người stake và hai phần 1% được cộng dồn trên các pool, và mỗi khoản được mint một lần cho mỗi lệnh gọi. Các sự kiện `Claim` và `CharityDistributed` vẫn được phát theo từng pool; `TreasuryDistributed` và `CharityFundDistributed` báo cáo tổng của lệnh gọi. Các bản ghi đóng góp vẫn được lưu theo từng người dùng trong mỗi pool và theo từng người dùng trên tất cả các pool.
 
 Việc thay đổi sự đồng ý sẽ vô hiệu hóa các yêu cầu đã xếp hàng trước đó. Bật lại không đặt lại giới hạn hằng tháng. Tháng dương lịch UTC không phải là khoảng thời gian 30 ngày trượt; việc nhận thưởng thủ công không tiêu hao hạn mức tự động. Một pool đủ điều kiện khi phần của người dùng sau khi làm tròn số nguyên lớn hơn không, không có ngưỡng phần thưởng tối thiểu ở cấp dịch vụ. Việc tài trợ phí cho giao dịch chọn tham gia hoặc từ chối phụ thuộc vào khả năng hỗ trợ của ví. Hàm `claimFor` chỉ dành cho chủ sở hữu vẫn độc lập với sự đồng ý autoclaim. Trạng thái triển khai và kích hoạt được ghi lại trong Phụ lục B.
 
@@ -191,7 +196,7 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 - `removePool(pid)` — Xóa mềm sau khi pool hoàn toàn trống (totalStaked == 0)
 - Không đánh lại chỉ mục PID; tương thích ngược
-- **An toàn ngân quỹ:** Nếu khoản charity cũ đã tích lũy trước khi xóa, nó được chuyển vào charityWallet của pool; sau đó việc xóa sẽ trỏ charityWallet của pool đến địa chỉ treasury (TheOffering)
+- **An toàn ngân quỹ:** Việc xóa sẽ trỏ charityWallet của pool đến địa chỉ treasury (TheOffering)
 - Ngăn một lần mint sau này cho pool đã bị xóa bị mắc kẹt
 
 #### 3.2.3 Bảo vệ chống tổ chức phi lợi nhuận tự stake
@@ -201,14 +206,14 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 **Thực thi:** Hàm `_enforceCharitySelfStakePolicy` kiểm tra:
 
 - Người thụ hưởng có phải là ví từ thiện của pool không?
-- Nếu có, bên gọi có phải là `charityFund` hoặc `charityFundOperator` VÀ khoản nạp có bị khóa VÀ số dư hiện tại của họ có bằng không không?
+- Nếu có, bên gọi có phải là `charityFundOperator` VÀ khoản nạp có bị khóa VÀ số dư hiện tại của họ có bằng không không?
 - Nếu tất cả đều đúng thì cho phép (bootstrap đầu tiên). Nếu không thì từ chối.
 
 **Lý do:** Ngăn các tổ chức phi lợi nhuận vô tình hoặc cố ý tự stake, điều có thể phá vỡ động lực phần thưởng của pool hoặc tạo điều kiện cho các cuộc tấn công.
 
 #### 3.2.4 Di chuyển bootstrap nguyên tử
 
-**Hàm:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
+**Hàm:** `migrateBootstrap(pid, oldNonprofit, newNonprofit)` (chỉ chủ sở hữu, nonReentrant)
 
 **Các đảm bảo nguyên tử:**
 
@@ -222,12 +227,12 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 - oldNonprofit LÀ ví từ thiện hiện tại của pool
 - oldNonprofit ≠ newNonprofit
-- oldNonprofit có lượng stake khác không
+- oldNonprofit có lượng stake dương bị khóa toàn bộ
 - newNonprofit chưa có lượng stake trong pool này
 
 **Mục đích:** Cho phép chuyển vị thế của tổ chức phi lợi nhuận một cách liền mạch (ví dụ: địa chỉ bị xâm phạm, luân chuyển ví) mà không làm mất hoặc mắc kẹt phần thưởng.
 
-**Giới hạn của việc kiểm tra:** Hợp đồng xác minh rằng `oldNonprofit` là ví từ thiện hiện tại của pool và đang nắm giữ một vị thế. Hợp đồng không xác minh rằng vị thế đó là khoản hạt giống của một tổ chức phi lợi nhuận. Khi kết hợp với `updateCharityWallet` (Mục 3.2.6), chủ sở hữu do đó có thể chuyển vị thế của bất kỳ người stake nào trong pool đó sang một địa chỉ khác. Cả hai hàm đều chỉ dành cho chủ sở hữu: chúng chỉ có thể được gọi bởi OperatorSafe (2-of-3) hành động thông qua Timelock 24 giờ, nên mọi thao tác như vậy đều công khai on-chain trong ít nhất một ngày trước khi có thể thực thi.
+**Giới hạn của việc kiểm tra:** Hàm này chỉ di chuyển một vị thế bị khóa toàn bộ và do ví từ thiện hiện tại của pool nắm giữ. Theo V9.3.2, chỉ khoản nạp bootstrap mới tạo ra khóa, và `updateCharityWallet` (Mục 3.2.6) không thể đặt một ví đang nắm giữ stake trong pool làm ví từ thiện của pool đó, nên vị thế của một người stake thông thường không thể bị di chuyển theo cách này. Hợp đồng không xác minh ai kiểm soát `newNonprofit`. Cả hai hàm đều chỉ dành cho chủ sở hữu: chúng chỉ có thể được gọi bởi OperatorSafe (2-of-3) hành động thông qua Timelock 24 giờ, nên mọi thao tác như vậy đều công khai on-chain trong ít nhất một ngày trước khi có thể thực thi.
 
 #### 3.2.5 Buộc rút khẩn cấp
 
@@ -246,28 +251,28 @@ Các tùy chọn autoclaim được gắn với địa chỉ staking và tách b
 
 **Hàm:** `updateCharityWallet(pid, newWallet)` (chỉ chủ sở hữu)
 
-**Cho phép:** Cập nhật địa chỉ từ thiện của một pool (ví dụ: khi bị xâm phạm hoặc luân chuyển sang địa chỉ mới).
+**Cho phép:** Cập nhật địa chỉ từ thiện của một pool (ví dụ: khi bị xâm phạm hoặc luân chuyển sang địa chỉ mới), chỉ khi cả địa chỉ hiện tại lẫn địa chỉ mới đều không nắm giữ stake trong pool đó. Ví từ thiện đang nắm giữ vị thế bootstrap của pool được thay đổi thông qua `migrateBootstrap` (Mục 3.2.4).
 
 **Theo dõi qua:** sự kiện CharityWalletUpdated.
 
 #### 3.2.7 Quản lý khóa
 
-**Hàm:** `setLockedAmount(pid, user, amount)` (`charityFund` hoặc `charityFundOperator`; operator chỉ có thể khóa ví từ thiện của chính pool đó)
+**Hàm:** `charityFundBootstrap(pid, amount, beneficiary)` (chỉ `charityFundOperator`) là lệnh gọi duy nhất tạo ra khóa; hàm này khóa toàn bộ khoản nạp. V9.3.2 không có hàm nào đặt khóa trực tiếp.
 
 **Quy tắc:**
 
-- Thông qua hàm này, một khóa chỉ có thể TĂNG hoặc giữ nguyên; không bao giờ giảm
+- Khóa chỉ được tạo cho ví từ thiện hiện tại của pool, trong một pool chưa bị đóng, khi ví đó chưa nắm giữ stake nào trong pool
 - Không được vượt quá số dư của người dùng
 - Khóa tự động giảm nếu số dư xuống dưới lượng bị khóa
-- Chỉ dành cho các khoản nạp bootstrap
+- Các khoản nạp thông thường, kể cả các khoản nạp thực hiện qua `adjustStakes`, không thể tạo hoặc tăng khóa
 - Một khóa chỉ kết thúc thông qua hành động của chủ sở hữu: buộc rút (Mục 3.2.5) giải phóng khóa, và di chuyển bootstrap (Mục 3.2.4) chuyển khóa sang địa chỉ mới
 
 **Khả năng quan sát:**
 
-Các truy vấn phân tích được cung cấp qua **OBNStakingLens** (Mục 3.7) — lớp đọc chuẩn cho frontend và bảng điều khiển. Các truy vấn về khóa và số dư vẫn nằm trực tiếp trên hợp đồng staking:
+Các truy vấn phân tích được cung cấp qua **OBNStakingLens** (Mục 3.7) — lớp đọc chuẩn cho frontend và bảng điều khiển. Phần thưởng đang chờ được đọc qua Lens; các truy vấn về khóa, số dư, thời gian stake và đóng góp vẫn nằm trực tiếp trên hợp đồng staking:
 
-- `pendingRewards(pid, user)` — Trả về lượng đang chờ GỘP (gross)
-- `pendingRewardsMultiple(pids[], user)` — Trả về lượng đang chờ của nhiều pool cùng tổng số
+- Lens `pendingRewards(pid, user)` — Trả về lượng đang chờ GỘP (gross)
+- Lens `pendingRewardsMultiple(pids[], user)` — Trả về lượng đang chờ của nhiều pool cùng tổng số
 - `unlockedBalance(pid, user)` — Trả về số dư trừ đi phần bị khóa
 - `stakeElapsed(user)` — Tổng số giây đã stake (được giữ lại qua các lần hủy stake)
 - `charityContributedByUserInPool(pid, user)` — Tổng lượng charity đã mint có thể quy cho người dùng trong một pool
@@ -353,7 +358,9 @@ OBNStakingLens là một hợp đồng phân tích chuyên dụng, chỉ đọc.
 - `getPoolStats(pid)` — Thống kê theo từng pool: ví từ thiện, lượng đã stake, số người stake, trạng thái bộ tích lũy
 - `getUserPoolView(pid, user)` — Dữ liệu staking của từng người dùng: số dư, khóa, phần thưởng đang chờ, trạng thái hoạt động
 - `getPoolAPR(pid)` — APR hiện tại cho phần của người stake trong một pool
-- `pendingCharityFor(pid)` — Lượng charity cũ theo từng pool đã tích lũy nhưng chưa được mint
+- `pendingCharityFor(pid)` — Khoản charity cũ theo từng pool; luôn bằng 0, được giữ lại để tương thích
+- `getStakedPools(user)` — Các pool mà một ví đang stake, được đọc từ bản ghi của hợp đồng staking khi bản ghi đó đầy đủ, nếu không thì bằng cách kiểm tra từng pool
+- `getAutoClaimStatus(user)` — Sự đồng ý autoclaim và nonce của một ví, tháng nhận thưởng hiện tại, số ví có trong danh sách đang bật autoclaim, các pool của ví và những pool nào trong số đó đã được autoclaim trong tháng này
 
 **Kiểm soát truy cập:** `owner` (Timelock) kiểm soát việc nâng cấp. Lens đọc từ proxy staking với tư cách bên gọi chỉ xem và không giữ tiền; giá trị duy nhất nó lưu trữ là địa chỉ proxy staking.
 
@@ -437,9 +444,9 @@ Sự phân biệt ba chiều này rất quan trọng:
 - **Quỹ dự trữ hạt giống phi lợi nhuận** tài trợ các khoản stake bootstrap từ các khoản nắm giữ đã phân bổ.
 - **Các dòng quản trị hằng năm 1% + 1%** là phát thải đang diễn ra, được giải quyết hằng năm thông qua bỏ phiếu cộng đồng.
 
-### 5.3 Khóa bootstrap (chỉ tăng)
+### 5.3 Khóa bootstrap
 
-**Chính sách:** Thông qua hàm đặt khóa, lockedAmount chỉ có thể được tăng và không bao giờ giảm được; khóa tự động giảm nếu số dư của người dùng xuống dưới mức khóa đã lưu. Khóa không phải là đốt: chủ sở hữu vẫn có thể kết thúc hoặc chuyển một vị thế bị khóa thông qua buộc rút hoặc di chuyển bootstrap (Mục 3.2.4 và 3.2.5).
+**Chính sách:** Khóa chỉ được tạo bởi một khoản nạp bootstrap, và khoản nạp đó bị khóa toàn bộ; không có hàm nào có thể trực tiếp đặt hoặc hạ khóa, và khóa tự động giảm nếu số dư của người dùng xuống dưới mức khóa đã lưu. Khóa không phải là đốt: chủ sở hữu vẫn có thể kết thúc hoặc chuyển một vị thế bị khóa thông qua buộc rút hoặc di chuyển bootstrap (Mục 3.2.4 và 3.2.5).
 
 **Mục đích:** Hoàn toàn phục vụ cơ chế bootstrap. Các khóa đảm bảo tổ chức phi lợi nhuận không thể rút vốn gốc hạt giống, đồng thời cho phép người thụ hưởng kiếm lợi suất ngay từ ngày đầu. Điều này bảo vệ tính toàn vẹn của TVL và ngăn việc bán tháo ngay lập tức các token hạt giống.
 
@@ -447,7 +454,7 @@ Sự phân biệt ba chiều này rất quan trọng:
 
 ### 5.4 Kiểm soát phát thải
 
-Năm giai đoạn xác định đầy đủ lượng phát hành cho mười năm đầu; không có "núm vặn tỷ lệ" riêng cho giai đoạn đó. Từ năm thứ 10, tỷ lệ dự phòng 3% được áp dụng cho đến khi chủ sở hữu Timelock bổ sung một giai đoạn bằng `addPhase`, sau độ trễ công khai 24 giờ. Hợp đồng không đặt giới hạn trên cho tỷ lệ của một giai đoạn được bổ sung. Hiện chưa có DAO; một DAO trong tương lai có thể tiếp nhận quyền hạn này (Mục 12.3).
+Năm giai đoạn xác định đầy đủ lượng phát hành cho mười năm đầu; không có "núm vặn tỷ lệ" riêng cho giai đoạn đó. Từ năm thứ 10, tỷ lệ dự phòng 3% được áp dụng cho đến khi chủ sở hữu Timelock bổ sung một giai đoạn bằng `addPhase`, sau độ trễ công khai 24 giờ. Tỷ lệ của một giai đoạn được bổ sung không thể vượt quá 1,000 điểm cơ bản (10%) mỗi năm. Hiện chưa có DAO; một DAO trong tương lai có thể tiếp nhận quyền hạn này (Mục 12.3).
 
 ---
 
@@ -474,7 +481,7 @@ Theo mặc định, mọi trang từ thiện đều hiển thị biểu ngữ r�
 
 **Cơ chế:**
 
-1. OperatorSafe, với vai trò `charityFundOperator`, gọi trực tiếp `charityFundBootstrap(pid, amount, beneficiary)` hoặc `depositForWithLock(pid, amount, beneficiary)`, không qua độ trễ của Timelock. Hợp đồng cũng chấp nhận địa chỉ `charityFund` (ExtendOliveBranch) làm bên gọi, nhưng kho đó không có hàm nào thực hiện lệnh gọi này.
+1. OperatorSafe, với vai trò `charityFundOperator`, gọi trực tiếp `charityFundBootstrap(pid, amount, beneficiary)`, không qua độ trễ của Timelock. Không địa chỉ nào khác có thể thực hiện lệnh gọi này.
 2. Lượng OBN bootstrap được stake và khóa cho pool/người thụ hưởng của tổ chức phi lợi nhuận đó.
 3. Khóa ngăn tổ chức phi lợi nhuận rút vốn gốc hạt giống, loại bỏ rủi ro bán tháo ngay lập tức trong khi vị thế vẫn liên tục kiếm lợi suất.
 4. Tổ chức phi lợi nhuận được hưởng lợi từ cả lợi suất phần người stake trên vị thế bootstrap bị khóa của mình và khoản phân bổ từ thiện 10% của pool được chuyển đến charityWallet.
@@ -509,7 +516,7 @@ Các hợp đồng phân bổ hằng năm đang hoạt động theo mô hình bi
 
 - Tỷ lệ chia bốn phần: 88% / 10% / 1% / 1%
 - Lịch trình phát thải 10 năm (thay đổi mỗi 2 năm): 10% → 7.5% → 5% → 2.5% → 1.25% mỗi năm, sau đó là mức dự phòng 3%
-- Ngữ nghĩa khóa của quản trị viên (chỉ tăng, tự động giảm)
+- Ngữ nghĩa khóa (chỉ dành cho bootstrap, tự động giảm)
 - Một minter duy nhất trong OBNToken
 - Chính sách tổ chức phi lợi nhuận tự stake
 - Các đảm bảo nguyên tử của di chuyển bootstrap
@@ -537,7 +544,7 @@ AnnualGovernance là cơ chế on-chain cho các quyết định định kỳ c�
 
 Mỗi chu kỳ bắt đầu khi voteAdmin mở chu kỳ. Giai đoạn 1 và Giai đoạn 2 diễn ra nối tiếp nhau.
 
-- **Giai đoạn 1 (Đốt hay Tặng):** Những người stake đã đăng ký và đủ điều kiện bỏ phiếu về khoản phân bổ đầu chu kỳ của TheOffering. BURN giảm nguồn cung vĩnh viễn. GIVE chuyển khoản phân bổ đó đến ExtendOliveBranch, làm tăng khoản phân phối cho tổ chức phi lợi nhuận của chu kỳ đó.
+- **Giai đoạn 1 (Đốt hay Tặng):** Những người stake đã đăng ký và đủ điều kiện bỏ phiếu về khoản phân bổ đầu chu kỳ của TheOffering. BURN giảm nguồn cung vĩnh viễn. GIVE chuyển giao khoản phân bổ đó đến ExtendOliveBranch, làm tăng khoản phân phối cho tổ chức phi lợi nhuận của chu kỳ đó.
 - **Giai đoạn 2 (Chọn tổ chức phi lợi nhuận):** Những người stake đã đăng ký và đủ điều kiện bỏ phiếu chọn pool phi lợi nhuận đã được phê duyệt sẽ nhận khoản phân bổ cố định theo chu kỳ của ExtendOliveBranch. Các lô lá phiếu quét các ID pool đủ điều kiện và xác thực ví từ thiện của chúng theo danh sách trắng được duy trì trong ExtendOliveBranch thông qua `setApprovedNonprofit`.
 
 **Phá vỡ thế hòa:**
@@ -600,7 +607,7 @@ OBN được thiết kế để nguồn tài trợ cho tổ chức phi lợi nhu
 - **Rủi ro hợp đồng thông minh:** Các hợp đồng có thể chứa lỗi. Các hợp đồng đang hoạt động chưa được bên thứ ba kiểm toán bảo mật.
 - **Rủi ro nâng cấp:** Token, Staking, AnnualGovernance, Lens và OliveAssembly nằm sau các proxy UUPS do Timelock sở hữu. Một bản nâng cấp được ủy quyền có thể thay đổi bất kỳ quy tắc nào được mô tả trong tài liệu này, bao gồm tỷ lệ chia phần thưởng, khóa và việc rút.
 - **Khóa quản trị:** OperatorSafe 2-of-3 lên lịch, thực thi và hủy các thao tác Timelock, quản lý các vai trò của Timelock, và hành động trực tiếp với vai trò `charityFundOperator` và `voteAdmin`. Độ trễ 24 giờ và yêu cầu hai chữ ký làm giảm rủi ro này; chúng không loại bỏ được rủi ro. Bản thân cấu hình vai trò hiện tại có thể bị Safe thay đổi.
-- **Quyền hạn của chủ sở hữu đối với vị thế:** Chủ sở hữu có thể buộc rút một vị thế, việc này trả vốn gốc về ví của chính người stake và có thể làm mất phần thưởng đang chờ (Mục 3.2.5), và có thể chuyển một vị thế trong một pool thông qua `updateCharityWallet` và `migrateBootstrap` (Mục 3.2.4).
+- **Quyền hạn của chủ sở hữu đối với vị thế:** Chủ sở hữu có thể buộc rút bất kỳ vị thế nào, bỏ qua khóa: vốn gốc được trả về ví của chính người stake, và phần thưởng đang chờ sẽ bị mất trừ khi chủ sở hữu chọn chi trả chúng (Mục 3.2.5). Chủ sở hữu cũng có thể di chuyển vị thế bootstrap bị khóa của một tổ chức phi lợi nhuận sang một ví mới bằng `migrateBootstrap`, hàm này đặt ví đó làm ví từ thiện của pool (Mục 3.2.4). Hàm đó chỉ di chuyển một vị thế bị khóa toàn bộ và do ví từ thiện hiện tại của pool nắm giữ; theo V9.3.2, chỉ khoản nạp bootstrap mới tạo ra khóa, và `updateCharityWallet` chỉ thay đổi ví từ thiện khi cả ví cũ lẫn ví mới đều không nắm giữ stake trong pool (Mục 3.2.6), nên vị thế của một người stake thông thường không thể bị di chuyển. Mỗi hành động này đều là hành động của chủ sở hữu, được OperatorSafe lên lịch thông qua Timelock và công khai on-chain trong ít nhất 24 giờ trước khi có thể thực thi.
 - **Quyền hạn đối với kho:** Timelock có thể quét số dư của một trong hai kho, thanh toán trực tiếp cho một tổ chức phi lợi nhuận đã được phê duyệt từ ExtendOliveBranch, và thay thế địa chỉ quản trị của một trong hai kho (Mục 3.4 và 3.5).
 - **Rủi ro thị trường:** Vốn gốc đã stake và phần thưởng đều là OBN. Giá trị thị trường của chúng có thể giảm, nên người dùng rút ra cùng số lượng token vẫn có thể nắm giữ giá trị thấp hơn lúc stake. OBN không có nguồn cung tối đa.
 - **Tính liên tục hoạt động:** Các chu kỳ hằng năm cần có người gửi các giao dịch khởi động, chuẩn bị và tất toán. Autoclaim hằng tháng phụ thuộc vào việc dịch vụ tự động hóa đang chạy.
@@ -624,9 +631,9 @@ OBN được thiết kế để nguồn tài trợ cho tổ chức phi lợi nhu
 **OBNStakingLens (lớp đọc phân tích chuẩn):**
 - getGlobalStats, getPoolStats, getUserPoolView
 - getPoolAPR, pendingCharityFor
+- pendingRewards, pendingRewardsMultiple, getStakedPools, getAutoClaimStatus
 
 **OBNStakingPools:**
-- pendingRewards, pendingRewardsMultiple
 - unlockedBalance, stakeElapsed, isGloballyStaked
 - charityContributedByUserInPool, totalCharityContributedByUser
 
@@ -757,22 +764,25 @@ Quỹ dự trữ hạt giống phi lợi nhuận có tổng phân bổ là **300
 - `deposit(pid, amount)`
 - `depositFor(pid, amount, beneficiary)`
 - `depositWithPermit(pid, amount, beneficiary, deadline, v, r, s)`
-- `depositForWithLock(pid, amount, beneficiary)` (`charityFund` hoặc `charityFundOperator`)
-- `charityFundBootstrap(pid, amount, beneficiary)` (`charityFund` hoặc `charityFundOperator`)
+- `adjustStakes(uint256[] pids, int256[] changes)` — Chỉ ví gọi hàm; nạp từng thay đổi dương và rút từng thay đổi âm, theo thứ tự; một thay đổi bằng không hoặc thất bại sẽ revert toàn bộ lệnh gọi
+- `charityFundBootstrap(pid, amount, beneficiary)` (chỉ `charityFundOperator`)
 - `withdraw(pid, amount)`
 - `claim(pid)`
 - `claimMultiple(pids[])`
 - `setAutoClaimEnabled(bool)` — Chỉ ví gọi hàm
+- `registerAutoClaimWallets(users[])` — Mở cho bất kỳ ai; để mỗi ví đã cho có trong danh sách khi và chỉ khi sự đồng ý autoclaim của ví đó đang bật, mà không thay đổi sự đồng ý
+- `syncStakedPools(users[])` — Mở cho bất kỳ ai; ghi lại bản ghi pool đang stake của mỗi ví đã cho dựa trên số dư của ví đó
 
 **Thực thi được ủy quyền:**
 
-- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Chỉ bên thực thi; yêu cầu sự đồng ý và tháng hiện tại; 1–32 ID pool tăng dần nghiêm ngặt
+- `autoClaimFor(uint256[] pids, address user, uint256 month, uint256 consentNonce)` — Chỉ bên thực thi; yêu cầu sự đồng ý và tháng hiện tại cùng một V9.3.2 đã được kích hoạt; 1–50 ID pool tăng dần nghiêm ngặt (dịch vụ tự động hóa gửi tối đa 32)
 
 **Thao tác thay đổi của quản trị viên:**
 
 - `claimFor(pid, user)` (chỉ chủ sở hữu; độc lập với sự đồng ý autoclaim)
 - `setAutoClaimExecutor(executor)` (chỉ chủ sở hữu; giá trị không sẽ tạm dừng tự động hóa)
-- `initializeV931(executor)` (chỉ chủ sở hữu, reinitializer một lần trong quá trình nâng cấp)
+- `initializeV932()` (chỉ chủ sở hữu, reinitializer một lần được gọi qua `upgradeToAndCall` khi kích hoạt; đặt chuỗi phiên bản thành 9.3.2 và ghi lại tháng kích hoạt, giữ nguyên bên thực thi và sự đồng ý của mọi ví)
+- `reactivateV932()` (chỉ chủ sở hữu; được gọi qua `upgradeToAndCall` khi proxy quay lại V9.3.2 sau một lần rollback; có tác dụng giống `initializeV932()`)
 - `addPool(charityWallet)`
 - `shutdownPool(pid)`
 - `removePool(pid)`
@@ -780,18 +790,17 @@ Quỹ dự trữ hạt giống phi lợi nhuận có tổng phân bổ là **300
 - `updateCharityWallet(pid, newWallet)`
 - `migrateBootstrap(pid, oldNonprofit, newNonprofit)`
 - `forceExitUserToSelf(pid, user, claimRewards)`
-- `setLockedAmount(pid, user, amount)` (`charityFund` hoặc `charityFundOperator`)
-- `setVersion(newVersion)` (chỉ chủ sở hữu)
-- `upgradeTo(newImplementation, data)` (chỉ chủ sở hữu, tương thích với quản trị)
+- `upgradeToAndCall(newImplementation, data)` (chỉ chủ sở hữu; nâng cấp UUPS)
 
 **Chế độ xem:**
 
-- `pendingRewards(pid, user)` — Lượng đang chờ GỘP (gross)
-- `pendingRewardsMultiple(pids[], user)` — Lượng đang chờ của nhiều pool cùng tổng số
 - `autoClaimExecutor()` — Tài khoản thông minh tự động hóa được ủy quyền
 - `autoClaimPreference(user)` — Sự đồng ý và nonce của sự đồng ý
+- `autoClaimWalletCount()` / `autoClaimWalletAt(index)` — Các ví có trong danh sách đang bật autoclaim; một ví có sự đồng ý thay đổi trong lúc mã cũ hơn đang hoạt động sẽ được liệt kê đúng sau khi `registerAutoClaimWallets` đã chạy cho ví đó
 - `currentAutoClaimMonth()` — Năm UTC × 12 + tháng (tháng 1 = 1)
-- `lastAutoClaimMonth(pid, user)` — Tháng tự động nhận thưởng thành công gần nhất
+- `lastAutoClaimMonth(pid, user)` — Tháng tự động nhận thưởng thành công gần nhất; chỉ chính xác cho tháng hiện tại
+- `MAX_AUTO_CLAIM_POOLS()` — 50
+- `stakedPools(user, index)` — `(complete, bits)` cho các pool từ `index × 240` đến `index × 240 + 239`; các bit chỉ đáng tin cậy khi `complete` là true
 - `unlockedBalance(pid, user)` — Lượng có thể rút
 - `stakeElapsed(user)` — Tổng số giây đã stake
 - `poolLength()` — Số lượng pool
@@ -913,6 +922,7 @@ Lớp phân tích chỉ đọc; không giữ tiền. Tái tạo các chế độ
 - `pendingRewards(pid, user)` / `pendingRewardsMultiple(pids[], user)`
 - `getPoolStats(pid)` / `pendingCharityFor(pid)` / `listPoolsBasic()`
 - `getPoolAPR(pid)` / `getGlobalStats()` / `currentRewardsPerSecond()`
+- `getStakedPools(user)` / `getAutoClaimStatus(user)` — Các pool của một ví và trạng thái autoclaim hằng tháng của ví đó (Mục 3.7)
 - `getVotingPower(user, snapshotBlock)` — Quyền staking có checkpoint ở dạng thô, không có điều kiện NFT hay trọng số căn bậc hai; hãy dùng `getVotingPowerForCycle` của AnnualGovernanceV2 cho bỏ phiếu hằng năm
 
 **Quản trị:**
@@ -967,15 +977,15 @@ Và mỗi năm, cộng đồng quyết định sẽ chìa cành ô liu xa đến
 
 ## Phụ lục B — Các hợp đồng đã triển khai (Base Mainnet)
 
-Tài liệu tham khảo này mô tả hành vi staking V9.3.1 và bản nâng cấp AnnualGovernanceV2 được kích hoạt vào ngày 7 tháng 10 năm 2026 (khối Base 52283807). Bản sửa đổi quản trị không thay đổi phiên bản staking. Các giao dịch triển khai, việc kích hoạt proxy và kích hoạt dịch vụ được theo dõi trong [hồ sơ phát hành vận hành](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json).
+Tài liệu tham khảo này mô tả hành vi staking V9.3.2, được kích hoạt vào ngày 29 tháng 12 năm 2026 (khối Base 76603073, giao dịch [0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d](https://basescan.org/tx/0xc8169c0dfc117cbc748a3079b8867af85dd9157ea7aad08d7ff6f9c258b10d4d)) cùng với một bản nâng cấp OBNStakingLens trong một thao tác Timelock duy nhất. Tài liệu này cũng mô tả bản nâng cấp AnnualGovernanceV2, được kích hoạt riêng vào ngày 7 tháng 10 năm 2026 (khối Base 52283807). Các giao dịch triển khai, việc kích hoạt proxy và kích hoạt dịch vụ được theo dõi trong [hồ sơ phát hành V9.3.2](../governance-operations/2026-12-29-staking-v932-execution-record.json); bản phát hành V9.3.1 trước đó được theo dõi trong [hồ sơ phát hành vận hành](../governance-operations/2026-09-24-staking-v931-autoclaim-record.json) của bản phát hành đó.
 
-Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi sự đồng ý. `MonthlyAutoClaimUpgradeable` được biên dịch vào bản triển khai V9.3.1 và không được triển khai riêng.
+Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi sự đồng ý. `MonthlyAutoClaimUpgradeableV2` và `StakedPoolsIndex` được biên dịch vào bản triển khai V9.3.2 và không được triển khai riêng.
 
 | Hợp đồng | Loại | Địa chỉ | BaseScan |
 |----------|------|---------|----------|
 | **OBNToken** | ERC20 (UUPS Proxy) | [0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) | [Verified ✅](https://basescan.org/address/0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685) |
 | **OBNStakingPools** | Staking (UUPS Proxy) | [0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) | [Verified ✅](https://basescan.org/address/0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2) |
-| **StakingPoolsV931 (v9.3.1 Impl)** | V9.3.1 implementation | [0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) | [Verified](https://basescan.org/address/0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f#code) |
+| **StakingPoolsV932 (v9.3.2 Impl)** | V9.3.2 implementation | [0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) | [Verified](https://basescan.org/address/0x1a80f61d052aB54E2bB6d01DD56FF3ba9f15D3F5#code) |
 | **OBNStakingLens** | Analytics Read Layer (UUPS Proxy) | [0x2ae4df523040c0245a6F84342E4B06850c5bdb9b](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) | [Verified ✅](https://basescan.org/address/0x2ae4df523040c0245a6F84342E4B06850c5bdb9b) |
 | **OBNTimeLock** | Timelock (non-upgradeable) | [0x86396526286769ace21982E798Df5eef2389f51c](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) | [Verified ✅](https://basescan.org/address/0x86396526286769ace21982E798Df5eef2389f51c) |
 | **AnnualGovernance** | Governance (UUPS Proxy) | [0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) | [Verified ✅](https://basescan.org/address/0x1135d5fEA8098b09b4ED3AFbfFDc7B248359D270) |
@@ -998,8 +1008,8 @@ Hãy dùng proxy staking để nạp, nhận thưởng, rút và thay đổi s�
 
 ---
 
-**Phiên bản:** 9.3.1 Proof-of-Contribution / bản sửa đổi quản trị AnnualGovernanceV2
+**Phiên bản:** 9.3.2 Proof-of-Contribution / bản sửa đổi quản trị AnnualGovernanceV2
 
-**Ngày:** 13 tháng 10 năm 2026 (chỉnh sửa câu chữ ngày 10 và 11 tháng 12 năm 2026)
+**Ngày:** 29 tháng 12 năm 2026 (bản sửa đổi staking V9.3.2; bản sửa đổi trước đó ngày 13 tháng 10 năm 2026, chỉnh sửa câu chữ ngày 10 và 11 tháng 12 năm 2026)
 
 **Kho mã nguồn chuẩn:** [github.com/Olive-Branch-Network/protocol](https://github.com/Olive-Branch-Network/protocol)

@@ -2,13 +2,13 @@
 
 [English](../THESIS.md) · [Tiếng Việt](THESIS.vi.md) · [한국어](THESIS.ko.md) · [日本語](THESIS.ja.md) · **简体中文** · [हिन्दी](THESIS.hi.md) · [العربية](THESIS.ar.md) · [Русский](THESIS.ru.md) · [Deutsch](THESIS.de.md) · [Português](THESIS.pt.md) · [Español](THESIS.es.md) · [Bahasa Indonesia](THESIS.id.md)
 
-> 本译文仅为方便阅读而提供。英文版([THESIS.md](../THESIS.md))为权威版本;如有差异,以英文版为准。本译文基于修订版本 `3c740d855`,在 AI 协助下完成,尚未经过专业译者审校。合约名称、函数名称和地址均保留英文原文。
+> 本译文仅为方便阅读而提供。英文版([THESIS.md](../THESIS.md))为权威版本;如有差异,以英文版为准。本译文在 AI 协助下完成,已按 2026 年 12 月 29 日的英文版更新,尚未经过专业译者审校。合约名称、函数名称和地址均保留英文原文。
 
 **Olive Branch Network 论文**
 
 *Olive Branch Network — Base Mainnet*
 
-*2026 年 7 月 — 2026 年 10 月 14 日治理修订;2026 年 12 月 11 日技术准确性修订*
+*2026 年 7 月 — 2026 年 10 月 14 日治理修订;2026 年 12 月 11 日技术准确性修订;2026 年 12 月 29 日 V9.3.2 质押修订*
 
 ---
 
@@ -109,7 +109,7 @@ Buterin(2014)将区块链推广为图灵完备的状态机。有了以太坊 —
 
 - **非托管式、由合约管理的锁仓**("捐赠基金本金"由智能合约逻辑而非拥有酌情权的人类受托人持有;在 OBN 中,该逻辑可通过公开可观察、由 timelock 控制的授权流程进行升级);
 - **持续、可撤销的指定**(参与者可随时提取未锁定的本金,或将其再质押到另一个公益组织的资金池,且无协议施加的罚金或冷却期 — 宪章第 III 条的可分离性);
-- **协议强制执行的分配**(在已部署实现下,OBN 中 88/10/1/1 的分配是 `_mintSlices` 中的算术,而非受托人的酌情决定);
+- **协议强制执行的分配**(在已部署实现下,OBN 中 88/10/1/1 的分配是 `_bookSlices` 中的算术,而非受托人的酌情决定);
 - **可验证的记录**(每一笔贡献都是链上事件,满足宪章第 VI 条)。
 
 因此,制度上的进步并不在于消除所有信任假设,而在于以公开可检查、由程序强制执行的规则,取代对每一笔贡献的酌情管理。当实现仍可升级时(如 OBN),这一安排的安全性还取决于管理这些升级的授权结构(§5.6,第 7 章)。可编程性使捐赠基金模式可以在协议层面实现,而无需绝对的不可变性。
@@ -229,7 +229,7 @@ Giving USA 是对美国慈善事业持续时间最长的宏观估算,它补全�
 
 ### 4.4 四方分配及其消耗机制
 
-每次实现时,`_mintSlices` 分割待领总奖励:
+每次实现时,`_bookSlices` 分割待领总奖励:
 
 - **88% → 质押者。** 参与者的收益。新铸造,进入 F(或被再质押)。
 - **10% → 资金池的公益钱包。** 礼物。持续、由协议强制执行、与参与者的质押和时间成比例。这是宪章第 VII 条的*贡献*,它不会让质押者损失本金 — 只是一部分没有协议就不会存在的收益。
@@ -238,7 +238,7 @@ Giving USA 是对美国慈善事业持续时间最长的宏观估算,它补全�
 
 请注意,**没有释放流流向金库**:剩余两份都进入由治理控制的金库。在年度处置之前,两条流都留在金库锁仓中(§4.2 的 G) — 处于可交易浮筹之外。
 
-此外,10% 的慈善基金创世分配通过 `charityFundBootstrap`/`depositForWithLock` 部署,*代表每个公益组织自己的钱包*质押代币,并将 `lockedAmount` 设为等于存款。被锁定的头寸无法由公益组织通过普通提取路径提取,而锁定设置函数只能增加锁定,绝不能减少。所有者的强制退出和引导迁移路径仍然可用(§5.2.6)。因此,只要引导头寸仍留在锁仓中,它们就为 K 提供持久的基础,并为每个资金池提供流向其公益组织的基础奖励流;它们并不是永久无法动用的供应。
+此外,10% 的慈善基金创世分配通过 `charityFundBootstrap` 部署,*代表每个公益组织自己的钱包*质押代币,并将 `lockedAmount` 设为等于存款。被锁定的头寸无法由公益组织通过普通提取路径提取,且没有任何函数可以直接设置或降低锁定。所有者的强制退出和引导迁移路径仍然可用(§5.2.6)。因此,只要引导头寸仍留在锁仓中,它们就为 K 提供持久的基础,并为每个资金池提供流向其公益组织的基础奖励流;它们并不是永久无法动用的供应。
 
 ### 4.5 参与–锁定反馈回路
 
@@ -286,7 +286,7 @@ Giving USA 是对美国慈善事业持续时间最长的宏观估算,它补全�
 
 **安全属性。** 不可暂停、无黑名单、无转账税:代币保持最大中立。任何持有者都可通过 `ERC20Burnable` 销毁 — 这是 `TheOffering` 用来摧毁公共金库的钩子。
 
-### 5.2 `OBNStakingPools` — 引擎 (StakingPoolsV931.sol;版本字符串 "9.3.1")
+### 5.2 `OBNStakingPools` — 引擎 (StakingPoolsV932.sol;版本字符串 "9.3.2")
 
 质押合约是系统中最大、最关键的合约:它是唯一的 OBN 铸造者、所有质押本金(§4.2 的 K)的托管方,也是治理的投票权预言机。它运行在一个地址稳定的 UUPS 代理之后。
 
@@ -301,9 +301,9 @@ TOTAL_BPS = 10000; FALLBACK_EMISSION_BPS = 300;
 
 #### 5.2.2 存储布局
 
-按槽位排序且对升级至关重要(合约记录了其槽位映射;末尾间隙为 `uint256[93]`;每月自动领取的状态位于此映射之外的 ERC-7201 命名空间存储 `obn.storage.MonthlyAutoClaim` 中):
+按槽位排序且对升级至关重要(合约记录了其槽位映射;末尾间隙为 `uint256[93]`;每月自动领取的状态位于此映射之外的 ERC-7201 命名空间存储 `obn.storage.MonthlyAutoClaim` 中;自 V9.3.2 起,有质押资金池的记录位于 `obn.storage.StakedPools`):
 
-- **配置:** `stakingToken`(作为 `IOBNMintable` 的 OBN 代币)、`treasury`(→ TheOffering)、`charityFund`(→ ExtendOliveBranch)、`version`(字符串,"9.3.1")。
+- **配置:** `stakingToken`(作为 `IOBNMintable` 的 OBN 代币)、`treasury`(→ TheOffering)、`charityFund`(→ ExtendOliveBranch)、`version`(字符串,"9.3.2")。
 - **释放计划:** `Phase[] phases`,每项为以时间戳表示的 `{start, end, bps}`。
 - **资金池:** `PoolInfo[] poolInfo`,每项为 `{charityWallet, totalStaked}` — 每个公益组织一个资金池。
 - **用户核算:** `userAmount[pid][user]`、`userRewardDebt[pid][user]` — 累积器/奖励债务模式(§5.2.3)。
@@ -321,7 +321,7 @@ OBN 使用累积器/奖励债务方案,并有一个决定性的变化:**累积�
 
 > `pending = userAmount × accRewardPerShare / 1e12 − userRewardDebt`
 
-拆分为 88/10/1/1 仅在 `_mintSlices` 内实现时发生,严格遵循 checks-effects-interactions:所有统计都在四次外部 `mint` 调用*之前*更新。质押为零的资金池不会铸造任何东西(累计提前返回,只推进时钟),奖励也绝不停留在合约中 — 它们直接从铸造到达最终接收方。公开的 `sumRewardAcrossPhases` 包装器为只读 Lens 提供阶段遍历(§5.9)。
+拆分为 88/10/1/1 仅在 `_bookSlices` 内实现时发生,该函数按资金池计算并取整四个份额,并对每个资金池遵循 checks-effects-interactions:该资金池的统计在其公益组织份额铸造到资金池慈善钱包*之前*更新。质押者的 88% 和两个 1% 份额被加入一个累计总额,由 `_flushSlices` 在每次调用中铸造一次,因此涉及多个资金池的领取(`claimMultiple`、`autoClaimFor`)对这三个接收方各只铸造一次;单资金池路径(`deposit`、`withdraw`、`forceExitUserToSelf`)通过 `_mintSlices` 执行这两个步骤。质押为零的资金池不会铸造任何东西(累计提前返回,只推进时钟),奖励也绝不停留在合约中 — 它们直接从铸造到达最终接收方。公开的 `sumRewardAcrossPhases` 包装器为只读 Lens 提供阶段遍历(§5.9)。
 
 #### 5.2.4 面向用户的函数
 
@@ -329,28 +329,31 @@ OBN 使用累积器/奖励债务方案,并有一个决定性的变化:**累积�
 - **`depositFor(pid, amount, beneficiary)`** — 第三方资助另一地址的质押(工资式捐赠、参与礼物)。
 - **`depositWithPermit(...)`** — 通过 EIP-2612 在单笔交易中完成授权+质押。
 - **`withdraw(pid, amount)`** — 退出。强制 `amount ≤ userAmount − lockedAmount`(*未锁定*余额);更新所有余额、检查点和钩子(`_afterWithdrawBalanceHooks` 将锁定限制到新余额,在归零时清除活跃质押者标记,并在退出最后一个资金池时将本次时段计入 `cumulativeStakeSeconds` 并减少 `uniqueStakersGlobal`);转回本金;通过相同的 88/10/1/1 分配实现待领奖励。**无冷却期、无罚金、无费用** — 第 III 条的可分离性要求无摩擦退出。
-- **`claim(pid)` / `claimFor(pid, user)` / `claimMultiple(pids)`** — 在不触及本金的情况下实现奖励。`claimFor` 仅限所有者调用(位于 timelock 之后),且只能将奖励发送给其合法持有人(铸造*给 `user`*,而非调用者)。定期领取使用 V9.3.1 新增的、基于同意的独立路径 `autoClaimFor`(白皮书 §3.2.1),该路径不会复投奖励。
-- **视图套件:** `pendingRewards`、`getPoolInfo`、`getUserStakeValue`、`unlockedBalance`、`poolLength`、`isGloballyStaked`、`stakeElapsed`、`currentRewardsPerSecond`(更重的分析位于 Lens — §5.9)。
+- **`claim(pid)` / `claimFor(pid, user)` / `claimMultiple(pids)`** — 在不触及本金的情况下实现奖励。`claimFor` 仅限所有者调用(位于 timelock 之后),且只能将奖励发送给其合法持有人(铸造*给 `user`*,而非调用者)。定期领取使用 V9.3.1 新增的、基于同意的独立路径 `autoClaimFor`(白皮书 §3.2.1),该路径不会复投奖励。涉及多个资金池的领取仍对每个资金池分别拆分和取整,并将每个公益组织的份额铸造到其所在资金池的钱包;质押者的 88% 和两个 1% 份额汇总后在每次调用中铸造一次(§5.2.3),贡献记录仍按每个资金池中的每个用户以及跨资金池的每个用户保存。
+- **`adjustStakes(pids, changes)`** — V9.3.2 新增:为调用者在一笔交易中向多个资金池质押并从多个资金池提取。每个正变动执行 `deposit` 的步骤,每个负变动执行 `withdraw` 的步骤,按给定顺序进行;任何为零的变动或任何失败的条目都会使整个调用回滚。除交易 Gas 上限外,合约不限制条目数量。存款使用调用者已有的代币授权;没有 permit 版本。
+- **`autoClaimFor(pids, user, month, consentNonce)`** — 仅限 executor 的月度路径(白皮书 §3.2.1)。自 V9.3.2 起,它每次调用最多接受 50 个严格升序的资金池 ID(`MAX_AUTO_CLAIM_POOLS`);自动化服务仍最多发送 32 个。月度记录按钱包分别保存,每 240 个资金池一个位图字(word);在激活月份,已在 V9.3.1 下为某个钱包自动领取的资金池,对该钱包会被跳过,并且在激活记录该月份之前,此路径会被拒绝。`lastAutoClaimMonth` 仅对当前月份准确,因此领取历史应从 `MonthlyAutoClaimed` 事件中读取。发生任何回退之后,自动化服务会保持自动领取关闭,直至下一个 UTC 日历月开始。
+- **链上记录(V9.3.2):** 已开启自动领取的钱包名单(`autoClaimWalletCount`、`autoClaimWalletAt`)以及每个钱包有质押资金池的记录(`stakedPools(user, index)`,每个字返回 240 个资金池的 `(complete, bits)`)。两者都会自动跟随之后的同意和余额变化。在 V9.3.2 之前已选择加入或已质押的钱包,由无需许可的 `registerAutoClaimWallets(users)` 和 `syncStakedPools(users)` 添加,这两个函数只写入已存储的同意状态和余额所显示的内容;读取方仅在 `complete` 为 true 时才依赖这些位。
+- **视图套件:** `getPoolInfo`、`userAmount`、`unlockedBalance`、`poolLength`、`isGloballyStaked`、`stakeElapsed`、`currentRewardsPerSecond`(待领奖励和更重的分析位于 Lens — §5.9)。
 
 #### 5.2.5 慈善基金引导与自质押冻结
 
-`charityFundBootstrap(pid, amount, beneficiary)` / `depositForWithLock(...)` — 只能由 `charityFund` 或 `charityFundOperator`(运营 Safe)调用,只能用于资金池自己的慈善钱包,并通过 `_enforceCharitySelfStakePolicy` 路由,该策略允许每个资金池慈善组织**恰好一笔**锁定的引导存款:慈善钱包余额必须为零,调用者必须获得授权,存款必须被锁定。资金池公益组织的所有其他自质押都会被拒绝("charity self-stake disabled")。理由:公益组织质押到自己的资金池会把 10% 慈善份额送回自身,形成治理权重的飞轮;冻结将公益组织头寸限制为一个透明、锁定的引导头寸。
+`charityFundBootstrap(pid, amount, beneficiary)` — 只能由 `charityFundOperator`(运营 Safe)调用,只能用于资金池自己的慈善钱包,并通过 `_enforceCharitySelfStakePolicy` 路由,该策略允许每个资金池慈善组织**恰好一笔**锁定的引导存款:慈善钱包余额必须为零,调用者必须获得授权,存款必须被锁定。资金池公益组织的所有其他自质押都会被拒绝("charity self-stake disabled")。理由:公益组织质押到自己的资金池会把 10% 慈善份额送回自身,形成治理权重的飞轮;冻结将公益组织头寸限制为一个透明、锁定的引导头寸。
 
-`setLockedAmount(pid, user, amount)` — charityFund 或运营者(运营者仅限于资金池慈善地址)**只能增加**锁定,绝不能减少,也绝不能超过用户余额。在此锁定设置路径下,锁定是单向的。单独授权的强制退出和引导迁移路径(§5.2.6)仍可结束或转移底层头寸。
+V9.3.2 没有直接设置锁定的函数:`setLockedAmount` 和重复的入口点 `depositForWithLock` 已被移除,普通存款(包括通过 `adjustStakes` 进行的存款)不能创建或提高锁定。单独授权的强制退出和引导迁移路径(§5.2.6)仍可结束或转移底层头寸:强制退出会清除锁定,迁移则将锁定随头寸一并转移。
 
 #### 5.2.6 管理函数(全部位于 timelock 拥有的 `onlyOwner` 之后)
 
 - **`addPool(charityWallet)`** — 为公益组织创建资金池;初始化其累计时钟。
 - **`shutdownPool(pid)`** — 阻止*新的*存入;领取和提取继续进行,因此用户始终可以退出。已关闭的资金池仍有资格进入治理选票。
-- **`removePool(pid)`** — 仅当 `totalStaked == 0` 时;转出遗留 charity 累积,设置 `poolFullyRemoved`(将公益组织从未来选票中除名),并将资金池的慈善钱包重新指向 `treasury` 地址(TheOffering),使任何残余铸造都不会滞留在 address(0)。
+- **`removePool(pid)`** — 仅当 `totalStaked == 0` 时;设置 `poolFullyRemoved`(将公益组织从未来选票中除名),并将资金池的慈善钱包重新指向 `treasury` 地址(TheOffering),使任何残余铸造都不会滞留在 address(0)。
 - **关闭资金池** — 当某个公益组织退出时,其资金池将被关闭:新的质押被阻止,现有质押者仍可解除质押并领取奖励,留在池中的质押继续按通常的 88/10/1/1 比例获得奖励。在移除资金池之前,会对每一位剩余的质押者执行强制退出:`forceExitUserToSelf` 将每笔质押连同待领奖励退还到该质押者自己的钱包,且不能发送到任何其他地址。该公益组织被锁定的种子质押理应退回公益种子储备。没有任何单一函数能完成这一操作:对种子执行强制退出会将其支付到该公益组织自己的钱包,因此所有者必须先通过 `migrateBootstrap`(见下文)将种子头寸转移到储备钱包,然后在那里对其执行强制退出。只有在池中不再有任何质押之后,资金池才会被移除。
-- **`updateCharityWallet(pid, newWallet)`** — 轮换遭泄露或已迁移的公益钱包。
-- **`migrateBootstrap(pid, old, new)`** — 在公益地址之间原子移动整个引导头寸(余额、奖励债务、锁定),贯通双方的投票权检查点,并在链上证明待领奖励保留在 1 wei 以内(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。合约会验证 `old` 是该资金池当前的慈善钱包且持有头寸;它不会验证该头寸是公益组织的种子质押。因此,结合 `updateCharityWallet`,所有者将能够移动该资金池中任何质押者的头寸。这两个函数的存在,是为了让遭泄露的公益钱包能够被替换,并将其种子质押随之一并迁移;二者均仅限所有者调用:只能由通过 24 小时 Timelock 行事的 OperatorSafe(2-of-3)调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
-- **`addPhase(start, end, bps)`** — 追加释放阶段;新阶段不能在上一个阶段结束之前开始,且合约未对其比率设定上限。这是 Timelock 所有者取代 3% 后备比率的手段。
-- **`forceExitUserToSelf(pid, user, claimRewards)`** — 紧急:将用户的全部本金退还给*用户本人*(绝不给管理员),可选择实现奖励,无视锁定。此函数不能没收;只能强制退还。
+- **`updateCharityWallet(pid, newWallet)`** — 轮换遭泄露或已迁移的公益钱包,但仅限当前钱包和新钱包都未在该资金池中持有质押时(否则以 `WalletStaked` 回滚);持有该资金池引导头寸的慈善钱包通过 `migrateBootstrap` 更换。
+- **`migrateBootstrap(pid, old, new)`** — 在公益地址之间原子移动整个引导头寸(余额、奖励债务、锁定),贯通双方的投票权检查点,并在链上证明待领奖励保留在 1 wei 以内(`pendingAfter ≥ pendingBefore && pendingAfter ≤ pendingBefore + 1`)。合约会验证 `old` 是该资金池当前的慈善钱包,且其在该资金池中的整个头寸都已锁定(否则以 `NotBootstrap` 回滚),并验证 `new` 未在该资金池中持有质押。在 V9.3.2 下,只有引导存款会创建锁定,而 `updateCharityWallet` 不能把有质押的钱包设为慈善钱包,因此普通质押者的头寸无法通过这种方式移动。合约不会验证由谁控制 `new`。这两个函数的存在,是为了让遭泄露的公益钱包能够被替换,并将其种子质押随之一并迁移;二者均仅限所有者调用:只能由通过 24 小时 Timelock 行事的 OperatorSafe(2-of-3)调用,因此任何此类操作在可以执行之前,都会在链上公开至少一天。
+- **`addPhase(start, end, bps)`** — 追加释放阶段;新阶段不能在上一个阶段结束之前开始,且其比率每年不得超过 1,000 个基点(即 10%),否则以 `BpsTooHigh` 回滚。这是 Timelock 所有者取代 3% 后备比率的手段。
+- **`forceExitUserToSelf(pid, user, claimRewards)`** — 紧急:将用户的全部本金退还给*用户本人*(绝不给管理员),可选择实现奖励(若不选择该选项,待领奖励将被放弃),无视锁定。此函数不能没收本金;只能强制退还本金。
 - **`sweep(token, amount)`** — 将误入的 ERC-20 取回到 `treasury` 地址,**明确排除质押代币**("Cannot sweep staking token"),使此函数永远无法触及 K。
-- **`migrateV93(newTreasury, newCharityFund, newOperator)`** — 一次性连接函数,通过 timelock 的 `upgradeToAndCall` 与实现部署原子执行。它设置 `treasury` → TheOffering、`charityFund` → ExtendOliveBranch、`charityFundOperator` → 运营 Safe;记录 `upgradeBlock` 作为投票权检查点的创世锚点;并永久禁用自身(`_migrationExecuted`)。V9.3.1 升级新增了 `initializeV931(executor)`,这是一个独立的一次性 reinitializer,它将 `version` 设为 "9.3.1" 并设置自动领取 executor;此后可通过 `setAutoClaimExecutor(executor)` 更改该 executor,零地址则暂停自动化。
-- **`upgradeTo(newImpl, data)` / `setVersion`** — 与 timelock 调度兼容的 UUPS 升级路径。
+- **`migrateV93(newTreasury, newCharityFund, newOperator)`** — 一次性连接函数,通过 timelock 的 `upgradeToAndCall` 与实现部署原子执行。它设置了 `treasury` → TheOffering、`charityFund` → ExtendOliveBranch、`charityFundOperator` → 运营 Safe;记录了 `upgradeBlock` 作为投票权检查点的创世锚点;并永久禁用了自身(`_migrationExecuted`)。V9.3.1 升级新增了 `initializeV931(executor)`,这是一个独立的一次性 reinitializer,它将 `version` 设为 "9.3.1" 并设置了自动领取 executor。这两个函数均已执行,且不再包含在 V9.3.2 代码中;它们写入的状态得以保留。此后可通过 `setAutoClaimExecutor(executor)` 更改该 executor,零地址则暂停自动化。
+- **`upgradeToAndCall(newImpl, data)`** — 标准 UUPS 升级路径,通过 timelock 排期。V9.3.2 移除了 `upgradeTo(newImpl, data)` 包装器和 `setVersion`,因此版本字符串只在激活时改变:首次激活调用 `initializeV932()`(一次性 reinitializer),回退后重新回到此代码时调用 `reactivateV932()`。两者都将 `version` 设为 "9.3.2",并为月度自动领取限制记录激活月份,同时保留 executor 和每个钱包的同意状态。任何从此代码升级到其他代码的操作都会清除该月份,因此在此代码再次被激活之前,其上的自动领取会一直被拒绝。
 
 上述限制描述的是已部署实现中可调用的函数和授权检查。它们并不是对所有可能的未来实现的不可变约束:由 Timelock 控制的 UUPS 升级路径仍是一项明确的管理信任假设。
 
@@ -498,7 +501,7 @@ OperatorSafe 还持有无需新 Timelock 操作的直接运营权限:以 `charit
 
 ### 5.9 `OBNStakingLens` — 只读分析平面 (OBNStakingLens.sol)
 
-一个 UUPS 可升级、由 timelock 拥有的**纯视图**合约,不持有资金也没有特权:其唯一的存储槽指向质押*代理*(地址在升级中保持稳定)。它通过质押合约公开的 `sumRewardAcrossPhases` 包装器重新计算实时累积器预测,为前端提供完整的分析套件 — `getUserStats`、`getUserPoolView`、`getPoolStats`、`listPoolsBasic`、`pendingRewards[Multiple]`、`getPoolAPR`、`getGlobalStats`、`currentRewardsPerSecond`、`pendingCharityFor` — 并增加用于原始历史质押的 `getVotingPower(user, snapshotBlock)`。年度治理接口必须使用 V2 的 `getVotingPowerForCycle` 来获得受 NFT 门控的平方根投票权重。架构原则是平面分离:*写入路径和托管在引擎中保持精简且变化缓慢;读取/UX 迭代发生在一个可以自由升级的合约中,因为它什么也偷不走。*
+一个 UUPS 可升级、由 timelock 拥有的**纯视图**合约,不持有资金也没有特权:其唯一的存储槽指向质押*代理*(地址在升级中保持稳定)。它通过质押合约公开的 `sumRewardAcrossPhases` 包装器重新计算实时累积器预测,为前端提供完整的分析套件 — `getUserStats`、`getUserPoolView`、`getPoolStats`、`listPoolsBasic`、`pendingRewards[Multiple]`、`getPoolAPR`、`getGlobalStats`、`currentRewardsPerSecond`、`pendingCharityFor`(遗留的 charity 累积项,现始终为 0) — 并增加用于原始历史质押的 `getVotingPower(user, snapshotBlock)`。随 V9.3.2 发布的 Lens 升级新增了 `getStakedPools(user)` 和 `getAutoClaimStatus(user)`,当质押合约的记录完整时从该记录读取钱包的资金池,否则逐一检查每个资金池。年度治理接口必须使用 V2 的 `getVotingPowerForCycle` 来获得受 NFT 门控的平方根投票权重。架构原则是平面分离:*写入路径和托管在引擎中保持精简且变化缓慢;读取/UX 迭代发生在一个可以自由升级的合约中,因为它什么也偷不走。*
 
 ### 5.10 交互拓扑
 
@@ -542,17 +545,17 @@ flowchart TD
 
 ### 6.1 代码层面的防御
 
-- **在所有关键之处应用 checks-effects-interactions:** `_mintSlices` 在铸造前更新所有统计;`TeamVesting.release` 在转账前更新 `released`;`OliveNFT.withdraw` 在发送前发出事件。
+- **在所有关键之处应用 checks-effects-interactions:** `_bookSlices` 在为每个资金池铸造前更新该资金池的统计;`TeamVesting.release` 在转账前更新 `released`;`OliveNFT.withdraw` 在发送前发出事件。
 - **重入防护**覆盖质押和 NFT 铸造中每条改变状态的用户路径。
 - 所有代币流转使用 **SafeERC20**;所有比例运算使用 `Math.mulDiv`(全宽中间乘积,无溢出或精度悬崖)。
 - **托管最小化:** 奖励直接铸造给最终接收方;质押合约只持有本金,管理员的 `sweep` 明确不能触及质押代币。
-- **单向棘轮:** 代币铸造者仅设置一次;通过锁定设置路径,锁定只增不减;`migrateV93` 自行禁用;类型数量冻结;提交–揭示一次性完成。
+- **单向棘轮:** 代币铸造者仅设置一次;`migrateV93` 在其唯一一次运行后已自行禁用,且不再包含在代码中;类型数量冻结;提交–揭示一次性完成。
 - **启动前快照投票**(区块 − 1)加上带检查点的质押和 NFT 注册,防止同区块的资格变更被计入;每个钱包每阶段最多投一张加权选票,并有事件记录。这并未确立唯一人身份,也不能防止所有跨快照的借入。
 - **升级纪律:** 每个构造函数中都有 `_disableInitializers()` 的 UUPS;有文档记录的存储映射和间隙核算;链上禁止在周期中升级 governance 或 OliveAssembly。
 
 ### 6.2 制度性防御
 
-宪章发挥系统宪法的作用,合约几乎逐条实现其条款:同意与可撤销性(无罚金的 `withdraw`)、所有权与收益导向的可分离性(质押本身)、接收方问责(白名单和选票验证)、公共资金治理(带通缩默认值的两阶段周期)以及可验证性(事件和统计接口,包括按用户的终身贡献追踪)。权力被有意分散。在已部署的质押实现下,所有者的强制退出函数支付给*用户*,代币取回函数排除质押代币;钱包替换路径(`updateCharityWallet` 加 `migrateBootstrap`,§5.2.6)可以在资金池内移动头寸,而它同样必须经过公开的 24 小时延迟。OperatorSafe 排期并执行延迟的所有者操作,并另外持有其直接运营角色(§5.6)。投票管理员可以启动周期但不能决定结果;治理可以移动公共资金,但只能沿两条预先授权的路径;一旦条件满足,任何调用者都可以结算某个阶段;一旦第 1 阶段执行,任何人 — 即使是 timelock — 都不能通过 `cancelCycle` 取消周期。这些是当前实现的保障措施,而非对管理信任的消除:经授权的升级、Timelock 角色管理和金库紧急权力仍是协议安全假设的一部分(§5.5.5,第 7 章)。
+宪章发挥系统宪法的作用,合约几乎逐条实现其条款:同意与可撤销性(无罚金的 `withdraw`)、所有权与收益导向的可分离性(质押本身)、接收方问责(白名单和选票验证)、公共资金治理(带通缩默认值的两阶段周期)以及可验证性(事件和统计接口,包括按用户的终身贡献追踪)。权力被有意分散。在已部署的质押实现下,所有者的强制退出函数支付给*用户*,代币取回函数排除质押代币;钱包替换路径(§5.2.6)只能将公益组织已全部锁定的引导头寸转移到新钱包(`migrateBootstrap`),或更换未持有质押的慈善钱包(`updateCharityWallet`),而它同样必须经过公开的 24 小时延迟。OperatorSafe 排期并执行延迟的所有者操作,并另外持有其直接运营角色(§5.6)。投票管理员可以启动周期但不能决定结果;治理可以移动公共资金,但只能沿两条预先授权的路径;一旦条件满足,任何调用者都可以结算某个阶段;一旦第 1 阶段执行,任何人 — 即使是 timelock — 都不能通过 `cancelCycle` 取消周期。这些是当前实现的保障措施,而非对管理信任的消除:经授权的升级、Timelock 角色管理和金库紧急权力仍是协议安全假设的一部分(§5.5.5,第 7 章)。
 
 ---
 
@@ -631,11 +634,12 @@ Olive Branch Network 以机制而不是劝诫作答。参与者进行质押,而�
 ### 协议来源
 
 - OBN 白皮书 — [WHITEPAPER.md](WHITEPAPER.zh-CN.md)
-- 核心合约 — [`obn-project/contracts/`](../obn-project/contracts/):`OBNToken.sol`、`StakingPoolsV931.sol`、`MonthlyAutoClaimUpgradeable.sol`、`TheOffering.sol`、`ExtendOliveBranch.sol`、`AnnualGovernanceV2.sol`、`OliveAssembly.sol`、`OBNTimeLock.sol`、`TeamVesting.sol`、`OliveNFT.sol`、`OBNStakingLens.sol`
+- 核心合约 — [`obn-project/contracts/`](../obn-project/contracts/):`OBNToken.sol`、`StakingPoolsV932.sol`、`MonthlyAutoClaimUpgradeableV2.sol`、`StakedPoolsIndex.sol`、`TheOffering.sol`、`ExtendOliveBranch.sol`、`AnnualGovernanceV2.sol`、`OliveAssembly.sol`、`OBNTimeLock.sol`、`TeamVesting.sol`、`OliveNFT.sol`、`OBNStakingLens.sol`
 - OBN 宪章 v0.1 和 *The Philosophy of Olive Branch Network* — 协议治理文件
 - Timelock 执行者记录(2026 年 12 月 10 日) — 在 Base 区块 68654276 执行,并在区块 68667967 进行最终状态检查:[`governance-operations/2026-12-10-timelock-executor-safe-only-record.json`](../governance-operations/2026-12-10-timelock-executor-safe-only-record.json)
 - Timelock 执行者操作手册 — [`governance-operations/runbooks/timelock_executor_runbook.md`](../governance-operations/runbooks/timelock_executor_runbook.md)
+- V9.3.2 质押发布记录(2026 年 12 月 29 日) — 在 Base 区块 76603073 执行:[`governance-operations/2026-12-29-staking-v932-execution-record.json`](../governance-operations/2026-12-29-staking-v932-execution-record.json)
 
 ---
 
-*最初于 2026 年 7 月编写。治理部分于 2026 年 10 月 14 日依据 AnnualGovernanceV2 和 OliveAssembly 源代码以及关于 10 月 7 日激活(Base 区块 52283807,链 ID 8453)的代码库记录进行修订。本次修订记录的是合约行为,而不是某个投票周期的当前状态。2026 年 12 月 11 日技术准确性修订:本金风险措辞、可升级性、仅限 Safe 的 Timelock 执行配置以及治理运营状态。*
+*最初于 2026 年 7 月编写。治理部分于 2026 年 10 月 14 日依据 AnnualGovernanceV2 和 OliveAssembly 源代码以及关于 10 月 7 日激活(Base 区块 52283807,链 ID 8453)的代码库记录进行修订。本次修订记录的是合约行为,而不是某个投票周期的当前状态。2026 年 12 月 11 日技术准确性修订:本金风险措辞、可升级性、仅限 Safe 的 Timelock 执行配置以及治理运营状态。质押部分于 2026 年 12 月 29 日依据 StakingPoolsV932 源代码和 V9.3.2 发布记录进行修订。第 5 章所述的质押合约是 StakingPoolsV932(版本字符串 "9.3.2"),于 Base 区块 76603073 激活。*
