@@ -1,0 +1,371 @@
+{
+  "checkedAt": "2026-12-25T07:02:54.714Z",
+  "candidate": {
+    "compiledRuntimeHash": "0x302ed547c4fa7e26a47f6ba5428235acc8072f40116650b832f228f6230ff17b",
+    "runtimeBytes": 23674,
+    "commit": "47c14a03498b0c2eeedd82f1789163b1e9232070",
+    "lens": {
+      "compiledRuntimeHash": "0x7643fc1c84c2bb383a47041088579c4ceb4a91eab97a96e2c728d8171cbc29dd",
+      "runtimeBytes": 10184
+    },
+    "uncommittedChangesInContractsScriptsOrTests": false,
+    "compiler": {
+      "solc": "0.8.28+commit.7893614a",
+      "optimizer": {
+        "enabled": true,
+        "runs": 1
+      },
+      "viaIR": true,
+      "evmVersion": "cancun"
+    }
+  },
+  "fork": {
+    "number": 74666038,
+    "hash": "0xd22809a4a7ccb1c18bd24b56c34a125d311ac2812b28f3b6e9627b6df4869913",
+    "timestamp": 1798123583,
+    "time": "2026-12-24T14:46:23.000Z",
+    "stakerIndex": {
+      "cursor": 74666038,
+      "blockHash": "0xd22809a4a7ccb1c18bd24b56c34a125d311ac2812b28f3b6e9627b6df4869913",
+      "day": "2026-12-24",
+      "isTheForkBlock": true
+    }
+  },
+  "forkBlock": 74666039,
+  "scheduleOperation": "0xbd3d2af8c02604461762223e96ecfd67f0211a30d637584bc55449e97b505f55",
+  "batchTargets": [
+    "0x2ae4df523040c0245a6F84342E4B06850c5bdb9b",
+    "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2"
+  ],
+  "nonprofitWalletsAtTheForkBlock": [
+    {
+      "pid": 0,
+      "wallet": "0x750EF1D7a0b4Ab1c97B7A623D7917CcEb5ea779C",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xE04063602B8b6B5d3526e6af873d2A4777E12d92",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xAB739D4F2B44F3f4ed8236070A8f97119eaEd4aB",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x998F25Be40241CA5D8F5fCaF3591B5ED06EF3Be7",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x891432Ab6414EFff5d986E14848eCD1e6b2961ae",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x0A60e17d5c98D491809CD8A15370C53806EEc1ec",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x532Fb5D00f40ced99B16d1E295C77Cda2Eb1BB4F",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x92EE2370b56DC32794A6CD72585dC01d4288D314",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x718A03C0b38889D57224B5A4eC853953f7B1Aa18",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xa23fa5a73C6366f6a829aC1F452A24eFdc5EcFF7",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x859D4d3096928048dE53cF256A640aBd428f9bC9",
+      "state": "open",
+      "staked": "1000000.0",
+      "locked": "1000000.0"
+    }
+  ],
+  "noLockedAmountOutsideTheNonprofitWallets": {
+    "walletsChecked": 214,
+    "pools": 11
+  },
+  "poolsCompared": 11,
+  "walletsCompared": 214,
+  "indexedStakers": 208,
+  "exactSafeTimelockBatchPassed": true,
+  "differentialStateEventsAndPayoutsEqual": true,
+  "indexedWalletsHoldEveryStake": true,
+  "gas": {
+    "charityClaim": {
+      "v931": 225676,
+      "v932": 222923
+    },
+    "claimMultiple0(11)": {
+      "v931": 982313,
+      "v932": 736606
+    },
+    "claimMultiple1(11)": {
+      "v931": 982313,
+      "v932": 736606
+    },
+    "claimMultiple2(11)": {
+      "v931": 982313,
+      "v932": 736606
+    },
+    "partialWithdraw": {
+      "v931": 275627,
+      "v932": 273534
+    },
+    "ownerClaimFor": {
+      "v931": 200584,
+      "v932": 197831
+    },
+    "fund": {
+      "v931": 61504,
+      "v932": 61504
+    },
+    "approve": {
+      "v931": 51318,
+      "v932": 51318
+    },
+    "deposit0": {
+      "v931": 324623,
+      "v932": 345001
+    },
+    "deposit1": {
+      "v931": 226187,
+      "v932": 229344
+    },
+    "fundPermitWallet": {
+      "v931": 61492,
+      "v932": 61492
+    },
+    "permitDepositFirstStake": {
+      "v931": 361737,
+      "v932": 382027
+    },
+    "autoClaimOn": {
+      "v931": 78760,
+      "v932": 146376
+    },
+    "freshClaim": {
+      "v931": 266676,
+      "v932": 263923
+    },
+    "freshMulti": {
+      "v931": 295064,
+      "v932": 268135
+    },
+    "freshWithdraw": {
+      "v931": 294452,
+      "v932": 297591
+    },
+    "autoClaim": {
+      "v931": 1082913,
+      "v932": 798991
+    }
+  },
+  "gasEstimates": {
+    "permitDepositFirstStake": {
+      "v931": 392824,
+      "v932": 413366
+    },
+    "autoClaimOn": {
+      "v931": 79683,
+      "v932": 148663
+    }
+  },
+  "records": {
+    "walletsWithStake": 210,
+    "synced": 208,
+    "syncCalls": 5,
+    "optedIn": 22,
+    "listedBeforeRegistration": 1,
+    "gas": {
+      "registerAutoClaimWallets": 1046552,
+      "syncStakedPools": 10421258
+    }
+  },
+  "sameMonthRepeatOfMainnetAutoClaimRefused": true,
+  "transactionsSentToMainnet": 0,
+  "rollbackAndReturn": {
+    "exactTimelockBatchesPassed": true,
+    "versionAfterRollback": "9.3.1",
+    "versionAfterReturn": "9.3.2",
+    "monthlyLimitKeptAcrossReturn": true,
+    "recordsRepairedByOpenCalls": true,
+    "adjustStakesRefusedOnV931AndWorkingAgainAfterReturn": true,
+    "nonprofitWalletsCheckedBeforeReturn": true
+  },
+  "changesOf24December": {
+    "nonprofitWallets": {
+      "pools": 11,
+      "open": 11,
+      "everyWalletHoldsExactlyItsLockedStarterStake": true
+    },
+    "actors": {
+      "mixed": {
+        "wallet": "0x64C9c9cEDc94e58EA9C98f92DAF65F19383C5118",
+        "pools": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10
+        ]
+      },
+      "leaver": {
+        "wallet": "0xd93A7C5d9aB42d3372332Ed99e4C254EF43A5afc",
+        "pools": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "optedInOnMainnet": true
+      }
+    },
+    "poolPointedAtAStakerBeforeTheUpgrade": {
+      "pool": 0,
+      "releaseCheckRefused": true,
+      "notMovedOnV932": true,
+      "stakerCouldStillWithdraw": true,
+      "movableOnlyAfterTheSafeLockedTheWholePosition": true
+    },
+    "adjustStakes": {
+      "mixedMoveForALiveStaker": {
+        "entries": 7,
+        "gasAsSingleCalls": 1464667,
+        "gasAsOneCall": 673357,
+        "firstStakeInAnotherPool": true
+      },
+      "failingLastEntryChangesNothing": true,
+      "optedInWalletLeavesEveryPoolAndReturns": {
+        "entries": 14,
+        "gasAsSingleCalls": 3285089,
+        "gasAsOneCall": 1373909,
+        "pools": 11,
+        "monthlyClaimAlreadyMadeOnMainnet": true
+      },
+      "nonprofitWalletCannotUnstakeOrAdd": true,
+      "nonprofitWalletsWithoutVotingCheckpoint": [
+        "0x0A60e17d5c98D491809CD8A15370C53806EEc1ec"
+      ],
+      "shutDownPool": {
+        "entries": 2,
+        "gasAsSingleCalls": 508557,
+        "gasAsOneCall": 384220
+      }
+    },
+    "walletChangeRules": {
+      "stakerCannotBeMadeAPoolsNonprofitWallet": true,
+      "stakersPositionCannotBeMoved": true,
+      "standaloneChangeRefusedForSeededPools": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "poolNotYetSeeded": {
+        "pid": 11,
+        "changedBeforeSeeding": true,
+        "oneWeiForTheNextWalletDoesNotStopTheTwoCallOperation": true,
+        "refusedOnceSeeded": true,
+        "movedByMigrateBootstrap": true,
+        "gasToExecute": 264677
+      }
+    },
+    "walletMigration": {
+      "pool": 0,
+      "newWalletHeldAStakeInThePool": true,
+      "gasToExecute": 464420
+    },
+    "starterStakeReturn": {
+      "pool": 2,
+      "removalRefusedWhileStakersRemain": true,
+      "starterStakeReturnedToTheSafe": true,
+      "gasToExecute": 589886
+    },
+    "phaseBound": {
+      "livePhases": [
+        {
+          "start": 1757119859,
+          "end": 1820191859,
+          "bps": 1000
+        },
+        {
+          "start": 1820191859,
+          "end": 1883263859,
+          "bps": 750
+        },
+        {
+          "start": 1883263859,
+          "end": 1946335859,
+          "bps": 500
+        },
+        {
+          "start": 1946335859,
+          "end": 2009407859,
+          "bps": 250
+        },
+        {
+          "start": 2009407859,
+          "end": 2072479859,
+          "bps": 125
+        }
+      ],
+      "refusedAbove1000": true,
+      "accepted1000AndZero": true
+    }
+  }
+}

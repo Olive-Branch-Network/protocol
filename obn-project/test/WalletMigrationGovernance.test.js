@@ -14,6 +14,7 @@
 
 const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
+const { stakingUnderTest } = require("./helpers/stakingUnderTest");
 const { loadFixture, time } = require("@nomicfoundation/hardhat-network-helpers");
 
 const DAY = 86400;
@@ -40,12 +41,14 @@ async function fixture() {
   ], { kind: "uups" });
   await token.setMinterOnce(v93.target);
   await v93.migrateV93(treasury.address, fund.address, operator.address);
-  const staking = await upgrades.upgradeProxy(v93.target, await ethers.getContractFactory("OBNStakingPoolsV931"), {
+  // V9.3.1, or V9.3.2 with STAKING_UNDER_TEST=V932.
+  const staking = await stakingUnderTest(await upgrades.upgradeProxy(v93.target, await ethers.getContractFactory("OBNStakingPoolsV931"), {
     call: { fn: "initializeV931", args: [executor.address] },
-  });
+  }));
   await staking.addPool(oldWallet.address);
 
-  for (const s of [fund, alice, bob]) {
+  // The fund operator seeds pools (on V9.3.2 the fund address itself no longer may).
+  for (const s of [fund, operator, alice, bob]) {
     await token.transfer(s.address, amount("2000000"));
     await token.connect(s).approve(staking.target, ethers.MaxUint256);
   }
@@ -63,12 +66,12 @@ async function fixture() {
   await vault.bindGovernance(gov.target);
   await vault.connect(alice).deposit(1);
 
-  return { owner, admin, alice, bob, oldWallet, newWallet, treasury, fund, token, extend, staking, gov };
+  return { owner, admin, alice, bob, oldWallet, newWallet, treasury, fund, operator, token, extend, staking, gov };
 }
 
 async function withStarterStake() {
   const f = await fixture();
-  await f.staking.connect(f.fund).charityFundBootstrap(PID, STARTER, f.oldWallet.address);
+  await f.staking.connect(f.operator).charityFundBootstrap(PID, STARTER, f.oldWallet.address);
   return f;
 }
 
@@ -135,8 +138,17 @@ describe("Wallet migration and the annual governance ballot", function () {
     await expect(f.gov.cancelCycle(1)).to.be.revertedWith("phase1 already executed");
   });
 
-  it("updateCharityWallet alone leaves the new wallet unapproved and blocks the next cycle start", async function () {
+  it("updateCharityWallet alone leaves the new wallet unapproved and blocks the next cycle start (V9.3.1); V9.3.2 refuses the call", async function () {
     const f = await loadFixture(withStarterStake);
+    if (process.env.STAKING_UNDER_TEST === "V932") {
+      // Since 25 December 2026 the contract refuses a standalone wallet change on a pool that
+      // holds its starter stake: nothing changes, and the next cycle starts as usual.
+      await expect(f.staking.updateCharityWallet(PID, f.newWallet.address)).to.be.revertedWithCustomError(f.staking, "WalletStaked");
+      expect((await f.staking.getPoolInfo(PID))[0]).to.equal(f.oldWallet.address);
+      expect(await f.staking.lockedAmount(PID, f.oldWallet.address)).to.equal(STARTER);
+      await start(f);
+      return;
+    }
     await f.staking.updateCharityWallet(PID, f.newWallet.address);
     expect(await f.extend.approvedNonprofit(f.newWallet.address)).to.equal(false);
     await expect(start(f)).to.be.revertedWith("ballot address not approved in ExtendOliveBranch");
@@ -150,7 +162,7 @@ describe("Wallet migration: what the contract does not check", function () {
   it("migrateBootstrap moves a position that is not a standard starter stake (the rule exists only off-chain)", async function () {
     const f = await loadFixture(fixture);
     const odd = amount("123456");
-    await f.staking.connect(f.fund).charityFundBootstrap(PID, odd, f.oldWallet.address);
+    await f.staking.connect(f.operator).charityFundBootstrap(PID, odd, f.oldWallet.address);
     expect(await f.staking.lockedAmount(PID, f.oldWallet.address)).to.not.equal(STARTER);
 
     await migrate(f);

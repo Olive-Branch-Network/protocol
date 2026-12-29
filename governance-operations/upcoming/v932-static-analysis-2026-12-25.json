@@ -1,0 +1,1228 @@
+{
+  "generatedAt": "2026-12-25T07:23:11.982Z",
+  "tool": {
+    "name": "slither-analyzer",
+    "version": "0.11.6",
+    "cryticCompile": "0.4.2",
+    "detectorsRun": 102,
+    "upgradeabilityChecksRun": 22
+  },
+  "method": "Run on the existing Hardhat compile records (build-info) of the frozen build, without compiling: a scratch copy holding the two current records and the source text stored inside them. The project folder and its artifacts were not written to.",
+  "build": {
+    "contract": "OBNStakingPoolsV932",
+    "runtimeHash": "0x302ed547c4fa7e26a47f6ba5428235acc8072f40116650b832f228f6230ff17b",
+    "compileRecords": [
+      "af24727c3acdc744ce8e47da2eb8dec5 (OBNStakingPoolsV932)",
+      "b33293890f2c566e0943a7c6130fb964 (OBNStakingLens and the rest of the project)"
+    ]
+  },
+  "totals": {
+    "allProjectFiles": 253,
+    "inScope": 108,
+    "byFile": {
+      "contracts/MonthlyAutoClaimUpgradeableV2.sol": 15,
+      "contracts/OBNStakingLens.sol": 31,
+      "contracts/StakedPoolsIndex.sol": 4,
+      "contracts/StakingPoolsV932.sol": 58
+    }
+  },
+  "countsInScope": {
+    "contracts/MonthlyAutoClaimUpgradeableV2.sol": {
+      "Informational/assembly": 1,
+      "Informational/dead-code": 2,
+      "Informational/unimplemented-functions": 1,
+      "Low/timestamp": 2,
+      "Medium/divide-before-multiply": 3,
+      "Medium/incorrect-equality": 2,
+      "Medium/uninitialized-local": 4
+    },
+    "contracts/OBNStakingLens.sol": {
+      "Informational/assembly": 1,
+      "Informational/naming-convention": 3,
+      "Informational/unused-state": 1,
+      "Low/calls-loop": 16,
+      "Low/timestamp": 4,
+      "Medium/incorrect-equality": 1,
+      "Medium/unused-return": 5
+    },
+    "contracts/StakedPoolsIndex.sol": {
+      "Informational/assembly": 1,
+      "Informational/dead-code": 2,
+      "Informational/unimplemented-functions": 1
+    },
+    "contracts/StakingPoolsV932.sol": {
+      "High/uninitialized-state": 5,
+      "Informational/boolean-equal": 1,
+      "Informational/costly-loop": 4,
+      "Informational/naming-convention": 1,
+      "Informational/unused-state": 3,
+      "Low/calls-loop": 6,
+      "Low/reentrancy-benign": 4,
+      "Low/timestamp": 9,
+      "Medium/incorrect-equality": 6,
+      "Medium/reentrancy-no-eth": 1,
+      "Medium/uninitialized-local": 3,
+      "Medium/unused-return": 9,
+      "Optimization/constable-states": 6
+    }
+  },
+  "baselineV931": {
+    "file": "contracts/StakingPoolsV931.sol",
+    "results": 53,
+    "counts": {
+      "Informational/boolean-equal": 1,
+      "Informational/naming-convention": 1,
+      "Informational/unused-state": 1,
+      "Low/calls-loop": 10,
+      "Low/reentrancy-benign": 5,
+      "Low/reentrancy-events": 2,
+      "Low/timestamp": 11,
+      "Medium/incorrect-equality": 7,
+      "Medium/reentrancy-no-eth": 6,
+      "Medium/unused-return": 9
+    }
+  },
+  "upgradeabilityV931toV932": [
+    "INFO:Slither:",
+    "Detector: initialize-target",
+    "OBNStakingPoolsV931 (contracts/StakingPoolsV931.sol#24-1131) needs to be initialized by OBNStakingPoolsV931.initialize(IOBNMintable,address,address) (contracts/StakingPoolsV931.sol#137-163).",
+    "Reference: https://github.com/crytic/slither/wiki/Upgradeability-Checks#initialize-function",
+    "INFO:Slither:",
+    "Detector: became-constant",
+    "OBNStakingPoolsV931.stakingToken (contracts/StakingPoolsV931.sol#61) was not constant but OBNStakingPoolsV932.FALLBACK_EMISSION_BPS (contracts/StakingPoolsV932.sol#58) is.",
+    "OBNStakingPoolsV931.totalCharityContributedByUser (contracts/StakingPoolsV931.sol#1027) was not constant but OBNStakingPoolsV932.MAX_PHASE_BPS (contracts/StakingPoolsV932.sol#258) is.",
+    "Reference: https://github.com/crytic/slither/wiki/Upgradeability-Checks#variables-that-should-not-be-constant",
+    "INFO:Slither:",
+    "Detector: order-vars-contracts",
+    "Different variables between OBNStakingPoolsV931 (contracts/StakingPoolsV931.sol#24-1131) and OBNStakingPoolsV932 (contracts/StakingPoolsV932.sol#35-1109)",
+    "\t OBNStakingPoolsV931.charityAccrued (contracts/StakingPoolsV931.sol#83)",
+    "\t OBNStakingPoolsV932._charityAccruedLegacy (contracts/StakingPoolsV932.sol#96)",
+    "Reference: https://github.com/crytic/slither/wiki/Upgradeability-Checks#incorrect-variables-with-the-v2",
+    "INFO:Slither:4 findings, 22 detectors run"
+  ],
+  "compilerStorageLayout": {
+    "entriesV931": 35,
+    "entriesV932": 35,
+    "structsCompared": 4,
+    "differences": [
+      "slot 11: label charityAccrued -> _charityAccruedLegacy, same slot, offset and type"
+    ]
+  },
+  "findings": [
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "divide-before-multiply",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.currentAutoClaimMonth() (contracts/MonthlyAutoClaimUpgradeableV2.sol#164-179) performs a multiplication on the result of a division:",
+      "detail": [
+        "- yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146096) / 365 (contracts/MonthlyAutoClaimUpgradeableV2.sol#171)",
+        "- dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100) (contracts/MonthlyAutoClaimUpgradeableV2.sol#173)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "divide-before-multiply",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.currentAutoClaimMonth() (contracts/MonthlyAutoClaimUpgradeableV2.sol#164-179) performs a multiplication on the result of a division:",
+      "detail": [
+        "- era = daysFromCivilEpoch / 146097 (contracts/MonthlyAutoClaimUpgradeableV2.sol#169)",
+        "- dayOfEra = daysFromCivilEpoch - era * 146097 (contracts/MonthlyAutoClaimUpgradeableV2.sol#170)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "divide-before-multiply",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.currentAutoClaimMonth() (contracts/MonthlyAutoClaimUpgradeableV2.sol#164-179) performs a multiplication on the result of a division:",
+      "detail": [
+        "- era = daysFromCivilEpoch / 146097 (contracts/MonthlyAutoClaimUpgradeableV2.sol#169)",
+        "- year = yearOfEra + era * 400 (contracts/MonthlyAutoClaimUpgradeableV2.sol#172)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256) (contracts/MonthlyAutoClaimUpgradeableV2.sol#183-223) uses a dangerous strict equality:",
+      "detail": [
+        "- require(bool,error)(month == currentAutoClaimMonth(),revert WrongMonth()()) (contracts/MonthlyAutoClaimUpgradeableV2.sol#188)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256) (contracts/MonthlyAutoClaimUpgradeableV2.sol#183-223) uses a dangerous strict equality:",
+      "detail": [
+        "- amount == 0 (contracts/MonthlyAutoClaimUpgradeableV2.sol#214)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256).bits (contracts/MonthlyAutoClaimUpgradeableV2.sol#198) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256).dirty (contracts/MonthlyAutoClaimUpgradeableV2.sol#199) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256).payout (contracts/MonthlyAutoClaimUpgradeableV2.sol#193) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256).total (contracts/MonthlyAutoClaimUpgradeableV2.sol#194) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256) (contracts/MonthlyAutoClaimUpgradeableV2.sol#183-223) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- require(bool,error)(month == currentAutoClaimMonth(),revert WrongMonth()()) (contracts/MonthlyAutoClaimUpgradeableV2.sol#188)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2.currentAutoClaimMonth() (contracts/MonthlyAutoClaimUpgradeableV2.sol#164-179) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- month <= 2 (contracts/MonthlyAutoClaimUpgradeableV2.sol#176)",
+        "- monthFromMarch < 10 (contracts/MonthlyAutoClaimUpgradeableV2.sol#175)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "MonthlyAutoClaimUpgradeableV2._autoClaimStorage() (contracts/MonthlyAutoClaimUpgradeableV2.sol#59-61) uses assembly",
+      "detail": [
+        "- INLINE ASM (contracts/MonthlyAutoClaimUpgradeableV2.sol#60)"
+      ]
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "dead-code",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2._initAutoClaimV2() (contracts/MonthlyAutoClaimUpgradeableV2.sol#68-70) is never used and should be removed",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "dead-code",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "MonthlyAutoClaimUpgradeableV2._suspendAutoClaimV2() (contracts/MonthlyAutoClaimUpgradeableV2.sol#76-78) is never used and should be removed",
+      "detail": []
+    },
+    {
+      "file": "contracts/MonthlyAutoClaimUpgradeableV2.sol",
+      "check": "unimplemented-functions",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "MonthlyAutoClaimUpgradeableV2 (contracts/MonthlyAutoClaimUpgradeableV2.sol#13-230) does not implement functions:",
+      "detail": [
+        "- MonthlyAutoClaimUpgradeableV2._executeAutoClaim(uint256,address,uint256[3]) (contracts/MonthlyAutoClaimUpgradeableV2.sol#227)",
+        "- MonthlyAutoClaimUpgradeableV2._finishAutoClaim(address,uint256[3]) (contracts/MonthlyAutoClaimUpgradeableV2.sol#229)",
+        "- MonthlyAutoClaimUpgradeableV2._hasAutoClaimStake(address) (contracts/MonthlyAutoClaimUpgradeableV2.sol#225)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingLens.getPoolAPR(uint256) (contracts/OBNStakingLens.sol#280-295) uses a dangerous strict equality:",
+      "detail": [
+        "- yearlyPoolGross == 0 (contracts/OBNStakingLens.sol#289)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) ignores return value by (None,bits) = record.stakedPools(user,first / 240) (contracts/OBNStakingLens.sol#164)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getPoolAPR(uint256) (contracts/OBNStakingLens.sol#280-295) ignores return value by (None,poolTotalStaked) = stakingPools.getPoolInfo(pid) (contracts/OBNStakingLens.sol#281)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getUserPoolView(uint256,address) (contracts/OBNStakingLens.sol#114-145) ignores return value by (None,poolTotalStaked) = stakingPools.getPoolInfo(pid) (contracts/OBNStakingLens.sol#132)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewards(uint256,address) (contracts/OBNStakingLens.sol#263-278) ignores return value by (None,poolTotalStaked) = stakingPools.getPoolInfo(pid) (contracts/OBNStakingLens.sol#264)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) ignores return value by (None,poolTotalStaked) = stakingPools.getPoolInfo(pid) (contracts/OBNStakingLens.sol#308)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: (None,bits) = record.stakedPools(user,first / 240) (contracts/OBNStakingLens.sol#164)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getStakedPools(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: (None,bits) = record.stakedPools(user,first / 240) (contracts/OBNStakingLens.sol#164)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getUserStats(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: (None,bits) = record.stakedPools(user,first / 240) (contracts/OBNStakingLens.sol#164)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getAutoClaimStatus(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: stakingPools.userAmount(i,user) > 0 (contracts/OBNStakingLens.sol#174)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getAutoClaimStatus(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: stakingPools.userAmount(i,user) > 0 (contracts/OBNStakingLens.sol#174)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getUserStats(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) has external calls inside a loop: stakingPools.userAmount(i,user) > 0 (contracts/OBNStakingLens.sol#174)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingLens.getStakedPools(address)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getAutoClaimStatus(address) (contracts/OBNStakingLens.sol#187-209) has external calls inside a loop: claimed[i] = auto_.lastAutoClaimMonth(pids[i],user) == month (contracts/OBNStakingLens.sol#207)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getUserStats(address) (contracts/OBNStakingLens.sol#89-112) has external calls inside a loop: totalUserStaked += stakingPools.userAmount(pids[i],userAddr) (contracts/OBNStakingLens.sol#103)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.listPoolsBasic() (contracts/OBNStakingLens.sol#244-261) has external calls inside a loop: (charityWallets[i],totals[i]) = stakingPools.getPoolInfo(i) (contracts/OBNStakingLens.sol#258)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.listPoolsBasic() (contracts/OBNStakingLens.sol#244-261) has external calls inside a loop: uniqueCounts[i] = stakingPools.uniqueStakersByPool(i) (contracts/OBNStakingLens.sol#259)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: (None,poolTotalStaked) = stakingPools.getPoolInfo(pid) (contracts/OBNStakingLens.sol#308)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: acc = stakingPools.accRewardPerShare(pid) (contracts/OBNStakingLens.sol#309)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: bal = stakingPools.userAmount(pid,user) (contracts/OBNStakingLens.sol#319)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: debt = stakingPools.userRewardDebt(pid,user) (contracts/OBNStakingLens.sol#320)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: last = stakingPools.lastRewardTime(pid) (contracts/OBNStakingLens.sol#310)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) has external calls inside a loop: rewardGross = stakingPools.sumRewardAcrossPhases(last,block.timestamp,poolTotalStaked) (contracts/OBNStakingLens.sol#313)",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getPoolAPR(uint256) (contracts/OBNStakingLens.sol#280-295) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- yearlyPoolGross == 0 (contracts/OBNStakingLens.sol#289)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.getUserPoolView(uint256,address) (contracts/OBNStakingLens.sol#114-145) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- block.timestamp > last && poolTotalStaked != 0 (contracts/OBNStakingLens.sol#136)",
+        "- rewardGross > 0 (contracts/OBNStakingLens.sol#138)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewards(uint256,address) (contracts/OBNStakingLens.sol#263-278) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- block.timestamp > last && poolTotalStaked != 0 (contracts/OBNStakingLens.sol#268)",
+        "- rewardGross > 0 (contracts/OBNStakingLens.sol#270)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingLens.pendingRewardsMultiple(uint256[],address) (contracts/OBNStakingLens.sol#297-326) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- block.timestamp > last && poolTotalStaked != 0 (contracts/OBNStakingLens.sol#312)",
+        "- rewardGross > 0 (contracts/OBNStakingLens.sol#314)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingLens._stakedPids(address) (contracts/OBNStakingLens.sol#155-178) uses assembly",
+      "detail": [
+        "- INLINE ASM (contracts/OBNStakingLens.sol#177)"
+      ]
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "Function IStakingPoolsV93.STAKER_BPS() (contracts/OBNStakingLens.sol#29) is not in mixedCase",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "Function IStakingPoolsV93.TOTAL_BPS() (contracts/OBNStakingLens.sol#30) is not in mixedCase",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "Variable OBNStakingLens.__gap (contracts/OBNStakingLens.sol#64) is not in mixedCase",
+      "detail": []
+    },
+    {
+      "file": "contracts/OBNStakingLens.sol",
+      "check": "unused-state",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingLens.__gap (contracts/OBNStakingLens.sol#64) is never used in OBNStakingLens (contracts/OBNStakingLens.sol#58-370)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakedPoolsIndex.sol",
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "StakedPoolsIndex._stakedPoolWords(address) (contracts/StakedPoolsIndex.sol#31-35) uses assembly",
+      "detail": [
+        "- INLINE ASM (contracts/StakedPoolsIndex.sol#33)"
+      ]
+    },
+    {
+      "file": "contracts/StakedPoolsIndex.sol",
+      "check": "dead-code",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "StakedPoolsIndex._noteStakedPool(address,uint256,bool) (contracts/StakedPoolsIndex.sol#39-48) is never used and should be removed",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakedPoolsIndex.sol",
+      "check": "dead-code",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "StakedPoolsIndex._noteUnstakedPool(address,uint256) (contracts/StakedPoolsIndex.sol#51-53) is never used and should be removed",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakedPoolsIndex.sol",
+      "check": "unimplemented-functions",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "StakedPoolsIndex (contracts/StakedPoolsIndex.sol#15-85) does not implement functions:",
+      "detail": [
+        "- StakedPoolsIndex._isStakedIn(uint256,address) (contracts/StakedPoolsIndex.sol#84)",
+        "- StakedPoolsIndex._stakedPoolCount() (contracts/StakedPoolsIndex.sol#83)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.charityFund (contracts/StakingPoolsV932.sol#75) is never initialized. It is used in:",
+      "detail": [
+        "- OBNStakingPoolsV932.setLockedAmount(uint256,address,uint256) (contracts/StakingPoolsV932.sol#373-385)",
+        "- OBNStakingPoolsV932._enforceCharitySelfStakePolicy(uint256,address,bool) (contracts/StakingPoolsV932.sol#485-501)",
+        "- OBNStakingPoolsV932.depositForWithLock(uint256,uint256,address) (contracts/StakingPoolsV932.sol#537-549)",
+        "- OBNStakingPoolsV932.charityFundBootstrap(uint256,uint256,address) (contracts/StakingPoolsV932.sol#551-562)",
+        "- OBNStakingPoolsV932._applyLockIfNeeded(uint256,address,uint256,bool) (contracts/StakingPoolsV932.sol#609-616)",
+        "- OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.charityFundOperator (contracts/StakingPoolsV932.sol#1026) is never initialized. It is used in:",
+      "detail": [
+        "- OBNStakingPoolsV932.setLockedAmount(uint256,address,uint256) (contracts/StakingPoolsV932.sol#373-385)",
+        "- OBNStakingPoolsV932._enforceCharitySelfStakePolicy(uint256,address,bool) (contracts/StakingPoolsV932.sol#485-501)",
+        "- OBNStakingPoolsV932.depositForWithLock(uint256,uint256,address) (contracts/StakingPoolsV932.sol#537-549)",
+        "- OBNStakingPoolsV932.charityFundBootstrap(uint256,uint256,address) (contracts/StakingPoolsV932.sol#551-562)",
+        "- OBNStakingPoolsV932._applyLockIfNeeded(uint256,address,uint256,bool) (contracts/StakingPoolsV932.sol#609-616)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.stakingToken (contracts/StakingPoolsV932.sol#73) is never initialized. It is used in:",
+      "detail": [
+        "- OBNStakingPoolsV932.sweep(address,uint256) (contracts/StakingPoolsV932.sol#272-275)",
+        "- OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664)",
+        "- OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679)",
+        "- OBNStakingPoolsV932._depositCore(uint256,uint256,address,bool) (contracts/StakingPoolsV932.sol#681-704)",
+        "- OBNStakingPoolsV932._depositCorePermit(uint256,uint256,address,bool,uint256,uint8,bytes32,bytes32) (contracts/StakingPoolsV932.sol#706-745)",
+        "- OBNStakingPoolsV932._withdrawCore(uint256,uint256) (contracts/StakingPoolsV932.sol#835-877)",
+        "- OBNStakingPoolsV932.forceExitUserToSelf(uint256,address,bool) (contracts/StakingPoolsV932.sol#910-957)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.treasury (contracts/StakingPoolsV932.sol#74) is never initialized. It is used in:",
+      "detail": [
+        "- OBNStakingPoolsV932.removePool(uint256) (contracts/StakingPoolsV932.sol#240-252)",
+        "- OBNStakingPoolsV932.sweep(address,uint256) (contracts/StakingPoolsV932.sol#272-275)",
+        "- OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.upgradeBlock (contracts/StakingPoolsV932.sol#1028) is never initialized. It is used in:",
+      "detail": [
+        "- OBNStakingPoolsV932._initializeCheckpointIfNeeded(address) (contracts/StakingPoolsV932.sol#1053-1061)",
+        "- OBNStakingPoolsV932.bootstrapCheckpoint(address) (contracts/StakingPoolsV932.sol#1066-1074)",
+        "- OBNStakingPoolsV932.batchBootstrap(address[]) (contracts/StakingPoolsV932.sol#1078-1091)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._accountUniqueStaker(uint256,address,uint256) (contracts/StakingPoolsV932.sol#581-586) uses a dangerous strict equality:",
+      "detail": [
+        "- balBefore == 0 && ! _isActiveStaker[pid][user] (contracts/StakingPoolsV932.sol#582)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._accruePool(uint256) (contracts/StakingPoolsV932.sol#455-475) uses a dangerous strict equality:",
+      "detail": [
+        "- rewardGross == 0 (contracts/StakingPoolsV932.sol#467)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._afterWithdrawBalanceHooks(uint256,address,uint256) (contracts/StakingPoolsV932.sol#773-800) uses a dangerous strict equality:",
+      "detail": [
+        "- newBal == 0 (contracts/StakingPoolsV932.sol#784)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._afterWithdrawBalanceHooks(uint256,address,uint256) (contracts/StakingPoolsV932.sol#773-800) uses a dangerous strict equality:",
+      "detail": [
+        "- newBal == 0 && _isActiveStaker[pid][user] (contracts/StakingPoolsV932.sol#779)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664) uses a dangerous strict equality:",
+      "detail": [
+        "- pendingGross == 0 (contracts/StakingPoolsV932.sol#641)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._updateGlobalStakeOnNewPool(uint256,address,uint256) (contracts/StakingPoolsV932.sol#597-607) uses a dangerous strict equality:",
+      "detail": [
+        "- balBefore == 0 (contracts/StakingPoolsV932.sol#598)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "reentrancy-no-eth",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "Reentrancy in OBNStakingPoolsV932.adjustStakes(uint256[],int256[]) (contracts/StakingPoolsV932.sol#818-832):",
+      "detail": [
+        "External calls:",
+        "- _withdrawCore(pid,uint256(- change)) (contracts/StakingPoolsV932.sol#824)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "- _depositCore(pid,uint256(change),msg.sender,false) (contracts/StakingPoolsV932.sol#829)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "State variables written after the call(s):"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._claimTo(uint256,address).payout (contracts/StakingPoolsV932.sol#888) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._mintSlices(address,uint256,uint256).payout (contracts/StakingPoolsV932.sol#620) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "uninitialized-local",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.claimMultiple(uint256[]).payout (contracts/StakingPoolsV932.sol#1014) is a local variable never initialized",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._depositCore(uint256,uint256,address,bool) (contracts/StakingPoolsV932.sol#681-704) ignores return value by _stakeCheckpoints[beneficiary].push(uint48(block.number),uint208(totalStakedByUser[beneficiary])) (contracts/StakingPoolsV932.sol#701)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._depositCorePermit(uint256,uint256,address,bool,uint256,uint8,bytes32,bytes32) (contracts/StakingPoolsV932.sol#706-745) ignores return value by _stakeCheckpoints[beneficiary].push(uint48(block.number),uint208(totalStakedByUser[beneficiary])) (contracts/StakingPoolsV932.sol#742)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._initializeCheckpointIfNeeded(address) (contracts/StakingPoolsV932.sol#1053-1061) ignores return value by _stakeCheckpoints[user].push(uint48(upgradeBlock),uint208(total)) (contracts/StakingPoolsV932.sol#1060)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._withdrawCore(uint256,uint256) (contracts/StakingPoolsV932.sol#835-877) ignores return value by _stakeCheckpoints[msg.sender].push(uint48(block.number),uint208(totalStakedByUser[msg.sender])) (contracts/StakingPoolsV932.sol#874)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.batchBootstrap(address[]) (contracts/StakingPoolsV932.sol#1078-1091) ignores return value by _stakeCheckpoints[user].push(uint48(upgradeBlock),uint208(total)) (contracts/StakingPoolsV932.sol#1087)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.bootstrapCheckpoint(address) (contracts/StakingPoolsV932.sol#1066-1074) ignores return value by _stakeCheckpoints[user].push(uint48(upgradeBlock),uint208(total)) (contracts/StakingPoolsV932.sol#1073)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.forceExitUserToSelf(uint256,address,bool) (contracts/StakingPoolsV932.sol#910-957) ignores return value by _stakeCheckpoints[user].push(uint48(block.number),uint208(totalStakedByUser[user])) (contracts/StakingPoolsV932.sol#954)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.migrateBootstrap(uint256,address,address) (contracts/StakingPoolsV932.sol#297-369) ignores return value by _stakeCheckpoints[newNonprofit].push(uint48(block.number),uint208(totalStakedByUser[newNonprofit])) (contracts/StakingPoolsV932.sol#364)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-return",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.migrateBootstrap(uint256,address,address) (contracts/StakingPoolsV932.sol#297-369) ignores return value by _stakeCheckpoints[oldNonprofit].push(uint48(block.number),uint208(totalStakedByUser[oldNonprofit])) (contracts/StakingPoolsV932.sol#332)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664) has external calls inside a loop: stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._withdrawCore(uint256,uint256)",
+        "OBNStakingPoolsV932._mintSlices(address,uint256,uint256)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664) has external calls inside a loop: stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "MonthlyAutoClaimUpgradeableV2.autoClaimFor(uint256[],address,uint256,uint256)",
+        "OBNStakingPoolsV932._executeAutoClaim(uint256,address,uint256[3])",
+        "OBNStakingPoolsV932._bookClaim(uint256,address,uint256[3])"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664) has external calls inside a loop: stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.claimMultiple(uint256[])",
+        "OBNStakingPoolsV932._bookClaim(uint256,address,uint256[3])"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679) has external calls inside a loop: stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._withdrawCore(uint256,uint256)",
+        "OBNStakingPoolsV932._mintSlices(address,uint256,uint256)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679) has external calls inside a loop: stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._withdrawCore(uint256,uint256)",
+        "OBNStakingPoolsV932._mintSlices(address,uint256,uint256)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "calls-loop",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._flushSlices(address,uint256[3]) (contracts/StakingPoolsV932.sol#667-679) has external calls inside a loop: stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+      "detail": [
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._withdrawCore(uint256,uint256)",
+        "OBNStakingPoolsV932._mintSlices(address,uint256,uint256)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "Reentrancy in OBNStakingPoolsV932._depositCore(uint256,uint256,address,bool) (contracts/StakingPoolsV932.sol#681-704):",
+      "detail": [
+        "External calls:",
+        "- _mintSlices(beneficiary,d.pending,pid) (contracts/StakingPoolsV932.sol#697)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "State variables written after the call(s):",
+        "- totalStakedByUser[beneficiary] += amount (contracts/StakingPoolsV932.sol#700)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "Reentrancy in OBNStakingPoolsV932._depositCorePermit(uint256,uint256,address,bool,uint256,uint8,bytes32,bytes32) (contracts/StakingPoolsV932.sol#706-745):",
+      "detail": [
+        "External calls:",
+        "- IERC20Permit(address(stakingToken)).permit(msg.sender,address(this),amount,deadline,v,r,s) (contracts/StakingPoolsV932.sol#729-735)",
+        "- _mintSlices(beneficiary,d.pending,pid) (contracts/StakingPoolsV932.sol#738)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "State variables written after the call(s):",
+        "- totalStakedByUser[beneficiary] += amount (contracts/StakingPoolsV932.sol#741)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "Reentrancy in OBNStakingPoolsV932._withdrawCore(uint256,uint256) (contracts/StakingPoolsV932.sol#835-877):",
+      "detail": [
+        "External calls:",
+        "- _mintSlices(msg.sender,w.pending,pid) (contracts/StakingPoolsV932.sol#870)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "State variables written after the call(s):",
+        "- totalStakedByUser[msg.sender] -= amount (contracts/StakingPoolsV932.sol#873)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "reentrancy-benign",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "Reentrancy in OBNStakingPoolsV932.forceExitUserToSelf(uint256,address,bool) (contracts/StakingPoolsV932.sol#910-957):",
+      "detail": [
+        "External calls:",
+        "- _mintSlices(user,pending,pid) (contracts/StakingPoolsV932.sol#949)",
+        "- stakingToken.mint(to,payout[0]) (contracts/StakingPoolsV932.sol#669)",
+        "- stakingToken.mint(treasury,payout[1]) (contracts/StakingPoolsV932.sol#672)",
+        "- stakingToken.mint(charityFund,payout[2]) (contracts/StakingPoolsV932.sol#676)",
+        "- stakingToken.mint(cw,charity) (contracts/StakingPoolsV932.sol#661)",
+        "State variables written after the call(s):",
+        "- totalStakedByUser[user] -= bal (contracts/StakingPoolsV932.sol#953)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._accountUniqueStaker(uint256,address,uint256) (contracts/StakingPoolsV932.sol#581-586) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- balBefore == 0 && ! _isActiveStaker[pid][user] (contracts/StakingPoolsV932.sol#582)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._accruePool(uint256) (contracts/StakingPoolsV932.sol#455-475) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- nowTs <= last (contracts/StakingPoolsV932.sol#458)",
+        "- rewardGross == 0 (contracts/StakingPoolsV932.sol#467)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._afterWithdrawBalanceHooks(uint256,address,uint256) (contracts/StakingPoolsV932.sol#773-800) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- lockedAmount[pid][user] > newBal (contracts/StakingPoolsV932.sol#774)",
+        "- newBal == 0 && _isActiveStaker[pid][user] (contracts/StakingPoolsV932.sol#779)",
+        "- newBal == 0 (contracts/StakingPoolsV932.sol#784)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._bookSlices(address,uint256,uint256,uint256[3]) (contracts/StakingPoolsV932.sol#637-664) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- pendingGross == 0 (contracts/StakingPoolsV932.sol#641)",
+        "- userShare > 0 (contracts/StakingPoolsV932.sol#646)",
+        "- charity > 0 (contracts/StakingPoolsV932.sol#654)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._sumRewardAcrossPhases(uint256,uint256,uint256) (contracts/StakingPoolsV932.sol#412-447) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- t1 <= t0 || poolStake == 0 (contracts/StakingPoolsV932.sol#413)",
+        "- i < len && cursor < t1 (contracts/StakingPoolsV932.sol#420)",
+        "- ph.end <= cursor || ph.start >= t1 (contracts/StakingPoolsV932.sol#423)",
+        "- segStart >= t1 (contracts/StakingPoolsV932.sol#426)",
+        "- segEnd <= segStart (contracts/StakingPoolsV932.sol#429)",
+        "- cursor < t1 (contracts/StakingPoolsV932.sol#439)",
+        "- fallbackStart < t1 (contracts/StakingPoolsV932.sol#442)",
+        "- cursor < ph.start (contracts/StakingPoolsV932.sol#425)",
+        "- ph.end < t1 (contracts/StakingPoolsV932.sol#428)",
+        "- cursor > lastPh.end (contracts/StakingPoolsV932.sol#441)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._updateGlobalStakeOnNewPool(uint256,address,uint256) (contracts/StakingPoolsV932.sol#597-607) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- balBefore == 0 (contracts/StakingPoolsV932.sol#598)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.currentRewardsPerSecond() (contracts/StakingPoolsV932.sol#391-409) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- nowTs >= ph.start && nowTs < ph.end (contracts/StakingPoolsV932.sol#398)",
+        "- len > 0 && nowTs >= phases[len - 1].end (contracts/StakingPoolsV932.sol#405)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.forceExitUserToSelf(uint256,address,bool) (contracts/StakingPoolsV932.sol#910-957) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- claimRewards && pending > 0 (contracts/StakingPoolsV932.sol#948)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932.stakeElapsed(address) (contracts/StakingPoolsV932.sol#984-991) uses timestamp for comparisons",
+      "detail": [
+        "Dangerous comparisons:",
+        "- since != 0 (contracts/StakingPoolsV932.sol#987)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "boolean-equal",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._enforceCharitySelfStakePolicy(uint256,address,bool) (contracts/StakingPoolsV932.sol#485-501) compares to a boolean constant:",
+      "detail": [
+        "-firstBootstrap = ((msg.sender == charityFund || msg.sender == charityFundOperator) && lockThisDeposit == true && curr == 0) (contracts/StakingPoolsV932.sol#494-498)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "costly-loop",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._afterWithdrawBalanceHooks(uint256,address,uint256) (contracts/StakingPoolsV932.sol#773-800) has costly operations inside a loop:",
+      "detail": [
+        "- uniqueStakersGlobal -= 1 (contracts/StakingPoolsV932.sol#796)",
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._withdrawCore(uint256,uint256)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "costly-loop",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._bumpBalancesOnDeposit(uint256,address,uint256,uint256,uint256) (contracts/StakingPoolsV932.sol#588-595) has costly operations inside a loop:",
+      "detail": [
+        "- globalTotalStaked += amount (contracts/StakingPoolsV932.sol#591)",
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._depositCore(uint256,uint256,address,bool)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "costly-loop",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._updateGlobalStakeOnNewPool(uint256,address,uint256) (contracts/StakingPoolsV932.sol#597-607) has costly operations inside a loop:",
+      "detail": [
+        "- uniqueStakersGlobal += 1 (contracts/StakingPoolsV932.sol#604)",
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])",
+        "OBNStakingPoolsV932._depositCore(uint256,uint256,address,bool)"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "costly-loop",
+      "impact": "Informational",
+      "confidence": "Medium",
+      "first": "OBNStakingPoolsV932._withdrawCore(uint256,uint256) (contracts/StakingPoolsV932.sol#835-877) has costly operations inside a loop:",
+      "detail": [
+        "- globalTotalStaked -= amount (contracts/StakingPoolsV932.sol#862)",
+        "Calls stack containing the loop:",
+        "OBNStakingPoolsV932.adjustStakes(uint256[],int256[])"
+      ]
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "Variable OBNStakingPoolsV932.__gap (contracts/StakingPoolsV932.sol#1108) is not in mixedCase",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-state",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.__gap (contracts/StakingPoolsV932.sol#1108) is never used in OBNStakingPoolsV932 (contracts/StakingPoolsV932.sol#35-1109)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-state",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._charityAccruedLegacy (contracts/StakingPoolsV932.sol#96) is never used in OBNStakingPoolsV932 (contracts/StakingPoolsV932.sol#35-1109)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "unused-state",
+      "impact": "Informational",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._migrationExecuted (contracts/StakingPoolsV932.sol#1027) is never used in OBNStakingPoolsV932 (contracts/StakingPoolsV932.sol#35-1109)",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932._migrationExecuted (contracts/StakingPoolsV932.sol#1027) should be constant",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.charityFund (contracts/StakingPoolsV932.sol#75) should be constant",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.charityFundOperator (contracts/StakingPoolsV932.sol#1026) should be constant",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.stakingToken (contracts/StakingPoolsV932.sol#73) should be constant",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.treasury (contracts/StakingPoolsV932.sol#74) should be constant",
+      "detail": []
+    },
+    {
+      "file": "contracts/StakingPoolsV932.sol",
+      "check": "constable-states",
+      "impact": "Optimization",
+      "confidence": "High",
+      "first": "OBNStakingPoolsV932.upgradeBlock (contracts/StakingPoolsV932.sol#1028) should be constant",
+      "detail": []
+    }
+  ]
+}

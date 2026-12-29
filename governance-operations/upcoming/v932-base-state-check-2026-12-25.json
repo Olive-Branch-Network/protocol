@@ -1,0 +1,2649 @@
+{
+  "purpose": "Mainnet state the v9.3.2 lock argument refers to (read-only)",
+  "outcome": "NO CHECK FAILED, INCOMPLETE",
+  "checksNotRun": [
+    "firstBlock",
+    "lockHistory",
+    "seedHistory",
+    "codeHistory",
+    "walletHistory"
+  ],
+  "chainId": 8453,
+  "proxy": "0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2",
+  "block": 75015461,
+  "blockHash": "0x9f5c98ec25457597709771e8f4134152a8cd17e26719bac542bf6956ce0e141c",
+  "blockTime": "2026-12-25T10:11:07.000Z",
+  "version": "9.3.1",
+  "implementation": "0x416dfFfDc4245a9f4C38f05d203AEcaC5E24908f",
+  "implementationCodeHash": "0x5c626fa674f0c1c3a1e2f08f2a282c03ce70e9ed9a0d1ad2cd4cb3b241f0e596",
+  "owner": "0x86396526286769ace21982E798Df5eef2389f51c",
+  "charityFundOperator": "0x066e2FABb036deab7DC58bAde428F819AC3542DD",
+  "charityFund": "0xE1BbfAf0552ACC183579a3D172e002adF0c66d8B",
+  "treasury": "0xc75B2a5C7B8F88327D44C223769cFa19cc93E341",
+  "stakingToken": "0x07e5efCD1B5fAE3f461bf913BBEE03a10A20C685",
+  "globalTotalStaked": "212199815.5298997",
+  "checks": {
+    "identity": {
+      "status": "pass",
+      "shows": "the owner is the Timelock, the fund operator is the Operator Safe, the staking token is OBN"
+    },
+    "movable": {
+      "status": "pass",
+      "shows": "every open pool's own wallet holds exactly 1,000,000 OBN, locked in full; a shut-down pool's wallet is locked in full or empty",
+      "detail": []
+    },
+    "ledger": {
+      "status": "pass",
+      "shows": "a ledger built from the analytics index (events from block 35165256 to 74666038) plus Deposit and Withdraw events to 75015461 equals userAmount for each of its 348 (pool, wallet) pairs",
+      "detail": []
+    },
+    "totals": {
+      "status": "pass",
+      "shows": "the positions read add up to each pool's stored total, and the totals to globalTotalStaked. This is agreement between the positions read and two stored counters; it does not by itself show that no other position exists"
+    },
+    "custody": {
+      "status": "pass",
+      "shows": "the OBN the token contract records for the proxy is at least globalTotalStaked",
+      "detail": {
+        "held": "212199815.5298997",
+        "globalTotalStaked": "212199815.5298997",
+        "surplus": "0.0"
+      }
+    },
+    "locks": {
+      "status": "pass",
+      "shows": "among the 359 positions read, no lock is above its balance and no lock is outside a pool's own wallet",
+      "detail": []
+    },
+    "treasury": {
+      "status": "pass",
+      "shows": "the treasury holds no stake and no lock in any pool",
+      "detail": []
+    },
+    "firstBlock": {
+      "status": "not run",
+      "shows": "needs an archive endpoint (--archive-env NAME)"
+    },
+    "lockHistory": {
+      "status": "not run",
+      "shows": "needs an archive endpoint (--archive-env NAME)"
+    },
+    "seedHistory": {
+      "status": "not run",
+      "shows": "needs an archive endpoint (--archive-env NAME)"
+    },
+    "codeHistory": {
+      "status": "not run",
+      "shows": "needs an archive endpoint (--archive-env NAME)"
+    },
+    "walletHistory": {
+      "status": "not run",
+      "shows": "needs an archive endpoint (--archive-env NAME)"
+    }
+  },
+  "pools": [
+    {
+      "pid": 0,
+      "nonprofitWallet": "0x750ef1d7a0b4ab1c97b7a623d7917cceb5ea779c",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "8897239.059537",
+      "sumOfPositionsRead": "8897239.059537",
+      "positionsWithAStake": 35,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 1,
+      "nonprofitWallet": "0xe04063602b8b6b5d3526e6af873d2a4777e12d92",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "8250992.0",
+      "sumOfPositionsRead": "8250992.0",
+      "positionsWithAStake": 20,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 2,
+      "nonprofitWallet": "0xab739d4f2b44f3f4ed8236070a8f97119eaed4ab",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "7290140.93",
+      "sumOfPositionsRead": "7290140.93",
+      "positionsWithAStake": 18,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 3,
+      "nonprofitWallet": "0x998f25be40241ca5d8f5fcaf3591b5ed06ef3be7",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "8140322.1433",
+      "sumOfPositionsRead": "8140322.1433",
+      "positionsWithAStake": 27,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 4,
+      "nonprofitWallet": "0x891432ab6414efff5d986e14848ecd1e6b2961ae",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "10121241.84",
+      "sumOfPositionsRead": "10121241.84",
+      "positionsWithAStake": 29,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 5,
+      "nonprofitWallet": "0x0a60e17d5c98d491809cd8a15370c53806eec1ec",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "59870510.2925",
+      "sumOfPositionsRead": "59870510.2925",
+      "positionsWithAStake": 30,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 6,
+      "nonprofitWallet": "0x532fb5d00f40ced99b16d1e295c77cda2eb1bb4f",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "8440731.23",
+      "sumOfPositionsRead": "8440731.23",
+      "positionsWithAStake": 23,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 7,
+      "nonprofitWallet": "0x92ee2370b56dc32794a6cd72585dc01d4288d314",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "12778249.7125",
+      "sumOfPositionsRead": "12778249.7125",
+      "positionsWithAStake": 30,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 8,
+      "nonprofitWallet": "0x718a03c0b38889d57224b5a4ec853953f7b1aa18",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "20375262.3220327",
+      "sumOfPositionsRead": "20375262.3220327",
+      "positionsWithAStake": 89,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 9,
+      "nonprofitWallet": "0xa23fa5a73c6366f6a829ac1f452a24efdc5ecff7",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "7745646.00003",
+      "sumOfPositionsRead": "7745646.00003",
+      "positionsWithAStake": 28,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    },
+    {
+      "pid": 10,
+      "nonprofitWallet": "0x859d4d3096928048de53cf256a640abd428f9bc9",
+      "shutDown": false,
+      "removed": false,
+      "poolTotal": "60289480.0",
+      "sumOfPositionsRead": "60289480.0",
+      "positionsWithAStake": 19,
+      "nonprofitStake": "1000000.0",
+      "nonprofitLock": "1000000.0"
+    }
+  ],
+  "positions": [
+    {
+      "pid": 0,
+      "wallet": "0x03a0d01d232a877de9615b82438bd66c4ab2717c",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x0733692215907cba493a096632b455a2eabf606f",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x0d7d2c295f48beaa1f7a08dea09bd6dfbe479333",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x1e3cead623e59cf008add2a00b51b1134a7af191",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x21422b215c1a9e5038c56d67a57f7bf2569b49cf",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x32834c56b9647bba7fbe1e6d3fbda9a5d34a487a",
+      "stake": "2000000.0",
+      "lock": "0.0",
+      "ledger": "2000000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x33ab408e75043bc70f736a9bcef654a350ef7528",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x3ca3ebec6408aba10630d8ced93f79df9bbf9dc7",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x3e092a78b490339d65b9e80a4e5e1efdddf138c7",
+      "stake": "74782.059537",
+      "lock": "0.0",
+      "ledger": "74782.059537"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x47b2655122c0c0ac5245436394ebce6704b7c41a",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x4f1b06585a6074288cbc8c091e4287d9862b9522",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x6e45598751e63adb51d169550cca84306f527974",
+      "stake": "8000.0",
+      "lock": "0.0",
+      "ledger": "8000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x750ef1d7a0b4ab1c97b7a623d7917cceb5ea779c",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x78f7c9477829a73bd744e2872ad3d1b30bd097c1",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "1156.0",
+      "lock": "0.0",
+      "ledger": "1156.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x84284cdaa6d06abad4e767baf491e3084dab15be",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "500.0",
+      "lock": "0.0",
+      "ledger": "500.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0x8b93edfd88508b5b5a1076318b1ca270bdb2289c",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xb2adb89bcdd444990a891eb5a2b671260cef56d7",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "22000.0",
+      "lock": "0.0",
+      "ledger": "22000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xd110d6f09ba04051e9807807765e25b312741344",
+      "stake": "3000.0",
+      "lock": "0.0",
+      "ledger": "3000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xd52c98d18c46192f0efd1a69067413bcd444a53a",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xd8fa8b587bc17625f15c69c3156d46eecc475016",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xd9dd1eb8568a57c5aed388c5ff59468917e25dc6",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xea788f83c9d38d89ecafee20be0389ffe4d6ff8e",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xf0807da85b2af462edd8a1855f4d301fba1f74ae",
+      "stake": "301.0",
+      "lock": "0.0",
+      "ledger": "301.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xf232425287b1c845ab3ee838c6dab0306494bd4d",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 0,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x2f21f94e1e57543f4663b722b6b1bed97c576bd4",
+      "stake": "165742.0",
+      "lock": "0.0",
+      "ledger": "165742.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x3cc850bce8523607efa94e14e0f42d93e811b1a0",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x3e191cbeef5d62d1f4765dd24365cb86e4d09ea7",
+      "stake": "1412000.0",
+      "lock": "0.0",
+      "ledger": "1412000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x4057d8ad127c482c378c3997c8ccf9ed2b9fa68d",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x5fa6865d1c67cf37e4a51f1b317968fe5ab9586c",
+      "stake": "4000.0",
+      "lock": "0.0",
+      "ledger": "4000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x6bcd4db3a73fd28e5ac4e8ca1e406a15368a3962",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x7209c2207493135b4795d0ba1d1d5cab0c60f8a1",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x7941c5f2af2febc495093355fb86f107d85158e0",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x835e3562ac2758b1111fdfdaf043261ee3d19af5",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xd110d6f09ba04051e9807807765e25b312741344",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xe04063602b8b6b5d3526e6af873d2a4777e12d92",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 1,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x063c4989cfb40557353edb8c26ea8009789f2569",
+      "stake": "14000.0",
+      "lock": "0.0",
+      "ledger": "14000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x84da712a268066b34e2f32669ff5a626005c97e1",
+      "stake": "86464.08",
+      "lock": "0.0",
+      "ledger": "86464.08"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0x93eac3762e0fee440c4348d2894803b5aaa7e2dc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xa88aa4f531529d953881cd8fd39f8d51babb851c",
+      "stake": "0.75",
+      "lock": "0.0",
+      "ledger": "0.75"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xab739d4f2b44f3f4ed8236070a8f97119eaed4ab",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xe50ea7109605cabba0313f7071fb41f3c4f8efc5",
+      "stake": "8000.0",
+      "lock": "0.0",
+      "ledger": "8000.0"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xf0807da85b2af462edd8a1855f4d301fba1f74ae",
+      "stake": "176.1",
+      "lock": "0.0",
+      "ledger": "176.1"
+    },
+    {
+      "pid": 2,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x1c7ec368e7134189e8141777414a481b2db2edf3",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x21422b215c1a9e5038c56d67a57f7bf2569b49cf",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x33e8688805ecbedf2150e6eac320af7213c29b83",
+      "stake": "0.987",
+      "lock": "0.0",
+      "ledger": "0.987"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x4d0c628d654cce59490ec55ce4a16ce40fc9944c",
+      "stake": "1000000.0",
+      "lock": "0.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x51999450d29d57952dfdaaa093e3dca86d2d513d",
+      "stake": "101834.14",
+      "lock": "0.0",
+      "ledger": "101834.14"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x65cb227558ce53eae702dac927aa6058b42525df",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x70faa7333f352f74452afc24156f171100a0a8ab",
+      "stake": "70000.0",
+      "lock": "0.0",
+      "ledger": "70000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x71ce5605ab649d97446ef179bc2983b18ddc9a48",
+      "stake": "200000.0",
+      "lock": "0.0",
+      "ledger": "200000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "500.0",
+      "lock": "0.0",
+      "ledger": "500.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x93eac3762e0fee440c4348d2894803b5aaa7e2dc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x994cacfba4451d2728cd1c10a0b54c9dd7b1fd39",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0x998f25be40241ca5d8f5fcaf3591b5ed06ef3be7",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xa369d39438dd3e36b28a7ecd89228dfd490b5d15",
+      "stake": "1.35",
+      "lock": "0.0",
+      "ledger": "1.35"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xd040658ed4139687f4c666ceaf6392107b2f5d06",
+      "stake": "3500.0",
+      "lock": "0.0",
+      "ledger": "3500.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xe5a272e979a6f4ad6e0167d56762b194bc3c790e",
+      "stake": "4500.0",
+      "lock": "0.0",
+      "ledger": "4500.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xf232425287b1c845ab3ee838c6dab0306494bd4d",
+      "stake": "5000.0",
+      "lock": "0.0",
+      "ledger": "5000.0"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xfb91893cc86d98e484dbdfbcfdd4b6f7a3abbce7",
+      "stake": "985.6663",
+      "lock": "0.0",
+      "ledger": "985.6663"
+    },
+    {
+      "pid": 3,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x0c120474844257f03de3ffcfa3ec8e1dad49915e",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x0fb3d40147c8bd53561463a93def139a6cfba9ff",
+      "stake": "11000.0",
+      "lock": "0.0",
+      "ledger": "11000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x154e776a61dcb36f9c347835310acffd6b26548c",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x32834c56b9647bba7fbe1e6d3fbda9a5d34a487a",
+      "stake": "2000000.0",
+      "lock": "0.0",
+      "ledger": "2000000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x5858c66d2d71008e4d533c343e34046b26fc0102",
+      "stake": "250000.0",
+      "lock": "0.0",
+      "ledger": "250000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x61b4c2606ada0bee773ba529ce166fa6396dde7b",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x71678db316259f9afc2396f394bb301f8b942a1d",
+      "stake": "410000.0",
+      "lock": "0.0",
+      "ledger": "410000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x80763246ec5a8277878c551e7eb8d8e56f5f1903",
+      "stake": "3750.0",
+      "lock": "0.0",
+      "ledger": "3750.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x891432ab6414efff5d986e14848ecd1e6b2961ae",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x8cd1f8a1a5cf4a50046bd0ae3f5e1cf6a04e693e",
+      "stake": "77400.0",
+      "lock": "0.0",
+      "ledger": "77400.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0x93978b9f8efb6075b1cb6dbecc0c31fb4eced5d7",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xa7bee4a4f229f711907161ed8ff17b7d6f8c1c5c",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xd110d6f09ba04051e9807807765e25b312741344",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xd9e4b270c9e26574ed82259decdae1d6dc826eb5",
+      "stake": "524341.84",
+      "lock": "0.0",
+      "ledger": "524341.84"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xdd331dd5acf41f29b36296edfd41e5989758b540",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xde3ee6426ce0f9494ddc14295e40fb122f1177ed",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xde571860f44352828ded88bec9cea08bdc0c7978",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xfb61376efccfd0e658d5b60ded29dcc6fc4f338f",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 4,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x0a60e17d5c98d491809cd8a15370c53806eec1ec",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x0e8ca51fd0e1841d3f12e1cee80d194e1d77b818",
+      "stake": "12475.0125",
+      "lock": "0.0",
+      "ledger": "12475.0125"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x16fd0f2e120b1b92b6a529795cd4cae4771ec897",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x1df6e80f4814eedde701827366fffed74c21c7cb",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x1e17cc2ad35e5dea443987b6fed3b9a463c051e5",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x2f21f94e1e57543f4663b722b6b1bed97c576bd4",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x342ea55f2431d5d94dd41514929ff02a44cb297c",
+      "stake": "10004.0",
+      "lock": "0.0",
+      "ledger": "10004.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x358e432153bd0fe12d7f94d0f9811e4d8b16ee31",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x3753a30660746ac16bb389ae968168c7ab07ecb9",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x4a90f5a9401158a70f5f307aa13ff0b0e62c7b51",
+      "stake": "380000.0",
+      "lock": "0.0",
+      "ledger": "380000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x4d0c628d654cce59490ec55ce4a16ce40fc9944c",
+      "stake": "1000000.0",
+      "lock": "0.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x5b7a81ca93020988166f903194f8181f2d364c66",
+      "stake": "21743.78",
+      "lock": "0.0",
+      "ledger": "21743.78"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x6aabaf362e0cff2f50c08fa5bec604991338ca73",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x6f3e90be1cc02db4c23f52af0bcf0f0cf7d176ad",
+      "stake": "50000000.0",
+      "lock": "0.0",
+      "ledger": "50000000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x818e7b7d6298a9510075e7472902d058f530ed92",
+      "stake": "250000.0",
+      "lock": "0.0",
+      "ledger": "250000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xd349a12d62ba9711f737dc290adbd6c8aa74d139",
+      "stake": "517930.0",
+      "lock": "0.0",
+      "ledger": "517930.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xd7ccc5828a93a5af3fa685bc4a382fabcc40dcb8",
+      "stake": "285857.5",
+      "lock": "0.0",
+      "ledger": "285857.5"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xf6a85781b8efc98de5f35cca9478cdc77921a414",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xfd9136fcaddc3b397913b154ec7d753463594576",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 5,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x13d37867c3e1370339a415036a010a398fda7342",
+      "stake": "12500.0",
+      "lock": "0.0",
+      "ledger": "12500.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x1c7ec368e7134189e8141777414a481b2db2edf3",
+      "stake": "37001.0",
+      "lock": "0.0",
+      "ledger": "37001.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x2f21f94e1e57543f4663b722b6b1bed97c576bd4",
+      "stake": "103500.0",
+      "lock": "0.0",
+      "ledger": "103500.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x30a1c31e0685703626c290bed941eb7627d697db",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x41a3bcfb80ddaa74c932488650fbeb0ed714d48e",
+      "stake": "42671.0",
+      "lock": "0.0",
+      "ledger": "42671.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x4b72be51725686bde5763aacbe9c73a6780a4317",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x4f9f7a145be8b5e5464a52d92f42b68ec8c5ca61",
+      "stake": "958820.0",
+      "lock": "0.0",
+      "ledger": "958820.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x532fb5d00f40ced99b16d1e295c77cda2eb1bb4f",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x5b40b297a0978c3277156dda05ed5ae81b06ef1f",
+      "stake": "74288.0",
+      "lock": "0.0",
+      "ledger": "74288.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2490.0",
+      "lock": "0.0",
+      "ledger": "2490.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x65e3419e633833df1d602e7905cb9c7e541f0849",
+      "stake": "308877.0",
+      "lock": "0.0",
+      "ledger": "308877.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x65f941d86d5dbd8aa8087b16d6ac0ef77f35c44c",
+      "stake": "10046.23",
+      "lock": "0.0",
+      "ledger": "10046.23"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0x8c0e74affe02fb90744736b7d9acf607166adce8",
+      "stake": "538.0",
+      "lock": "0.0",
+      "ledger": "538.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0xe1da47c337b22799158707f4caf5003244a14f74",
+      "stake": "250000.0",
+      "lock": "0.0",
+      "ledger": "250000.0"
+    },
+    {
+      "pid": 6,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x13d37867c3e1370339a415036a010a398fda7342",
+      "stake": "12537.0",
+      "lock": "0.0",
+      "ledger": "12537.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x15efe8f824b2553f710aaddfa56829ac1bbe3c5c",
+      "stake": "0.753",
+      "lock": "0.0",
+      "ledger": "0.753"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x2f21f94e1e57543f4663b722b6b1bed97c576bd4",
+      "stake": "103500.0",
+      "lock": "0.0",
+      "ledger": "103500.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x32834c56b9647bba7fbe1e6d3fbda9a5d34a487a",
+      "stake": "5535933.25",
+      "lock": "0.0",
+      "ledger": "5535933.25"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x358e432153bd0fe12d7f94d0f9811e4d8b16ee31",
+      "stake": "13500.0",
+      "lock": "0.0",
+      "ledger": "13500.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x3629d7285c8710db52cd963afca3ecf61668edda",
+      "stake": "938.7595",
+      "lock": "0.0",
+      "ledger": "938.7595"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x494e6919425e1a16778b204e9697a04e47a0f5f6",
+      "stake": "234706.0",
+      "lock": "0.0",
+      "ledger": "234706.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x52082d7c25eef78f49013bada2a1fc318eb92108",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x5da8f1e66f72eee0b4f40c83c4982225e48091d4",
+      "stake": "3750.0",
+      "lock": "0.0",
+      "ledger": "3750.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x5fa6865d1c67cf37e4a51f1b317968fe5ab9586c",
+      "stake": "4000.0",
+      "lock": "0.0",
+      "ledger": "4000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2510.0",
+      "lock": "0.0",
+      "ledger": "2510.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x8c0e74affe02fb90744736b7d9acf607166adce8",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x90f87eb4df61f14693b4b5cbe3173301c91dbf05",
+      "stake": "180873.95",
+      "lock": "0.0",
+      "ledger": "180873.95"
+    },
+    {
+      "pid": 7,
+      "wallet": "0x92ee2370b56dc32794a6cd72585dc01d4288d314",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xa2c98d5264b4eef11dd801631c70685a3f0d5023",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xac0cd4067c9be8674276df97145cb35c563b4910",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "15000.0",
+      "lock": "0.0",
+      "ledger": "15000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xd110d6f09ba04051e9807807765e25b312741344",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xe1d37b7c72a43de8228b4696935d096292c74d84",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xe50ea7109605cabba0313f7071fb41f3c4f8efc5",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xf261d59e2bd8130c37a7b55fd5daec28be3f924e",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xf5cb08926a1bb87c61b9149334e20c2ca6df0c19",
+      "stake": "5000.0",
+      "lock": "0.0",
+      "ledger": "5000.0"
+    },
+    {
+      "pid": 7,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x00372b51fe713fe071d2ded7a98f1f49a7c5c247",
+      "stake": "100.0",
+      "lock": "0.0",
+      "ledger": "100.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x025aba692fbf72bffa556112879ecef207334a25",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x03229c2a1972bd33604d5c9346ee014099d5e235",
+      "stake": "5000.0",
+      "lock": "0.0",
+      "ledger": "5000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x0733692215907cba493a096632b455a2eabf606f",
+      "stake": "0.00003",
+      "lock": "0.0",
+      "ledger": "0.00003"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x16219b2c3a11c5833ace1a8b9ddf64c48ddbe3f7",
+      "stake": "10074.43",
+      "lock": "0.0",
+      "ledger": "10074.43"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x177defdca55b524c3c841bd713cabcf8809109e5",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x1addcd32687843352e8bd932691b129b7ff6dfde",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x1c7ec368e7134189e8141777414a481b2db2edf3",
+      "stake": "1341.0",
+      "lock": "0.0",
+      "ledger": "1341.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x1d39cde3c9460d584aa1a3aa5306a6f6c370f20a",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x1d461d8183932f95a5c7547a798c7f64a44de864",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x20e479d189c0de8ee7d0e3b7186ce689418e6835",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x21422b215c1a9e5038c56d67a57f7bf2569b49cf",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x24bff1d10e9c7433749e4aa6029bee4d811944b4",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x272d783727f54e65f4874068cb81f95ac1ab9f9b",
+      "stake": "10.03787",
+      "lock": "0.0",
+      "ledger": "10.03787"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x30bf4bffa9ff0f6b2cb7ef868c7f1b03719b83c8",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x31e9da69eaf38ed21143db1548b07609f6d825c0",
+      "stake": "200.0",
+      "lock": "0.0",
+      "ledger": "200.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x32834c56b9647bba7fbe1e6d3fbda9a5d34a487a",
+      "stake": "1000000.0",
+      "lock": "0.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x3538ffcc76118a4b45c07945b6b7041f57e9f6b3",
+      "stake": "0.951",
+      "lock": "0.0",
+      "ledger": "0.951"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x358e432153bd0fe12d7f94d0f9811e4d8b16ee31",
+      "stake": "5000.0",
+      "lock": "0.0",
+      "ledger": "5000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x393a58c822d6d318f1bf52f6b47c26080999c058",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x3b19aebd37d0cb02693e60f8c6c4bd8ebe10599d",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x3ecc197ac7b63c28a62279c2ebd8e955d2779ef5",
+      "stake": "9000000.0",
+      "lock": "0.0",
+      "ledger": "9000000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x43b32269a992b474f99c2eee1ddc6208724d65b5",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x50d502b7301421fe89abeadfa492229d3e8d4812",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x55149600572470551d71d50a367dcaacadfb3136",
+      "stake": "4750.0",
+      "lock": "0.0",
+      "ledger": "4750.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x5cf3d242f973294fd767526498ae6e7a1dcdc1bf",
+      "stake": "935.0",
+      "lock": "0.0",
+      "ledger": "935.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x66fb45856724f38b08bbd93d3304993530fd4dd3",
+      "stake": "3500.0",
+      "lock": "0.0",
+      "ledger": "3500.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x6809c4712910a4720953ae262156d5a310713e44",
+      "stake": "76471.0",
+      "lock": "0.0",
+      "ledger": "76471.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x69e8cfb9f9e9ed7167ca29a243700241ec5f329a",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x6bb6dac2b604c6b31f20858c806f20835be5e3e7",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x6e85b1b9e28f62ddc18a402dc6a254001097bc8b",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x70114f99f5b5f8068a9f4fdd01f9350ce866a709",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x71678db316259f9afc2396f394bb301f8b942a1d",
+      "stake": "25000.0",
+      "lock": "0.0",
+      "ledger": "25000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x718a03c0b38889d57224b5a4ec853953f7b1aa18",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x71ce5605ab649d97446ef179bc2983b18ddc9a48",
+      "stake": "600000.0",
+      "lock": "0.0",
+      "ledger": "600000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x758da8c1c13a303b634d693617b23b5ea888463e",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x80bbb3d85c9ebfc6a3b93fc41b636d558693383b",
+      "stake": "8888.0",
+      "lock": "0.0",
+      "ledger": "8888.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x824962cfc9714e9d4c9896e2eb402ea205bf3823",
+      "stake": "112.0",
+      "lock": "0.0",
+      "ledger": "112.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x853ae5a1b536bb139e5dada32c8b31fbf73c0dcb",
+      "stake": "20000.0",
+      "lock": "0.0",
+      "ledger": "20000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x8712b8dc5bd3a05ff58bd693af0d5851763bfa4b",
+      "stake": "12500.0",
+      "lock": "0.0",
+      "ledger": "12500.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x88377aba20f23e8d391d4f1b57669e05ed6eb3ce",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x8e2913a92deb13d796e6d99d1471af3d2d4353ab",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x8f0e72e02ea7255af6a60977c4e578f55f189b3a",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x90f87eb4df61f14693b4b5cbe3173301c91dbf05",
+      "stake": "1790000.0",
+      "lock": "0.0",
+      "ledger": "1790000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x9132cff1d4f2555d0fd09bde8486ab5ba3aed9ad",
+      "stake": "720.0",
+      "lock": "0.0",
+      "ledger": "720.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x99b95b1c8e19f9fbe737bc7e9a48401cad05a2e1",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0x9f5fa842c65a110e77dacb729cc04cf4952d6a50",
+      "stake": "4700.0",
+      "lock": "0.0",
+      "ledger": "4700.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xa158aeeed86e67479af55affe132859fa332b837",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xa369d39438dd3e36b28a7ecd89228dfd490b5d15",
+      "stake": "73786.0",
+      "lock": "0.0",
+      "ledger": "73786.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xa8f532dab676c3c216b6327309f6085e2cd18230",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xadafbf56c6b50bcc51d5952596c7fa4d72de5bbb",
+      "stake": "0.27",
+      "lock": "0.0",
+      "ledger": "0.27"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb3324b633bc4331aa0454526b3029cc75e490e60",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb605cbab654181e1cd683882e64e2790c0f1b663",
+      "stake": "1205.65386",
+      "lock": "0.0",
+      "ledger": "1205.65386"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb6754e53ce15df43269f59f21c9c235f1f673d67",
+      "stake": "78991.0",
+      "lock": "0.0",
+      "ledger": "78991.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb75b63e27a53471f293f29bff35b9cc43057bb51",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb8c02b4d3b2d5ebb7da1162fe26d55728facea7a",
+      "stake": "31420.0",
+      "lock": "0.0",
+      "ledger": "31420.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xb915bc2d5d80542829378b952bed4aeebc1448fc",
+      "stake": "87500.0",
+      "lock": "0.0",
+      "ledger": "87500.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xc49af4f830ff619d81ed4402cf65ac867743e96b",
+      "stake": "4250.0",
+      "lock": "0.0",
+      "ledger": "4250.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xc5b70d662d2e1b2c0a0b02ba1adec0fcf7030c0d",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xc60dd0c77147eb6294d1a226d8fc8209e6c4f988",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xcecaacdd987688ccdff15c775cba8e5ba63a8460",
+      "stake": "60524.0",
+      "lock": "0.0",
+      "ledger": "60524.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xcf4a6fd86e3e17b2e1e234157a7c2e4aa982427c",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd0b404edd816260199585423b0449933592909b9",
+      "stake": "213915.17",
+      "lock": "0.0",
+      "ledger": "213915.17"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd110d6f09ba04051e9807807765e25b312741344",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd62c90b85a17d1b4dd76af2049c6969284f13565",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd77d340e8d6a187c535143d098ba6cf10006bcbc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd7ccc5828a93a5af3fa685bc4a382fabcc40dcb8",
+      "stake": "100000.09",
+      "lock": "0.0",
+      "ledger": "100000.09"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xdc712c9523f9d7baa57e5bd3eded5d3ed876895f",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xdd53c6e5a487f13a2bff447ba37d1a1daa658289",
+      "stake": "73891.1072727",
+      "lock": "0.0",
+      "ledger": "73891.1072727"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xe443f6531c9107ed46be93b265fb44d9f16e7d6f",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xeb35d3b4385b0a917bffd62daae2419789f59521",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xedf97bc90b3d24fe381a22db2dedf74a986f7fb4",
+      "stake": "14976.612",
+      "lock": "0.0",
+      "ledger": "14976.612"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xeeea28b705dcbba14d630b2f1455aeab6ba1c0c5",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xf232425287b1c845ab3ee838c6dab0306494bd4d",
+      "stake": "3000.0",
+      "lock": "0.0",
+      "ledger": "3000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xf396e523556c9127369189e5f166459d304fdb9e",
+      "stake": "3500.0",
+      "lock": "0.0",
+      "ledger": "3500.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xf5cb08926a1bb87c61b9149334e20c2ca6df0c19",
+      "stake": "5000.0",
+      "lock": "0.0",
+      "ledger": "5000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xf90d9375033d4ff284f88fc84ed97a416c6502df",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xfb1bbff3747b6090fce6c171ef9bfc2298ad3bd6",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xfea07949d251e9c61252bd893c13d2118e4325b9",
+      "stake": "3250.0",
+      "lock": "0.0",
+      "ledger": "3250.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xff422bd767070b36df4d832b12f263e14df09ac0",
+      "stake": "1000.0",
+      "lock": "0.0",
+      "ledger": "1000.0"
+    },
+    {
+      "pid": 8,
+      "wallet": "0xff6a3ddf7b726f11f0b4e43d0b700fea8c81888c",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x0733692215907cba493a096632b455a2eabf606f",
+      "stake": "0.00003",
+      "lock": "0.0",
+      "ledger": "0.00003"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x09948204d39ae6d16c48cbf38f3c2a107ca07c9f",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x1f036abedac721cb72031978a7ddf9ef504d02bd",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x20e479d189c0de8ee7d0e3b7186ce689418e6835",
+      "stake": "51536.0",
+      "lock": "0.0",
+      "ledger": "51536.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x2184a166f4895fbfb0c7450688282f1fb64d8fb3",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x2ac348f9d057285124f8a355b653381a0952803b",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x37437b9b8f59ab2298766adbf8e30b2c8b52a21c",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x4d0c628d654cce59490ec55ce4a16ce40fc9944c",
+      "stake": "1000000.0",
+      "lock": "0.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x5e044e92a60a95204d2169b6ded809ad2658ffe7",
+      "stake": "2000.0",
+      "lock": "0.0",
+      "ledger": "2000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x5ec4a8170749069564f5551981fb861cd9d8f7d9",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x60cc8f1452a0522e6ba9e7b9d72eb6a3f20ad789",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x7818a21c5529ab6c16d34e6f316b56129302afe5",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xa23fa5a73c6366f6a829ac1f452a24efdc5ecff7",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xb361b37474397dff8b134a49932268214f0f71dd",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xb75b63e27a53471f293f29bff35b9cc43057bb51",
+      "stake": "13600.0",
+      "lock": "0.0",
+      "ledger": "13600.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xc0b3bb4b04c5fd6fbcfa23eed01c2533a8a75cd6",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xcb0f3991093ff522d6b5a10c042667f70e81e1d4",
+      "stake": "6000.0",
+      "lock": "0.0",
+      "ledger": "6000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xd179f7b3dbffc9bd24486cdad2cf1e23b6f81609",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xe1550a9af0769a57ce9ba206570c2abd1e629126",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xe7a521792a8d61672aed2fe2fe109567d7d795fd",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xeb5c415e289c0bf0976f707d7309640f8ef0e9b6",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 9,
+      "wallet": "0xf0807da85b2af462edd8a1855f4d301fba1f74ae",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x07199f6c6bef828f9464286a4a7a19d251f509c6",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x0cb1d49dd4f234e9aba41bb8c1b8951918bf604c",
+      "stake": "500000.0",
+      "lock": "0.0",
+      "ledger": "500000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x1c006b84c34b42704f531ca0862baa9c35148e27",
+      "stake": "250000.0",
+      "lock": "0.0",
+      "ledger": "250000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x2f21f94e1e57543f4663b722b6b1bed97c576bd4",
+      "stake": "100000.0",
+      "lock": "0.0",
+      "ledger": "100000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x31e9da69eaf38ed21143db1548b07609f6d825c0",
+      "stake": "10157.0",
+      "lock": "0.0",
+      "ledger": "10157.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x3ef927f7c82f748889a05501b5ab55957de20a20",
+      "stake": "1.0",
+      "lock": "0.0",
+      "ledger": "1.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x44650e8fcace19ec8e0cc68e19adc2960d83bba3",
+      "stake": "2616822.0",
+      "lock": "0.0",
+      "ledger": "2616822.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x494e6919425e1a16778b204e9697a04e47a0f5f6",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x5befba4634d09b7868c438f9380dd9205a1a24aa",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x5d3835b438b1c0533011b8ec5f675b2def40bb7d",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x64c9c9cedc94e58ea9c98f92daf65f19383c5118",
+      "stake": "2500.0",
+      "lock": "0.0",
+      "ledger": "2500.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x6f3e90be1cc02db4c23f52af0bcf0f0cf7d176ad",
+      "stake": "50000000.0",
+      "lock": "0.0",
+      "ledger": "50000000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x71ce5605ab649d97446ef179bc2983b18ddc9a48",
+      "stake": "600000.0",
+      "lock": "0.0",
+      "ledger": "600000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x7e69e136c7fbe5bc238822b0156c6b53daf4cebd",
+      "stake": "50000.0",
+      "lock": "0.0",
+      "ledger": "50000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x859d4d3096928048de53cf256a640abd428f9bc9",
+      "stake": "1000000.0",
+      "lock": "1000000.0",
+      "ledger": "1000000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0x8723c091e9e58b9265fc05c9a38db71c34032833",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0xc285b80fb746dd30cf26c72ecb94e6fd8aaa2b82",
+      "stake": "5000000.0",
+      "lock": "0.0",
+      "ledger": "5000000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0xd93a7c5d9ab42d3372332ed99e4c254ef43a5afc",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    },
+    {
+      "pid": 10,
+      "wallet": "0xdc5508ac5ac802242bcc01be9c2df5e94aeae0c2",
+      "stake": "10000.0",
+      "lock": "0.0",
+      "ledger": "10000.0"
+    }
+  ],
+  "endpoints": {
+    "calls": "mainnet.base.org",
+    "logs": "base-rpc.publicnode.com"
+  }
+}
