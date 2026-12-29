@@ -108,8 +108,8 @@ low). See `independent_v932_review_2026-11-23.md` and
 bytecode. Confirm current deployment and scheduling state independently.
 
 Release order: the governance release (OliveAssembly + AnnualGovernanceV2) is already live.
-This release is next. v9.4 comes later, after the protocol reaches about 300 nonprofit
-pools, so v9.3.2 is built to carry that many pools on its own.
+This release is next. v9.3.2 is built to carry about 300 nonprofit
+pools on its own.
 
 ## What changes
 
@@ -146,7 +146,7 @@ were already staked or opted in (Step 6). They need no Timelock or Safe.
   again: the owner-only `reactivateV932()`, sent as the call data of the return upgrade,
   restores the version string and records the month (see Rollback). **Rule for every later
   upgrade of this proxy:** the upgrade's call data must activate the code it lands on
-  (v9.4's `setSeedContract` does; a patched v9.3.2 build needs `reactivateV932()` or its
+  (a patched v9.3.2 build, for example, needs `reactivateV932()` or its
   own initializer calling the same step). Otherwise the contract works but every auto-claim
   is refused, `version()` gives no sign of it, and the fix is another 24-hour operation.
   `ACTION=verify` (Step 5) detects that state.
@@ -253,8 +253,7 @@ higher). Syncing one earlier staker costs about 80,000 gas at 11 pools and about
 300 pools, which is why Step 6 runs straight after the upgrade.
 
 Runtime size (limit 24,576 bytes): v9.3.1 23,660; v9.3.2 22,557 (2,019 spare; the audited
-build was 23,283, the build frozen on the morning of 25 December 23,674); Lens 10,184. The v9.4 draft, which shares these modules, is at 24,135 (441 spare) and will need
-slimming when that work resumes.
+build was 23,283, the build frozen on the morning of 25 December 23,674); Lens 10,184.
 
 V9.3.2 compiles with the same size-optimised settings as v9.3.1 (0.8.28, viaIR, optimizer
 runs=1), set in `hardhat.config.js`. The October governance manifest that once required
@@ -411,7 +410,7 @@ A check-safe line naming the recovery key `0x8431b5FcC175A57564f009909E7272f2725
                      'V932ClosedPaths','V932RollbackAccounting','IndependentV932ReopenReview',
                      'IndependentV932CodexAccounting','IndependentV932CodexReopenLifecycle',
                      'IndependentV932SecurityAdjust','IndependentV932SecurityAdmin','IndependentV932SecurityUpgrade',
-                     'IndependentV932GuardReview','MonthlyAutoClaim','Seed','V94SecurityReview','MigrateBootstrap') {
+                     'IndependentV932GuardReview','MonthlyAutoClaim','MigrateBootstrap') {
         npx.cmd hardhat test "test/$t.test.js"
         if ($LASTEXITCODE -ne 0) { throw "test/$t.test.js failed: stop" }
       }
@@ -701,7 +700,7 @@ query strings; Hardhat may print a full URL in an error, hence the review of the
   from any explorer answer before showing one. They submit to BaseScan and to nothing else
   (Step 2b). Hardhat's own verify task is not used anywhere: when
   BaseScan refuses its first input, it falls back to the whole build input, which can publish
-  files that are not released (such as `contracts/Seed.sol`).
+  files that are not released.
 
 ## Step 1 — Read-only preflight
 
@@ -1109,7 +1108,7 @@ and keep a screenshot of the page with the evidence:
    verification failure (the page's license field is chosen by whoever submitted).
 4. "File 1 of 28" for the staking implementation, "File 1 of 15" for the Lens, with the file
    names of the `sources` in `data/v932-input.json` or `data/lensB-input.json`. No
-   `contracts/Seed.sol`, nothing under `contracts/test/`, no V94 file.
+   file that is not released, nothing under `contracts/test/`.
 5. After Step 5 only (5c), on each proxy's page (`0x2C4Bd5B2a48a76f288d7F2DB23aFD3a03b9E7cD2`,
    `0x2ae4df523040c0245a6F84342E4B06850c5bdb9b`): "Read as Proxy" names the new
    implementation. If it still names the earlier one, use "More" → "Is this a proxy?" →
@@ -2258,7 +2257,7 @@ the app and Oliver; Oliver's two live readings) are not part of this order: each
 it may ship.
 
 **The 9.3.2 sources on the public `main`.** The release commit `f0f3147f` also holds
-unpublished v9.4 and Seed drafts, so it is not pushed. The owner chose on 26 December 2026
+unpublished drafts, so it is not pushed. The owner chose on 26 December 2026
 the recommended way instead: a new commit on public `main` with only the 9.3.2 files, each
 byte-identical to the same path in the release commit. It is prepared locally (branch
 `v932-public-sources`, made from public `main`): 68 files, the four release contracts and
@@ -2340,7 +2339,7 @@ record; do not build them unless needed (Rollback, step 5):
 v9.3.2 bounds the rate of a phase at 1,000 basis points and nothing else about it. The owner
 (the Timelock, on the Safe's proposal) can still harm the schedule in three ways, all of them
 also possible on v9.3.1 (review of 25 December 2026, L1). Until the contract is hardened in
-v9.4, every `addPhase` proposal is checked against these rules before it is signed:
+a later version, every `addPhase` proposal is checked against these rules before it is signed:
 
 1. **A phase starts exactly where the last one ended.** The contract accepts a later start;
    the gap in between pays nothing.
@@ -2664,8 +2663,8 @@ What a rollback costs:
   records repaired; a return that skips the activation call refuses auto-claims until the
   owner reactivates; Lens compatibility and the new Lens reads; gas and size budgets.
 - `test/IndependentV932Audit.test.cjs` (5 tests, written by the October reviewer and
-  updated): the 50-pool cap with every nonprofit wallet delegated; a direct v9.3.1 to v9.4
-  upgrade no longer bypasses the monthly limit, with or without the activation call.
+  updated): the 50-pool cap with every nonprofit wallet delegated; a direct upgrade from v9.3.1
+  to a later version no longer bypasses the monthly limit, with or without the activation call.
 - `test/V932ReleaseFork.test.js`: on a Base mainnet fork, the exact batch from
   `scripts/governance/v932_release.js` is scheduled by the impersonated Safe and executed
   after 24 hours. Starting from the same state and timestamps, a v9.3.1 branch and a v9.3.2

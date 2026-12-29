@@ -35,12 +35,15 @@ link the execution record.
 
 - [Release runbook](v932_upgrade_runbook.md): revision r9 of 27 December 2026, the last
   revision and the one the release followed. SHA-256
-  `c65c88fc10fc865c28fec46828cb7697ac92c1b74deb67518953266cc6b16e2c`.
+  `22fa97ac7fd1d9a9f4fa40b2cf71ba0a9ad9c5194ef2ccffc0cd50904aef7259`.
 
 This is the public edition. It differs from the working original (SHA-256
-`e2d30de4d697e96772d3a39d74bccc00be85184da43137e9e96c747bf86c75fe`) in one sentence that
-appears three times, at lines 322, 1214, 2797: the original also said there who holds the Safe's
-recovery key. Nothing else is changed.
+`e2d30de4d697e96772d3a39d74bccc00be85184da43137e9e96c747bf86c75fe`) in two ways, and is one
+line shorter for it. One sentence that appears three times (lines 322, 1214 and 2797 of the
+original) is shortened: the original also said there who holds the Safe's recovery key. And
+nine passages that mention work which is not released are shortened (lines 111 to 112, 149,
+256 to 257, 414, 704, 1112, 2261, 2343 and 2667 to 2668 of the original); in one of them two
+test names leave a list. Nothing else is changed.
 
 The runbook was written before the release and for the release checkout. Its status line
 still reads "draft, not released", its timing plan is for January 2027, and it names working
