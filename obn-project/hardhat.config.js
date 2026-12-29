@@ -50,6 +50,10 @@ module.exports = {
         version: "0.8.28",
         settings: { optimizer: { enabled: true, runs: 1 }, viaIR: true, evmVersion: "cancun" },
       },
+      "contracts/StakingPoolsV932.sol": {
+        version: "0.8.28",
+        settings: { optimizer: { enabled: true, runs: 1 }, viaIR: true, evmVersion: "cancun" },
+      },
       "contracts/StakingPools.sol": {
         version: "0.8.28",
         settings: { optimizer: { enabled: true, runs: 500 }, viaIR: true },
